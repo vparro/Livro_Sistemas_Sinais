@@ -15,3 +15,12 @@ Livro de Sistemas e Sinais (ECM307 e ETE204, Instituto Mauá de Tecnologia), esc
 | `avaliacoes/` | `provas/`, `trabalhos/`, `listas/` |
 | `fontes/` | Material original, só leitura: `manuscritos/` (ECM307, ETE204, sem-codigo, comunicacoes), `slides-digitados/`, `latex-antigo/` |
 | `docs/` | Inventário do material, sumário e guia de estilo |
+
+## Como compilar o livro
+
+O livro usa LuaLaTeX (TeX Live 2023 ou mais novo, com os pacotes `tcolorbox`, `pgfplots`, `titlesec` e as fontes Libertinus, Source Sans Pro e Source Code Pro).
+
+```
+cd livro
+latexmk main.tex        # o PDF sai em livro/build/main.pdf
+```

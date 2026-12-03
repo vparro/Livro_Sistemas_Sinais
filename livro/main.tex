@@ -1,0 +1,21 @@
+% =====================================================================
+%  Sistemas e Sinais -- documento principal
+%  Compilar:  latexmk -lualatex main.tex
+% =====================================================================
+\documentclass[11pt,twoside,openright]{book}
+\usepackage{estilo/livro-sinais}
+
+\title{Sistemas e Sinais}
+\author{Vanderlei Cunha Parro}
+
+\begin{document}
+\frontmatter
+\input{pre-textuais/folha-de-rosto}
+
+\mainmatter
+\part{Ferramentas}
+% Capitulo-amostra: os capitulos 1 a 4 ainda nao foram escritos
+\setcounter{chapter}{4}
+\include{capitulos/05-serie-de-fourier/cap05}
+
+\end{document}
