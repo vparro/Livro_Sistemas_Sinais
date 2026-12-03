@@ -200,15 +200,15 @@
 \newcommand{\rotuloquadro}[2]{{\sffamily\bfseries\color{#1}%
   \small\MakeUppercase{#2}}\par\smallskip}
 
-\newtcolorbox{noestudio}[1][]{base, colback=ambarclaro,
+\newtcolorbox{noestudio}[1][]{base, unbreakable, colback=ambarclaro,
   borderline west={2pt}{0pt}{ambar},
   before upper={\rotuloquadro{ambar}{No estúdio\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
 
-\newtcolorbox{ponte}[1][]{base, colback=verdeclaro,
+\newtcolorbox{ponte}[1][]{base, unbreakable, colback=verdeclaro,
   borderline west={2pt}{0pt}{verde},
   before upper={\rotuloquadro{verde}{Ponte\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
 
-\newtcolorbox{arte}[1][]{base, colback=white,
+\newtcolorbox{arte}[1][]{base, unbreakable, colback=white,
   borderline north={0.5pt}{0pt}{cinza}, borderline south={0.5pt}{0pt}{cinza},
   left=0mm, right=0mm, fontupper=\itshape,
   before upper={\rotuloquadro{cinza}{\upshape Arte e engenharia\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
