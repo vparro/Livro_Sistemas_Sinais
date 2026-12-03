@@ -1,0 +1,260 @@
+%=====================================================================
+\section{Média móvel}
+
+A média móvel de 3 pontos é um \textbf{algoritmo} (um sistema discreto)
+com entrada $x[k]$, saída $y[k]$ e resposta ao impulso $h[k]$:
+
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+  \node[draw,thick,minimum width=2.5cm,minimum height=1cm] (S) {$h[k]$};
+  \node[above=1mm] at (S.north) {\small algoritmo};
+  \draw[->,thick] (-2.8,0) node[left]{$x[k]$} -- (S.west);
+  \draw[->,thick] (S.east) -- (2.8,0) node[right]{$y[k]$};
+\end{tikzpicture}
+\end{center}
+
+No tempo:
+\[
+  y[k] = \frac{x[k] + x[k-1] + x[k-2]}{3}
+       = \frac{1}{3}\sum_{n=0}^{2} x[k-n].
+\]
+A resposta ao impulso é $h[k] = \{\tfrac13, \tfrac13, \tfrac13\}$.
+
+%=====================================================================
+\section{Transformada Z e função de transferência}
+
+Duas propriedades bastam:
+\begin{itemize}
+  \item \textbf{Linearidade:} $\mathcal{Z}\{x[k] + v[k]\} =
+        \mathcal{Z}\{x[k]\} + \mathcal{Z}\{v[k]\}$;
+  \item \textbf{Atraso:} um atraso de uma amostra vira $z^{-1}$:
+        $\mathcal{Z}\{x[k-m]\} = z^{-m}X(z)$.
+\end{itemize}
+Aplicando à média móvel:
+\[
+  Y(z) = \tfrac{1}{3}\left[X(z) + z^{-1}X(z) + z^{-2}X(z)\right]
+       = X(z)\cdot\tfrac{1}{3}\left[1 + z^{-1} + z^{-2}\right].
+\]
+\begin{destaque}[Função de transferência]
+\[
+  H(z) = \frac{Y(z)}{X(z)} = \frac{1 + z^{-1} + z^{-2}}{3}
+       = \frac{z^2 + z + 1}{3z^2}.
+\]
+\end{destaque}
+(Multiplica-se numerador e denominador por $z^2$ para ficar com
+polinômios em $z$.)
+
+%=====================================================================
+\section{Polos e zeros}
+
+\paragraph{Polos:} $z^2 = 0 \Rightarrow p_{1,2} = 0$ (polo duplo na origem).
+
+\paragraph{Zeros:} $z^2 + z + 1 = 0$, com $\Delta = 1 - 4 = -3$:
+\[
+  z_{1,2} = \frac{-1 \pm j\sqrt3}{2} = -0{,}5 \pm j0{,}866 .
+\]
+Os zeros têm módulo $1$: estão \textbf{sobre o círculo unitário}, nos
+ângulos $\pm120^\circ$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=2,>=stealth]
+  \draw[->] (-1.4,0) -- (1.5,0) node[right]{Re};
+  \draw[->] (0,-1.3) -- (0,1.35) node[above]{Im};
+  \draw[thick] (0,0) circle (1);
+  \draw[orange,thick] (120:1) circle (0.05);
+  \draw[orange,thick] (240:1) circle (0.05);
+  \draw[dashed,orange] (120:1) -- (-0.5,0) (240:1) -- (-0.5,0);
+  \draw[dashed,orange] (120:1) -- (0,0.866) node[right,black]{\small $+j0{,}866$};
+  \draw[dashed,orange] (240:1) -- (0,-0.866) node[right,black]{\small $-j0{,}866$};
+  \node[below left] at (-0.5,0) {\small $-0{,}5$};
+  \node[blue,thick] at (0,0) {\Large$\times$};
+  \node[blue,above right] at (0,0) {\small (2)};
+  \draw[->,gray] (0.3,0) arc (0:120:0.3);
+  \node[gray] at (0.45,0.38) {\small $120^\circ$};
+  \node[right] at (1,0.12) {\small $\omega=0$};
+  \node[left] at (-1,0.12) {\small $\omega_s/2$};
+\end{tikzpicture}
+\caption{Diagrama de polos ($\times$) e zeros ($\circ$) da média móvel.}
+\end{figure}
+
+\begin{destaque}[Estabilidade]
+Todos os polos estão na origem, dentro do círculo unitário: o sistema é
+\textbf{estável}. Isso vale para qualquer média móvel (e qualquer filtro
+FIR).
+\end{destaque}
+
+%=====================================================================
+\section{Resposta em frequência}
+
+Para passar de $z$ para frequência, usa-se $z = e^{sT}$ com $s = j\omega$,
+isto é, $z = e^{j\omega T}$ (onde $T$ é o período de amostragem):
+\[
+  H(\omega) = \tfrac{1}{3}\left(1 + e^{-j\omega T} + e^{-2j\omega T}\right).
+\]
+Em $\omega = 0$:
+$H(0) = \tfrac13(1 + 1 + 1) = 1$. O valor médio passa com
+\textbf{ganho unitário}.
+
+Colocando $e^{-j\omega T}$ em evidência:
+\[
+  H(\omega) = \tfrac13\,e^{-j\omega T}\big(e^{j\omega T} + 1 + e^{-j\omega T}\big)
+            = \tfrac13\,e^{-j\omega T}\big(1 + 2\cos\omega T\big).
+\]
+\begin{destaque}[Módulo e fase]
+\[
+  |H(\omega)| = \tfrac13\,\big|1 + 2\cos(\omega T)\big|,
+  \qquad
+  \angle H(\omega) = -\omega T \;\;(+\,180^\circ \text{ onde } 1+2\cos\omega T<0).
+\]
+\end{destaque}
+\begin{itemize}
+  \item O fator $e^{-j\omega T}$ é um \textbf{atraso de uma amostra}:
+        o ``centro'' da janela de 3 pontos.
+  \item Entre $\omega_1$ e $\omega_s/2$, o termo $1 + 2\cos\omega T$ é
+        negativo, o que soma um salto de $180^\circ$ à fase.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=5cm,axis lines=left,
+  xlabel={$\omega T$},ylabel={$|H(\omega)|$},xmin=0,xmax=6.6,ymin=-0.45,ymax=1.15,
+  xtick={0,1.571,2.094,3.1416,4.189,4.712,6.283},
+  xticklabels={$0$,$\frac{\pi}{2}$,$\frac{2\pi}{3}$,$\pi$,$\frac{4\pi}{3}$,$\frac{3\pi}{2}$,$2\pi$},
+  ytick={-0.333,0,0.333,1},yticklabels={$-\frac13$,$0$,$\frac13$,$1$}]
+  \draw[black] (axis cs:0,0) -- (axis cs:6.6,0);
+  \fill[red!10] (axis cs:3.1416,-0.45) rectangle (axis cs:6.6,1.15);
+  \addplot[blue,very thick,domain=0:3.1416,samples=200] {abs(1+2*cos(deg(x)))/3};
+  \addplot[blue!40,thick,dashed,domain=3.1416:6.283,samples=200] {abs(1+2*cos(deg(x)))/3};
+  \addplot[gray,thick,dotted,domain=0:6.283,samples=200] {(1+2*cos(deg(x)))/3};
+  \draw[red,dashed] (axis cs:3.1416,-0.45) -- (axis cs:3.1416,1.15);
+  \node[red,above right,font=\small] at (axis cs:3.2,0.8) {acima de $\omega_s/2$};
+  \node[font=\small] at (axis cs:2.094,0.12) {$\omega_1$};
+  \node[font=\small] at (axis cs:4.189,0.12) {$\omega_2$};
+\end{axis}
+\end{tikzpicture}
+\caption{Módulo da resposta em frequência (azul). A curva cinza pontilhada
+é $\frac13(1+2\cos\omega T)$, com sinal; o módulo é o seu rebatimento.
+Acima de $\omega_s/2$ a curva só espelha a parte de baixo.}
+\end{figure}
+
+\begin{obs}
+Nas notas, o primeiro gráfico de $|H(\omega)|$ descia até
+$-\frac13$. Aquela curva é
+$\frac13(1+2\cos\omega T)$, com sinal. O módulo nunca é negativo: em
+$\omega T = \pi$ vale $+\frac13$.
+\end{obs}
+
+%=====================================================================
+\section{Zeros e frequências que somem}
+
+$|H(\omega)| = 0$ quando
+\[
+  1 + 2\cos(\omega T) = 0 \;\Rightarrow\; \cos(\omega T) = -\tfrac12
+  \;\Rightarrow\; \omega_1T = 120^\circ = \tfrac{2\pi}{3},
+  \quad \omega_2T = 240^\circ = \tfrac{4\pi}{3}.
+\]
+Com $\omega_s = 2\pi/T$:
+\[
+  \omega_1 = \frac{2\pi}{3T} = \frac{\omega_s}{3},
+  \qquad
+  \omega_2 = \frac{4\pi}{3T} = \frac{2\omega_s}{3}.
+\]
+
+\paragraph{Leitura geométrica.} A frequência $\omega$ corresponde a um
+ponto que percorre o círculo unitário: $\omega = 0$ está em $z = 1$
+($0^\circ$) e $\omega_s/2$ está em $z = -1$ ($180^\circ$). Quando esse
+ponto passa \emph{em cima de um zero}, o ganho vai a zero. Os zeros
+estão em $180^\circ - \alpha = 120^\circ$, com
+$\alpha = \tan^{-1}(0{,}866/0{,}5) = 60^\circ$, logo
+\[
+  \omega_1 = \frac{\omega_s}{2}\cdot\frac{120^\circ}{180^\circ} = \frac{\omega_s}{3}.
+\]
+
+\paragraph{O que acontece com o sinal nessas frequências?}
+A componente é \textbf{eliminada por completo} e não pode ser recuperada:
+o filtro não é inversível ali. Exemplo: a entrada
+\[
+  x[k] = 1,\ -\tfrac12,\ -\tfrac12,\ 1,\ -\tfrac12,\ -\tfrac12,\ \dots
+\]
+tem período de 3 amostras (está exatamente em $\omega_s/3$). Toda janela
+de 3 amostras soma $0$, então $y[k] = 0$ para todo $k$.
+
+%=====================================================================
+\section{Teorema da amostragem e o filtro passa-baixa}
+
+Num sistema digital (amostrado), só faz sentido olhar até
+\[
+  \omega_{\max} = \frac{\omega_s}{2}.
+\]
+Acima disso, a resposta é um espelho da parte de baixo (região sombreada
+no gráfico). Entre $0$ e $\omega_s/2$, a média móvel se comporta como
+um \textbf{filtro passa-baixa}.
+
+\begin{destaque}[Um passa-baixa fraco]
+Em $\omega_s/2$ o ganho ainda é $\frac13$: a média móvel atenua, mas não
+corta as altas frequências. É por isso que existem filtros projetados
+com mais cuidado.
+\end{destaque}
+
+%=====================================================================
+\section{Exercício: média móvel de 7 dias (COVID-19)}
+
+Considere a média móvel de 7 dias usada nos boletins de COVID-19:
+\[
+  y[k] = \frac{1}{7}\sum_{n=0}^{6} x[k-n].
+\]
+\begin{enumerate}
+  \item Qual a taxa de amostragem?
+  \item Qual a frequência máxima?
+  \item Polos.
+  \item Zeros.
+  \item Resposta em frequência.
+  \item Mapeamento $\omega \leftrightarrow z$.
+  \item Mapeamento $s \leftrightarrow z$.
+  \item Resposta quando $|H(\omega)| = 0$, com um exemplo.
+\end{enumerate}
+
+\subsection*{Solução}
+\begin{enumerate}
+  \item Uma amostra por dia: $f_s = 1$ amostra/dia ($T = 1$ dia).
+  \item $f_{\max} = f_s/2 = 0{,}5$ ciclo/dia, ou seja, um período de 2 dias.
+  \item $H(z) = \dfrac{1 + z^{-1} + \cdots + z^{-6}}{7} = \dfrac{z^6 + z^5 + \cdots + 1}{7z^6}$:
+        \textbf{6 polos na origem} (estável).
+  \item $z^6 + \cdots + 1 = \dfrac{z^7 - 1}{z - 1}$: os zeros são as raízes
+        sétimas da unidade, exceto $z=1$:
+        $z_k = e^{j2\pi k/7}$, $k = 1,\dots,6$, todos sobre o círculo unitário.
+  \item $|H(\omega)| = \dfrac{1}{7}\left|\dfrac{\operatorname{sen}(7\omega T/2)}{\operatorname{sen}(\omega T/2)}\right|$,
+        com fase $-3\omega T$ (atraso de 3 dias, o centro da janela).
+  \item $z = e^{j\omega T}$: $\omega$ percorre o círculo unitário.
+  \item $z = e^{sT}$: o semiplano esquerdo de $s$ vai para o interior
+        do círculo unitário.
+  \item Os zeros caem em $\omega T = 2\pi k/7$, isto é, em períodos de
+        $7$, $3{,}5$ e $2{,}33$ dias (abaixo de $\omega_s/2$). Um padrão
+        que se repete \textbf{toda semana}, como o atraso de registros no
+        fim de semana (cai no domingo, acumula na segunda), é eliminado
+        por completo. É por isso que se usa a média de 7 dias.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=4.8cm,axis lines=left,
+  xlabel={$\omega T$},ylabel={$|H(\omega)|$},xmin=0,xmax=3.3,ymin=0,ymax=1.1,
+  xtick={0,0.8976,1.7952,2.6928,3.1416},
+  xticklabels={$0$,$\frac{2\pi}{7}$,$\frac{4\pi}{7}$,$\frac{6\pi}{7}$,$\pi$},
+  extra x ticks={0.8976,1.7952,2.6928},
+  extra x tick labels={7 dias,3{,}5 dias,2{,}33 dias},
+  extra x tick style={tick label style={yshift=-14pt,font=\scriptsize,red}},
+  ytick={0,1}]
+  \addplot[blue,very thick,domain=0.001:3.1416,samples=300]
+    {abs(sin(deg(3.5*x))/(7*sin(deg(x/2))))};
+  \addplot[orange,thick,dashed,domain=0:3.1416,samples=200]
+    {abs(1+2*cos(deg(x)))/3};
+  \legend{7 dias, 3 pontos}
+\end{axis}
+\end{tikzpicture}
+\caption{Média móvel de 7 dias comparada com a de 3 pontos. Os zeros da de
+7 dias caem exatamente nos períodos de 7, 3,5 e 2,33 dias.}
+\end{figure}

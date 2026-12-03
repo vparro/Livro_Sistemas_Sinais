@@ -1,0 +1,63 @@
+\documentclass[11pt,a4paper,oneside]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{brazil.ldf}{\usepackage[brazil]{babel}}{}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage[european,siunitx]{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\newtcolorbox{destaque}[1][]{colback=blue!4,colframe=blue!50!black,
+  fonttitle=\bfseries,title=#1}
+\newtcolorbox{obs}{colback=orange!6,colframe=orange!70!black,
+  fonttitle=\bfseries,title=Atenção}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Lap}{\mathcal{L}}
+\DeclareMathOperator{\sen}{sen}
+
+% Capítulos no formato "Aula NN — Título"
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries}
+  {\Large\color{blue!50!black}Aula \twodigits{\value{chapter}}}
+  {4pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{24pt}
+\newcommand{\twodigits}[1]{\ifnum#1<10 0\fi\number#1}
+\renewcommand{\thechapter}{\twodigits{\value{chapter}}}
+
+\title{\textbf{Sinais e Sistemas}\\[6pt]\Large Notas de aula}
+\author{}
+\date{}
+
+\begin{document}
+\renewcommand{\chaptername}{Aula}
+\renewcommand{\contentsname}{Sumário}
+\renewcommand{\figurename}{Figura}
+
+\maketitle
+\tableofcontents
+
+\setcounter{chapter}{0}
+\chapter{Introdução}
+\input{aula01}
+
+\setcounter{chapter}{2}
+\chapter{Série de Fourier}
+\input{aula03}
+
+\setcounter{chapter}{9}
+\chapter{Média móvel e transformada Z}
+\input{aula10}
+
+\end{document}

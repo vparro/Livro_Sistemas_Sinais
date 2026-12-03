@@ -1,0 +1,315 @@
+%=====================================================================
+\section{Revisão: decomposição por projeção}
+
+Um sinal $g(t)$ pode ser \textbf{decomposto} como combinação de
+\textbf{sinais de base} $x_n(t)$:
+\[
+  g(t) = c_1x_1(t) + c_2x_2(t) + c_3x_3(t) + \cdots
+\]
+Se as bases são \textbf{ortogonais} no período $T_0$,
+\[
+  \int_{T_0} x_n(t)\,x_m(t)\,dt = 0, \qquad m \neq n,
+\]
+cada coeficiente é a \emph{projeção} de $g$ sobre $x_n$.
+
+\begin{destaque}[Resumo: análise e síntese]
+\textbf{Análise} (analisador):
+\[
+  c_n = \frac{\displaystyle\int_{T_0} g(t)\,x_n(t)\,dt}
+             {\displaystyle\int_{T_0} x_n^2(t)\,dt}
+\]
+\textbf{Síntese} (sintetizador):
+\[
+  g(t) = \sum_{n=1}^{\infty} c_n\,x_n(t)
+\]
+\end{destaque}
+
+%=====================================================================
+\section{Série trigonométrica de Fourier}
+
+Usando como base $\cos(n\omega_0 t)$ e $\operatorname{sen}(n\omega_0 t)$:
+\[
+  g(t) = a_0 + \sum_{n=1}^{\infty}
+         \big[a_n\cos(n\omega_0 t) + b_n\operatorname{sen}(n\omega_0 t)\big],
+\]
+\[
+  a_n = \frac{\int_{T_0} g(t)\cos(n\omega_0 t)\,dt}
+             {\int_{T_0}\cos^2(n\omega_0 t)\,dt},
+  \qquad
+  b_n = \frac{\int_{T_0} g(t)\operatorname{sen}(n\omega_0 t)\,dt}
+             {\int_{T_0}\operatorname{sen}^2(n\omega_0 t)\,dt},
+  \qquad
+  a_0 = \frac{1}{T_0}\int_{T_0} g(t)\,dt .
+\]
+O termo $a_0$ é o \textbf{valor médio} do sinal. Como
+$\int_{T_0}\cos^2 = \int_{T_0}\operatorname{sen}^2 = T_0/2$, as fórmulas
+ficam $a_n = \frac{2}{T_0}\int_{T_0} g\cos(n\omega_0t)\,dt$ e
+$b_n = \frac{2}{T_0}\int_{T_0} g\operatorname{sen}(n\omega_0t)\,dt$.
+
+%=====================================================================
+\section{Fórmula de Euler}
+
+\[
+  e^{j\theta} = \cos\theta + j\operatorname{sen}\theta .
+\]
+Exemplo: $\theta=\pi \Rightarrow e^{j\pi} = \cos\pi + j\operatorname{sen}\pi = -1$.
+
+Somando e subtraindo $e^{j\omega_0t}$ e $e^{-j\omega_0t}$:
+\begin{align*}
+  e^{j\omega_0t} + e^{-j\omega_0t} &= 2\cos(\omega_0t)
+  &&\Longrightarrow&
+  \cos(\omega_0 t) &= \frac{e^{j\omega_0t} + e^{-j\omega_0t}}{2},\\
+  e^{j\omega_0t} - e^{-j\omega_0t} &= 2j\operatorname{sen}(\omega_0t)
+  &&\Longrightarrow&
+  \operatorname{sen}(\omega_0 t) &= \frac{e^{j\omega_0t} - e^{-j\omega_0t}}{2j}.
+\end{align*}
+
+\begin{obs}
+Nas notas originais, $\dfrac{e^{j\omega_0t} - e^{-j\omega_0t}}{2j}$ aparecia
+igualado a $2j\operatorname{sen}(\omega_0t)$. O $2j$ surge na
+\emph{diferença}; depois de dividir por $2j$ sobra só
+$\operatorname{sen}(\omega_0t)$.
+\end{obs}
+
+\subsection{Interpretação: fasores girando}
+
+$e^{j\omega_0t}$ é um vetor de módulo $1$ que gira no plano complexo com
+ângulo $\omega_0t$: no sentido \textbf{anti-horário} para $+\omega_0$ e
+\textbf{horário} para $-\omega_0$ (a $e^{-j\omega_0t}$).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.8,>=stealth]
+  \draw[->] (-1.4,0) -- (1.5,0) node[right]{Re};
+  \draw[->] (0,-1.4) -- (0,1.5) node[above]{Im};
+  \draw[thick] (0,0) circle (1);
+  \draw[->,very thick,blue] (0,0) -- (45:1) node[above right]{$e^{+j\omega_0t}$};
+  \draw[->,very thick,red] (0,0) -- (-45:1) node[below right]{$e^{-j\omega_0t}$};
+  \draw[->,very thick,black!70!green] (0,0) -- ({2*cos(45)},0);
+  \draw[dashed,gray] (45:1) -- ({cos(45)},0) -- (-45:1);
+  \draw[->,blue] (0.45,0) arc (0:45:0.45); \node[blue] at (22:0.68) {\small$\omega_0t$};
+  \draw[->,red] (0.35,0) arc (0:-45:0.35);
+  \draw[->,blue,thick] (100:1.2) arc (100:130:1.2) node[left]{\small anti-horário};
+  \draw[->,red,thick] (-100:1.2) arc (-100:-130:1.2) node[left]{\small horário};
+  \node[black!70!green] at (1.45,-0.25) {\small soma real};
+\end{tikzpicture}
+\caption{As duas exponenciais giram em sentidos opostos; as partes
+imaginárias se cancelam e a soma é real: $2\cos(\omega_0t)$.}
+\end{figure}
+
+\begin{destaque}[Conclusão]
+Cada $\cos(\omega_0t)$ é composto de \textbf{duas exponenciais}, uma em
+$+\omega_0$ e outra em $-\omega_0$. É daí que vêm as
+\emph{frequências negativas} do espectro.
+\end{destaque}
+
+\paragraph{Módulo e fase.}
+\[
+  \big|e^{jn\omega_0t}\big| = \sqrt{\cos^2(n\omega_0t) + \operatorname{sen}^2(n\omega_0t)} = 1,
+  \qquad
+  \angle e^{jn\omega_0t} = n\omega_0t .
+\]
+Por exemplo, $e^{j325\pi} = 1\angle 325\pi$. Como o ângulo é periódico
+em $2\pi$, $325\pi \equiv \pi$, logo $e^{j325\pi} = -1$.
+
+%=====================================================================
+\section{Série exponencial de Fourier}
+
+A base agora é $x_n(t) = e^{jn\omega_0t}$, com $n\in\mathbb{Z}$. Para
+funções complexas, a projeção usa o \textbf{conjugado} da base:
+\[
+  D_n = \frac{\int_{T_0} g(t)\,\big(e^{jn\omega_0t}\big)^{*}\,dt}
+             {\int_{T_0}\big|e^{jn\omega_0t}\big|^2\,dt}
+      = \frac{1}{T_0}\int_{T_0} g(t)\,e^{-jn\omega_0t}\,dt .
+\]
+
+\begin{obs}
+Nas notas, o denominador aparecia como $\int_{T_0}(e^{-jn\omega_0t})^2\,dt$.
+Essa integral vale \emph{zero} para $n\ne0$. O correto é
+$\int_{T_0}|e^{jn\omega_0t}|^2\,dt = T_0$.
+\end{obs}
+
+\begin{destaque}[Série exponencial de Fourier]
+\textbf{Análise:}
+\[
+  D_n = \frac{1}{T_0}\int_{T_0} g(t)\,e^{-jn\omega_0t}\,dt
+\]
+\textbf{Síntese:}
+\[
+  g(t) = \sum_{n=-\infty}^{+\infty} D_n\,e^{+jn\omega_0t}
+\]
+\end{destaque}
+(A síntese é uma soma, não leva ``$dt$''.)
+
+%=====================================================================
+\section{Exemplo: onda quadrada}
+
+Sinal de período $T_0 = 2\pi$, logo $\omega_0 = 2\pi/T_0 = 1$, valendo
+$+1$ em $(-\pi/2,\pi/2)$ e $-1$ em $(\pi/2,3\pi/2)$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=4.5cm,axis lines=left,xlabel={$t$},
+  ylabel={$g(t)$},xmin=-5,xmax=8,ymin=-1.6,ymax=1.6,
+  xtick={-4.712,-1.571,0,1.571,4.712},
+  xticklabels={$-\frac{3\pi}{2}$,$-\frac{\pi}{2}$,$0$,$\frac{\pi}{2}$,$\frac{3\pi}{2}$},
+  ytick={-1,0,1},grid=major,
+  legend style={at={(1.02,1)},anchor=north west,font=\small,draw=none}]
+  \addplot[blue,very thick,const plot] coordinates
+    {(-5,1) (-4.712,-1) (-1.571,1) (1.571,-1) (4.712,1) (8,1)};
+  \addlegendentry{$g(t)$}
+  \addplot[orange,thick,domain=-5:8,samples=200]
+    {4/pi*cos(deg(x))};
+  \addlegendentry{$n=\pm1$}
+  \addplot[red!70!black,thick,domain=-5:8,samples=400]
+    {4/pi*(cos(deg(x))-cos(deg(3*x))/3+cos(deg(5*x))/5-cos(deg(7*x))/7)};
+  \addlegendentry{até $n=\pm7$}
+\end{axis}
+\end{tikzpicture}
+\caption{Onda quadrada e somas parciais da série de Fourier.}
+\end{figure}
+
+\paragraph{Cálculo.}
+\[
+  D_n = \frac{1}{2\pi}\left[\int_{-\pi/2}^{\pi/2} e^{-jnt}\,dt
+        - \int_{\pi/2}^{3\pi/2} e^{-jnt}\,dt\right].
+\]
+Primeira integral:
+\[
+  \frac{e^{-jn\pi/2} - e^{jn\pi/2}}{-jn}
+  = \frac{-2j\operatorname{sen}(n\pi/2)}{-jn}
+  = \frac{2\operatorname{sen}(n\pi/2)}{n}.
+\]
+Segunda integral: colocando $e^{-jn\pi}$ em evidência,
+\[
+  \frac{e^{-jn3\pi/2} - e^{-jn\pi/2}}{-jn}
+  = e^{-jn\pi}\,\frac{e^{-jn\pi/2} - e^{jn\pi/2}}{-jn}
+  = e^{-jn\pi}\,\frac{2\operatorname{sen}(n\pi/2)}{n}.
+\]
+Logo, multiplicando e dividindo por $\pi/2$,
+\[
+  D_n = \frac{1}{2}\left[\frac{\operatorname{sen}(n\pi/2)}{n\pi/2}
+        - \frac{\operatorname{sen}(n\pi/2)}{n\pi/2}\,e^{-jn\pi}\right].
+\]
+Definindo $\operatorname{sinc}(x) = \dfrac{\operatorname{sen} x}{x}$ e
+usando $e^{-jn\pi} = (-1)^n$:
+\begin{destaque}[Coeficientes da onda quadrada]
+\[
+  D_n = \frac{1}{2}\,\operatorname{sinc}\!\left(\frac{n\pi}{2}\right)
+        \big(1 - (-1)^n\big)
+  =
+  \begin{cases}
+    \dfrac{2}{n\pi}\operatorname{sen}\!\left(\dfrac{n\pi}{2}\right), & n \text{ ímpar},\\[2mm]
+    0, & n \text{ par}.
+  \end{cases}
+\]
+Só existem \textbf{harmônicos ímpares}.
+\end{destaque}
+
+\paragraph{O termo $D_0$.}
+A fórmula dá $0/0$ em $n=0$. O caminho mais seguro é usar a definição:
+\[
+  D_0 = \frac{1}{T_0}\int_{T_0} g(t)\,dt = \text{valor médio} = 0,
+\]
+pois as áreas positiva e negativa se cancelam.
+
+\paragraph{Os termos $D_{\pm1}$.}
+\[
+  D_1 = \tfrac12\left[\tfrac{2}{\pi} + \tfrac{2}{\pi}\right] = \tfrac{2}{\pi},
+  \qquad
+  D_{-1} = \tfrac12\left[\tfrac{2}{\pi} + \tfrac{2}{\pi}\right] = \tfrac{2}{\pi}.
+\]
+A componente fundamental é
+\[
+  g_1(t) = D_1e^{jt} + D_{-1}e^{-jt}
+         = \tfrac{2}{\pi}(\cos t + j\operatorname{sen} t)
+         + \tfrac{2}{\pi}(\cos t - j\operatorname{sen} t)
+         = \frac{4}{\pi}\cos t \approx 1{,}27\cos t .
+\]
+
+\begin{obs}
+$\frac{4}{\pi}\cos t$ é só a \emph{fundamental}, não o sinal inteiro:
+$g(t) \approx \frac{4}{\pi}\cos t$. O sinal completo é a soma de todos os
+termos $\cdots + D_{-1}e^{-jt} + D_0 + D_1e^{jt} + \cdots$
+\end{obs}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=4.8cm,axis lines=left,xlabel={$n$},
+  ylabel={$D_n$},xmin=-8,xmax=8,ymin=-0.3,ymax=0.75,
+  xtick={-7,...,7},ytick={-0.2122,0,0.6366},
+  yticklabels={$-\frac{2}{3\pi}$,$0$,$\frac{2}{\pi}$},
+  ymajorgrids]
+  \draw[black] (axis cs:-8,0) -- (axis cs:8,0);
+  \foreach \n/\v in {-7/-0.0909,-5/0.1273,-3/-0.2122,-1/0.6366,1/0.6366,3/-0.2122,5/0.1273,7/-0.0909}{
+    \edef\temp{\noexpand\draw[blue,thick] (axis cs:\n,0) -- (axis cs:\n,\v);}\temp}
+  \addplot[blue,only marks,mark=*,mark size=1.8pt] coordinates
+   {(-7,-0.0909)(-5,0.1273)(-3,-0.2122)(-1,0.6366)
+    (1,0.6366)(3,-0.2122)(5,0.1273)(7,-0.0909)};
+  \addplot[gray,only marks,mark=o,mark size=1.5pt] coordinates
+   {(-6,0)(-4,0)(-2,0)(0,0)(2,0)(4,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Espectro da onda quadrada: coeficientes pares são nulos.}
+\end{figure}
+
+%=====================================================================
+\section{Caso geral: trem de pulsos retangulares}
+
+Pulsos de altura $1$ e largura $\tau$, centrados em $0$, com período $T_0$:
+\[
+  D_n = \frac{1}{T_0}\int_{-\tau/2}^{\tau/2} e^{-jn\omega_0t}\,dt
+      = \frac{1}{T_0}\,\frac{e^{jn\omega_0\tau/2} - e^{-jn\omega_0\tau/2}}{jn\omega_0}
+      = \frac{1}{T_0}\,\frac{2\operatorname{sen}(n\omega_0\tau/2)}{n\omega_0}.
+\]
+Multiplicando e dividindo por $\tau/2$:
+\begin{destaque}[Trem de pulsos]
+\[
+  D_n = \frac{\tau}{T_0}\,\frac{\operatorname{sen}(n\omega_0\tau/2)}{n\omega_0\tau/2}
+      = \frac{\tau}{T_0}\,\operatorname{sinc}\!\left(\frac{n\omega_0\tau}{2}\right).
+\]
+\end{destaque}
+
+\begin{obs}
+Nas notas aparecia $\dfrac{\tau}{2T_0}$; o $2$ de $2j\operatorname{sen}$
+tinha se perdido. Duas verificações confirmam $\dfrac{\tau}{T_0}$:
+\begin{itemize}[nosep]
+  \item $D_0$ deve ser o valor médio, isto é, a fração do período em que
+        o pulso vale $1$: $\tau/T_0$.
+  \item Com $\tau=\pi$ e $T_0=2\pi$, o fator fica $1/2$, igual ao da onda
+        quadrada da seção anterior.
+\end{itemize}
+\end{obs}
+
+%=====================================================================
+\section{Deslocamento no tempo}
+
+A onda quadrada pode ser escrita a partir do trem de pulsos $g_1(t)$
+(com $\tau = \pi$, $T_0 = 2\pi$):
+\[
+  g(t) = g_1(t) - g_1(t-\pi).
+\]
+
+\paragraph{Propriedade.} Se $g_1(t)$ tem coeficientes $D_n$, então
+$g_1(t-t_0)$ tem coeficientes $D_n'$:
+\[
+  D_n' = \frac{1}{T_0}\int_{T_0} g_1(t-t_0)\,e^{-jn\omega_0t}\,dt .
+\]
+Com $x = t - t_0$ (logo $dt = dx$, e o intervalo continua sendo um período):
+\[
+  D_n' = e^{-jn\omega_0t_0}\cdot\frac{1}{T_0}\int_{T_0} g_1(x)\,e^{-jn\omega_0x}\,dx
+       = e^{-jn\omega_0t_0}\,D_n .
+\]
+\begin{destaque}[Deslocamento temporal]
+Atrasar o sinal de $t_0$ multiplica cada coeficiente por
+$e^{-jn\omega_0t_0}$: o módulo não muda, só a fase.
+\end{destaque}
+
+Aplicando à onda quadrada ($t_0=\pi$, $\omega_0=1$):
+\[
+  D_n = \frac{1}{2}\operatorname{sinc}\!\left(\frac{n\pi}{2}\right)
+        - \frac{1}{2}\operatorname{sinc}\!\left(\frac{n\pi}{2}\right)e^{-jn\pi},
+\]
+exatamente o resultado obtido por integração direta.

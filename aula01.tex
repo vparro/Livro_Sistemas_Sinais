@@ -1,0 +1,312 @@
+%=====================================================================
+\section{O que é um sinal}
+
+Um \textbf{sinal} é uma grandeza que varia no tempo, representada por
+uma função $x(t)$. Na prática, um sinal é uma \emph{série temporal}.
+
+\subsection{Classificação: contínuo $\times$ discreto}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.5cm,height=4cm,axis lines=left,xlabel={$t$},
+  ylabel={$x(t)$},xtick=\empty,ytick=\empty,ymin=0,ymax=2.2,
+  title={Tempo contínuo}]
+  \addplot[blue,thick,domain=0:10,samples=100]
+    {1.1+0.35*sin(deg(0.7*x))+0.15*sin(deg(1.9*x))};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=6.5cm,height=4cm,axis lines=left,xlabel={$n$},
+  ylabel={$x[n]$},xtick=\empty,ytick=\empty,ymin=0,ymax=2.2,
+  title={Tempo discreto}]
+  \addplot[red,thick,ycomb,mark=*,mark size=1.5pt,samples at={0,...,10}]
+    {1.1+0.35*sin(deg(0.7*x))+0.15*sin(deg(1.9*x))};
+\end{axis}
+\end{tikzpicture}
+\caption{Sinal contínuo $x(t)$ e sinal discreto $x[n]$, que só existe
+nos instantes de amostragem (é o tipo de sinal tratado por computadores).}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Contínuo:} $x(t)$ definido para todo $t \in \mathbb{R}$.
+  \item \textbf{Discreto:} $x[n]$ definido apenas para $n \in \mathbb{Z}$;
+        é a forma como computadores representam sinais.
+\end{itemize}
+
+%=====================================================================
+\section{Sinal, ruído e o meio de transmissão}
+
+Todo sinal medido traz ruído:
+\[
+  x(t) = \text{sinal} + \text{ruído}.
+\]
+O objetivo é \textbf{reduzir o ruído} e \textbf{manter o sinal}. Como
+separar um do outro? A resposta está na \textbf{frequência}.
+
+O sinal atravessa um \textbf{meio} (cabo, fibra, ar\ldots). Cada meio
+transmite bem apenas uma \emph{faixa de frequências}. Para que o sinal
+passe sem distorção, a faixa ocupada pelo espectro do sinal deve caber
+na faixa do meio. Além disso, o meio introduz um atraso $t_0$, e a saída
+ideal seria
+\[
+  y(t) = x(t - t_0).
+\]
+
+\begin{obs}
+Um atraso corresponde a $x(t-t_0)$ com $t_0>0$; a forma $x(t+t_0)$
+representaria um \emph{adiantamento}.
+\end{obs}
+
+\subsection{Espectro: a transformada de Fourier}
+
+A \textbf{transformada de Fourier} leva o sinal do domínio do tempo
+para o domínio da frequência:
+\[
+  x(t) \;\overset{\F}{\longleftrightarrow}\; X(\omega).
+\]
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=4.5cm,axis lines=left,xlabel={$\omega$},
+  ylabel={$|X(\omega)|$},ymin=0,ymax=1.25,xmin=0,xmax=10,
+  xtick={1,5.5,9},xticklabels={$\omega_1$,$\omega_0$,$\omega_2$},
+  ytick=\empty,legend style={at={(1.02,1)},anchor=north west,
+  font=\small,draw=none}]
+  \addplot[orange,very thick,domain=1:9,samples=100]
+    {0.55*exp(-((x-4.2)^2)/1.5)+0.6*exp(-((x-6.2)^2)/1.2)+0.05};
+  \addlegendentry{sinal}
+  \addplot[green!60!black,thick,domain=0.5:9.5,samples=120]
+    {0.12+0.03*sin(deg(5*x))};
+  \addlegendentry{ruído}
+  \addplot[gray,dashed] coordinates {(1,0) (1,1.2)};
+  \addplot[gray,dashed] coordinates {(9,0) (9,1.2)};
+\end{axis}
+\end{tikzpicture}
+\caption{O sinal ocupa a faixa $[\omega_1,\omega_2]$; o ruído se
+espalha por todas as frequências.}
+\end{figure}
+
+Ferramentas: \textbf{séries e transformada de Fourier}.
+
+%=====================================================================
+\section{Sistemas}
+
+Um \textbf{sistema} recebe uma entrada $x(t)$ e produz uma saída $y(t)$.
+O próprio meio de transmissão é um sistema.
+
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+  \node[draw,thick,minimum width=3cm,minimum height=1cm] (S) {Sistema / meio};
+  \draw[->,thick] (-3,0) node[left]{$x(t)$} -- (S.west);
+  \draw[->,thick] (S.east) -- (3,0) node[right]{$y(t)$};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Regime transitório}
+
+Um sistema real não responde instantaneamente. Ao aplicar um degrau na
+entrada, a saída passa por um \textbf{transitório} antes de atingir o
+regime permanente. O tempo até a saída se estabilizar é o
+\textbf{tempo de acomodação} $T_s$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=4.5cm,axis lines=left,xlabel={$t$},
+  xtick=\empty,ytick=\empty,ymin=-0.1,ymax=1.5,xmin=0,xmax=10,
+  legend style={at={(1.02,1)},anchor=north west,font=\small,draw=none}]
+  \addplot[black,thick,const plot] coordinates {(0,0) (1,0) (1,1) (10,1)};
+  \addlegendentry{entrada (degrau)}
+  \addplot[blue,thick,domain=1:10,samples=100] {1-exp(-1.2*(x-1))};
+  \addlegendentry{1.ª ordem}
+  \addplot[red,thick,domain=1:10,samples=200]
+    {1-exp(-0.9*(x-1))*(cos(deg(3*(x-1)))+0.3*sin(deg(3*(x-1))))};
+  \addlegendentry{com oscilação}
+\end{axis}
+\end{tikzpicture}
+\caption{Diferentes sistemas respondem ao mesmo degrau com transitórios
+diferentes.}
+\end{figure}
+
+\subsection{Exemplo: o cabo coaxial}
+
+Um cabo tem uma \textbf{capacitância própria} $C_{\text{cabo}}$ entre o
+condutor central e a malha (separados pelo isolante). Por isso, um degrau
+aplicado na entrada chega à saída com a borda ``arredondada'': o cabo se
+comporta como um sistema com transitório.
+
+\subsection{Exemplo: a fibra óptica}
+
+Em uma fibra, a luz percorre caminhos diferentes (modos). Os raios que
+seguem pelo centro chegam antes dos que vão refletindo nas paredes, e o
+pulso se \textbf{alarga} ao chegar.
+
+\begin{destaque}[Consequência na taxa de transmissão]
+A \SI{1}{Gbit/s}, cada bit dura \SI{1}{ns}. Se a fibra alarga o pulso
+para \SI{2}{ns}, os bits vizinhos se sobrepõem, e a taxa máxima cai para
+\[
+  \frac{1\ \text{bit}}{\SI{2}{ns}} = \SI{500}{Mbit/s}.
+\]
+\end{destaque}
+
+Para estudar transitórios, usa-se a \textbf{transformada de Laplace}:
+\[
+  x(t) \;\overset{\Lap}{\longleftrightarrow}\; X(s).
+\]
+
+%=====================================================================
+\section{Exemplo completo: circuito RC}
+
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) to[short,o-] (0,0)
+        (0,2) to[R=$R$,i>^=$i(t)$,o-] (3,2)
+        to[C=$C$,-*] (3,0) -- (0,0) node[ocirc]{};
+  \draw (3,2) node[circ]{} -- (4.5,2) node[ocirc]{};
+  \draw (3,0) -- (4.5,0) node[ocirc]{};
+  \draw (0,2) to[open,v^=$x(t)$] (0,0);
+  \draw (4.5,2) to[open,v^=$y(t)$] (4.5,0);
+\end{circuitikz}
+\end{center}
+
+\subsection{Domínio do tempo: equação diferencial}
+
+Pela lei das malhas e pela relação do capacitor:
+\begin{align*}
+  x(t) &= v_R(t) + y(t), \\
+  i_C(t) &= C\,\frac{dy(t)}{dt}.
+\end{align*}
+Como $v_R = R\,i$ e a corrente é a mesma no resistor e no capacitor,
+\[
+  x(t) = RC\,\frac{dy(t)}{dt} + y(t)
+  \quad\Longrightarrow\quad
+  RC\,\dot y(t) + y(t) = x(t)
+  \qquad \text{(modelo do circuito)}.
+\]
+Isolando a derivada (dividindo \emph{ambos} os termos por $RC$):
+\begin{destaque}[Equação de estado]
+\[
+  \dot y(t) = -\frac{1}{RC}\,y(t) + \frac{1}{RC}\,x(t).
+\]
+\end{destaque}
+
+\begin{obs}
+Nas anotações originais faltava o fator $1/RC$ no termo de $x(t)$.
+Sem ele, o ganho em regime permanente não seria $1$, o que contradiz
+$G(0)=1$ calculado na Seção~\ref{sec:freq}.
+\end{obs}
+
+Interpretação do sinal da derivada:
+\begin{itemize}
+  \item $\dot y(t) > 0$: a saída está subindo;
+  \item $\dot y(t) < 0$: a saída está descendo;
+  \item $\dot y(t) = 0$: a saída está em \textbf{equilíbrio}
+        (regime permanente).
+\end{itemize}
+
+%---------------------------------------------------------------------
+\subsection{Domínio da frequência: Fourier}\label{sec:freq}
+
+Com impedâncias, $Z_R = R$ e $Z_C = \dfrac{1}{j\omega C}$
+(reatância $X_C = \dfrac{1}{\omega C}$). O circuito é um divisor de
+tensão:
+\[
+  Y(\omega) = \frac{\frac{1}{j\omega C}}{R + \frac{1}{j\omega C}}\,X(\omega)
+  \quad\Longrightarrow\quad
+  G(\omega) = \frac{Y(\omega)}{X(\omega)} = \frac{1}{1 + j\omega RC}.
+\]
+
+\begin{destaque}[Sistema no domínio da frequência]
+\[
+  \underbrace{Y(\omega)}_{\text{sinal}}
+  = \underbrace{G(\omega)}_{\text{sistema}}\cdot
+    \underbrace{X(\omega)}_{\text{sinal}}
+\]
+\end{destaque}
+
+\paragraph{Em $\omega = 0$ (DC, valor médio):}
+\[
+  G(0) = \frac{1}{1 + j\cdot 0\cdot RC} = 1.
+\]
+O valor médio do sinal passa sem alteração.
+
+\paragraph{Em $\omega = 1/RC$:}
+\[
+  G\!\left(\tfrac{1}{RC}\right) = \frac{1}{1 + j}
+  = \frac{1\angle 0^\circ}{\sqrt{2}\angle 45^\circ}
+  = \underbrace{\tfrac{1}{\sqrt 2}}_{0{,}707}\;
+    \underbrace{\angle -45^\circ}_{\text{atraso}}.
+\]
+Portanto, \emph{nesta frequência},
+\[
+  Y = 0{,}707\,|X|\;\angle\,(\theta_X - 45^\circ).
+\]
+
+\begin{destaque}[Frequência de corte e filtro passa-baixa]
+$\omega_c = 1/RC$ é a \textbf{frequência de corte}: o ganho cai para
+$1/\sqrt2 \approx 0{,}707$, ou seja, $-3$~dB. Abaixo dela o sinal passa;
+acima dela é atenuado. O circuito RC é um \textbf{filtro passa-baixa}:
+é assim que se ``reduz o ruído e mantém o sinal'' quando o ruído está
+em frequências altas.
+\end{destaque}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=4.5cm,xmode=log,axis lines=left,
+  xlabel={$\omega RC$},ylabel={$|G(\omega)|$},ymin=0,ymax=1.1,
+  xmin=0.01,xmax=100,ytick={0,0.707,1},
+  yticklabels={$0$,$0{,}707$,$1$},grid=major]
+  \addplot[blue,thick,domain=0.01:100,samples=200] {1/sqrt(1+x^2)};
+  \addplot[red,dashed] coordinates {(1,0) (1,0.707)};
+  \node[red,right] at (axis cs:1,0.85) {$\omega_c = 1/RC$};
+\end{axis}
+\end{tikzpicture}
+\caption{Módulo da resposta em frequência do circuito RC.}
+\end{figure}
+
+%---------------------------------------------------------------------
+\subsection{Domínio de Laplace: transitórios}
+
+Com $s = \sigma + j\omega$ e $Z_C = \dfrac{1}{sC}$:
+\[
+  Y(s) = \frac{\frac{1}{sC}}{R + \frac{1}{sC}}\,X(s)
+  \quad\Longrightarrow\quad
+  G(s) = \frac{Y(s)}{X(s)} = \frac{1}{sRC + 1}
+       = \frac{1/RC}{s + 1/RC}.
+\]
+
+\paragraph{Resposta ao impulso.} Para $x(t) = \delta(t)$, tem-se
+$X(s) = 1$, logo $Y(s) = G(s)$. Aplicando a transformada inversa:
+\begin{destaque}[Resposta ao impulso do RC]
+\[
+  y(t) = \frac{1}{RC}\,e^{-t/RC}\,u(t).
+\]
+\end{destaque}
+O degrau unitário $u(t)$ indica que a resposta só existe para $t \ge 0$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=8cm,height=4cm,axis lines=left,xlabel={$t$},
+  ylabel={$y(t)$},xtick={0,1},xticklabels={$0$,$RC$},
+  ytick={1},yticklabels={$\tfrac{1}{RC}$},ymin=0,ymax=1.15,xmin=-0.3,xmax=5]
+  \addplot[blue,thick,domain=0:5,samples=100] {exp(-x)};
+  \addplot[blue,thick] coordinates {(-0.3,0) (0,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Resposta ao impulso: decaimento exponencial com constante de
+tempo $\tau = RC$.}
+\end{figure}
+
+%=====================================================================
+\section*{Resumo}
+\begin{itemize}[leftmargin=*]
+  \item Tempo: $RC\,\dot y + y = x$.
+  \item Fourier: $G(\omega) = \dfrac{1}{1 + j\omega RC}$, filtro
+        passa-baixa com corte em $\omega_c = 1/RC$.
+  \item Laplace: $G(s) = \dfrac{1/RC}{s + 1/RC}$, resposta ao impulso
+        $\frac{1}{RC}e^{-t/RC}u(t)$.
+\end{itemize}
