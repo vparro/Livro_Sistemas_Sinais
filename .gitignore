@@ -1,0 +1,27 @@
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.idx
+*.ilg
+*.ind
+build/
+
+# Python / Octave
+__pycache__/
+.ipynb_checkpoints/
+octave-workspace
+
+# Sistema
+.DS_Store
+Thumbs.db

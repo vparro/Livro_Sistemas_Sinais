@@ -1,0 +1,127 @@
+# Inventário do material-fonte
+
+Levantamento feito em 03/12/2026 a partir dos 72 PDFs do repositório. "Manuscrito" = nota de quadro digital (o texto embutido é OCR sem utilidade).
+
+| # | Arquivo | Pág. | Conteúdo e exemplos de sala |
+| --- | --- | --- | --- |
+| 01 | `Propriedades da série de Fourier.pdf` | 7 | Propriedades série Fourier: série exp. pulso tau=0.5,T0=1 Dn=1/2 sinc; Parseval potência por harmônica (90%); FPF seleciona 3a harmônica; deslocamento no tempo (soma 3 pulsos) -> e^{-jnw0t0} |
+| 02 | `1 - Analogia entre vetores e sinais.pdf` | 13 | Analogia vetores-sinais (13p): projeção, erro quadr mín, c=4/pi; ortogonalidade sen/cos; gaita blues Lá 440Hz análise/síntese; Lathi; com. digital: sinais g1..g4 p/ bits, banco correlatores, Rb 1->2 bit/s, constelação ±5V, fibra, satélite geo 36000km P=1e-13W |
+| 03 | `2 - Série exponencial de Fourier.pdf` | 10 | Série exponencial (10p): onda quadrada tau=.5 trig (bn=0 por ortogonalidade), Euler/fasores, Dn=sen(npi/2)/npi, limite sinc D0, exerc g=e^{-t} |
+| 04 | `Analogia entre vetores e sinais.pdf` | 5 | Analogia vetores-sinais (versão curta 5p): exemplo onda quadrada vs cos(t), c=4/pi, base ortogonal, ponte para SF, F e L (integrais) |
+| 05 | `Análise de vogais.pdf` | 5 | Análise de vogais: DFT a partir da SF exponencial, forma matricial N=4 com (-j)^nk, laço FOR; app: reconhecimento de vogais .wav, ADC, pitch e formantes f1/f2 (a,u,i), classificador distância mínima/gaussianas |
+| 06 | `Aula 01.pdf` | 5 | Aula 01 (base do aula01.tex): sinal contínuo x discreto, ruído, meio/faixa, espectro; transitório (Ts), cabo coaxial (C do cabo), fibra 1Gbit/s pulso 1ns->2ns dispersão; RC tempo->EDO->sw (Euler), freq G(w) w=1/RC 0.707∠-45, Laplace resposta ao impulso |
+| 07 | `Aula 03 2S.pdf` | 7 | Aula 03 2S: mapeamento z=e^{sT}, estabilidade (círculo unitário), aliasing faixas, H(z)=(z-1)/(z^2+z+1) polos ±120°, recorrência y(n)=y(n-1)-y(n-2)+y(n-3)+u(n) estável?; RC -> filtro digital (polo e^{-T}), y(n)=0.73040y(n-1)+x(n-1) (equivalente invariante ao impulso), fs escolha |
+| 08 | `Aula 03.pdf` | 10 | Aula 03: SF trig -> exponencial; Euler, fasores girantes, freq negativa; onda quadrada T0=2pi Dn; caso geral pulso largura tau (Dn = tau/T0 sinc); deslocamento temporal e^{-jnw0 t0} (onda ±1 = g1 - g1(t-pi)) |
+| 09 | `Aula 04 2S.pdf` | 7 | Aula 04 2S: z=e^{sT}, aliasing; média móvel 3 pontos y=(x(n)+x(n-1)+x(n-2))/3 (display de multímetro 1.1,1.2...), filtro vs preditor, H(z)=(z^2+z+1)/3z^2, zeros em ±120° anulam fs/3, /H/=/1+2cos wT//3, FPB/FPA/FPF digitais, periodicidade espectro |
+| 10 | `Aula 04.pdf` | 7 | Aula 04: Transformada de Fourier como limite T0->inf da SF (pulso -> sinc), deslocamento no tempo, impulso delta F=1, "sala de som/equalização" (resposta impulsiva medida com estalo), F^{-1} de deltas -> cosseno |
+| 11 | `Aula 06.pdf` | 7 | Aula 06: resposta impulsiva h(t) "assinatura do sistema", convolução, RC resposta ao degrau 1-e^{-t} via convolução; da SF/F a Laplace (planos, polos), L{delta}=1, deslocamento e^{-sT}; RC: H(jw) resposta em frequência vs H(s) transitório/estabilidade; planta 1/(s-1) instável + realimentação K: K/(s-1+K) estável K>1 |
+| 12 | `Aula 07 - Exercícios.pdf` | 7 | Aula 07 Exercícios: TF de pulso deslocado (módulo/fase, fase linear), identificar pulso pela sinc (A tau=3, zero em 2pi), ex3 g=p(t-1.5)-2p(t-4.5), ex4 sinc->Dn trem de pulsos tau=3 T0=6pi + FPB quais harmônicas passam, potência; ex7 triângulo Δ(t) sinc^2, trapézio = soma Δ deslocados, Dn de onda triangular alternada, Potência 95% |
+| 13 | `Aula 07.pdf` | 6 | Aula 07: roda girante/estroboscópio (aliasing, roda de carroça), teorema amostragem fs>2fmax: voz 8kHz 64kbit/s, CD 44.1kHz 16bits 1.4Mbit/s; amostragem como trem de impulsos -> L -> z=e^{sT}; Z{delta}, Z{degrau}=z/(z-1), Z{e^{-kT}}, Z{cos kT}; compressão: sinal -> G(z)=N/D (poucos coeficientes) |
+| 14 | `Aula 08.pdf` | 4 | Aula 08: anti-transformada Z como recorrência (preditor vs sistema causal) y(n)=1.996y(n-1)-0.996y(n-2)+...; Atividade: lista de G(z) (z/(z-1), z/(z-1)^2, 1/(z^2+1), 1/(z^2+2z+10), ...) resposta impulsiva, estabilidade, polos/zeros, oscilação |
+| 15 | `Aula 09.pdf` | 4 | Aula 09: L/F/Z comparados (estabilidade, resp. freq., computacional); computador analógico (amp-op, Soyuz/URSS); mapeamento s->z detalhado, faixas de aliasing, exercício região s -> z, RC wc=2pi (1Hz) -> G(z)=K/(z-0.73) com T=0.05 |
+| 16 | `Aula 10.pdf` | 4 | Aula 10 (base aula10.tex): média móvel 3 pontos, H(z), polos/zeros, /H/, zeros anulam w=2ws/3; COVID-19 média móvel 7 dias (lista de perguntas) |
+| 17 | `Aula 11.pdf` | 5 | Aula 11: aproximação s em z por integração numérica: retângulo (s=(z-1)/T, s=(z-1)/Tz) e trapézio/Tustin s=2/T (z-1)/(z+1); RC R=1 C=1 -> 3 recorrências; testar impulso/degrau/senoide |
+| 18 | `Aula 12.pdf` | 5 | Aula 12: resumo domínio digital (amostragem, Z, mapeamento, aproximação, simulação); oscilador senoidal digital H(s)=w/(s^2+w^2), f=100Hz, fs=4kHz: equivalência de polos vs Tustin vs Euler -> recorrências y(n)=aT^2x(n-2)+2y(n-1)-(1+a^2T^2)y(n-2) |
+| 19 | `Aula 14.pdf` | 10 | Aula 14: polos 2a ordem: G=(s+1)/(s^2+4s+1) frações parciais; s^2+as+6 família de a (oscilador 60Hz a=0, estável a>0); polos complexos -2±j6 -> (1/6)e^{-2t}sen6t, tempo de acomodação 2%; EDO com condições iniciais via Laplace y''-6y'+5y=0, y''-3y'+2y=e^{3t} |
+| 20 | `Aula01.pdf` | 5 | Aula01 (outra turma): convolução/sistema dinâmico memória/ordem, carro-suspensão 3 estados, black/gray/white box, Kalman/fusão de dados (2 termômetros); TANQUE de nível: A h' = K1 u - K2 sqrt(h) (não linear), equilíbrio h=5m u=2.24V, simulador com integrador e saturação |
+| 21 | `Demodulação AM.pdf` | 7 | Demodulação AM: espectro modulação/demodulação coerente, sincronismo de fase cos(theta), AM-I (DSB com portadora) x AM-II (DSB-SC), detector de envoltória RC (melhor RC?), análise de pulso via sinc (A tau=1.2, tau=0.8s) |
+| 22 | `Dúvidas trabalho T3.pdf` | 2 | Dúvidas T3: modelo de circuito RLC a/(s^2+bs+c) analogia componentes; amostragem g[kT], fam>2fmax |
+| 23 | `ECM 307 - aula 12.pdf` | 6 | ECM307 aula 12: Transformada Z do zero: operador atraso z^-1, Z{delta}, Z{degrau}, Z{e^{-akT}}, Z{cos wkT}; oscilador digital G(z)=z sen(wT)/(z^2-2z cos wT+1) -> recorrência (preditor/simulador) |
+| 24 | `ECM 307 Transformada Z.pdf` | 7 | ECM307 Transformada Z: mesmo conteúdo (turma L?) + causal/não causal; dado G(z)=z.0.30902/(z^2-1.9021z+1) qual série temporal gera? |
+| 25 | `ECM 307 aula 10 L1.pdf` | 5 | ECM307 aula 10 L1/L2: RLC série -> G(s)=I/Vg, Ncoef/Dcoef (MATLAB), perguntas: como controlar atenuação, oscilação, estabilidade; frações parciais polos distintos (algoritmo a_i=F(s)(s-p_i)), RLC=1 degrau -> i(t)=1.154e^{-0.5t}sen(0.866t); como R,L,C afetam os polos |
+| 26 | `ECM 307 aula 10 L2.pdf` | 6 | ECM307 aula 10 L1/L2: RLC série -> G(s)=I/Vg, Ncoef/Dcoef (MATLAB), perguntas: como controlar atenuação, oscilação, estabilidade; frações parciais polos distintos (algoritmo a_i=F(s)(s-p_i)), RLC=1 degrau -> i(t)=1.154e^{-0.5t}sen(0.866t); como R,L,C afetam os polos |
+| 27 | `ECM 307 aula 13.pdf` | 11 | ECM307 aula 13: mapeamento s->z (SPE->círculo), oscilador 1/(s^2+1) T=0.1 polos no círculo; G=1/(s^2+3s+2) T=0.1 polos 0.90/0.82; modelagem amostragem A/D-D/A, segurador de ordem zero ZOH (1-e^{-sT})/s -> sinc e atraso T/2; região útil Nyquist; média móvel N=3/N=5 (lei de formação, /H/), zero em fs/3 com 44100Hz; g[k]=[1 4 1 7 4] exemplo, cos/gaita |
+| 28 | `ECM307 - Laplace - L1.pdf` | 7 | ECM307 Laplace (L1 e turma): de SF/F para Laplace e^{-σt} (estável/instável, turbulência/elevador), projeto voz/reconhecimento (F) x ponte/oscilação (L); pares: degrau, impulso (pulso área 1 limite), exponencial; linearidade 1/(s+1)+1/(s+2); tabela de pares; "compactação" série g -> N/D; circuito RLC paralelo fonte de corrente -> integral/derivada? |
+| 29 | `ECM307 - Laplace.pdf` | 6 | ECM307 Laplace (L1 e turma): de SF/F para Laplace e^{-σt} (estável/instável, turbulência/elevador), projeto voz/reconhecimento (F) x ponte/oscilação (L); pares: degrau, impulso (pulso área 1 limite), exponencial; linearidade 1/(s+1)+1/(s+2); tabela de pares; "compactação" série g -> N/D; circuito RLC paralelo fonte de corrente -> integral/derivada? |
+| 30 | `ECM307 Aula 01.pdf` | 6 | ECM307 Aula 01: analogia vetores-sinais com figura onda quadrada; aplicações: MODEM, diagrama de constelação (BPSK/QPSK 00 01 11 10), correlação no receptor (banco), c=4/pi, Gaita blues Lá, base de sinais ortogonais cos nt |
+| 31 | `ECM307 Aula 02.pdf` | 8 | ECM307 Aula 02: análise/síntese, onda quadrada ±1 T0=2pi: an=0, bn=4/(npi) ímpares; offset (a0 valor médio); MODEM Rb=1Mbit/s -> fmax 1MHz? harmônicas 1,3,5 MHz; cabo coaxial como filtro (capacitor, blindagem 60Hz); série exponencial Dn indeterminação 0/0 |
+| 32 | `ECM307 L1 aula 05.pdf` | 3 | ECM307 L1 aula 05: compressão: g=1+cos(2pi t) 8000 amostras 128kbit/s vs 3 coeficientes 192 bits; vogal reconhecimento DFT matricial X=W g, raízes N-ésimas da unidade no círculo, fs/2 |
+| 33 | `ECM307 Laplace L1.pdf` | 8 | ECM307 Laplace L1/turma: F vs L (transitório), tabela pares; dinâmica/memória: R (sem memória) vs C (memória), exemplos COVID-19, presa-predador (Lotka-Volterra), PIXAR; RC R=1 C=1: L{f'}=sF-f(0), impulso (descarga) e degrau (carga) y=(1-e^{-t})u(t), frações parciais |
+| 34 | `ECM307 Laplace.pdf` | 8 | ECM307 Laplace (outra turma): idem 33 + RLC paralelo ordem 2, L{integral}=F/s, G(s)=s/(s^2+s+1) |
+| 35 | `ECM307 Modelagem em Laplace.pdf` | 5 | ECM307 Modelagem em Laplace: polos/zeros plano s, 2/(s^2+2s+2) impulso -> 2e^{-t}sen t; exercício -3±5j; -17±j35 -> "vogal a" sintetizada em Laplace (amortecimento + frequência) |
+| 36 | `ECM307 aula 03.pdf` | 5 | ECM307 aula 03: série exponencial onda quadrada T0=2pi, D0 indeterminação, espectro bilateral, interpretação freq negativa (fasor girando), filtro seleciona 60Hz de onda quadrada |
+| 37 | `ECM307 aula 05.pdf` | 4 | ECM307 aula 05: voz+ruído (1860?) fs=44100Hz, faixa voz 300-3400Hz; componentes R, C (derivada/integral), amp-op computador analógico; RC como FPB divisor de tensão Xc; cadeia ADC->F->filtro sw 1/(jwRC+1)->F^-1->DAC (filtro digital no domínio da frequência) |
+| 38 | `ECM307 aula 07.pdf` | 5 | ECM307 aula 07: de SF para TF (T0->inf, mesmo pulso com T0=1,10,100s), sinc, "assinatura", Dn=G(nw0)/T0 (amostras da TF); pacotes de onda/burst |
+| 39 | `ECM307 aula 09.pdf` | 5 | ECM307 aula 09: RLC paralelo fonte de corrente: G(s)=s/C/(s^2+s/RC+1/LC), impulso e degrau, frações parciais com polos complexos -0.5±j0.866, período T=2pi/0.866 |
+| 40 | `ECM307 aula 10.pdf` | 30 | Beamer digitado + anotações: Laplace, RC, RLC, frações parciais com polos complexos, resposta impulsiva no R e no C, R=0 (ressonância), polos e ressonância. Mesmos slides que `ETE204.pdf` |
+| 41 | `ECM307 aula 7 L1.pdf` | 2 | ECM307 aula 7 L1 / 43 lab 07: propriedades TF via triângulo: derivada (pulsos ±2), deslocamento (atraso), escalonamento (alargamento) -> fibra óptica dispersão 1Gbit/s; "sistema" H1=Dn1/Dn derivada, H2 deslocamento, H3 dispersão (lab com T0=100s) |
+| 42 | `ECM307 aula04.pdf` | 6 | ECM307 aula04: ADC, quantização 3 bits (000..111), arquivo; estroboscópio/câmera fps; Nyquist ws>2w; DFT da SF: X[n]=1/N sum g[k]e^{-j2pi nk/N}, exemplo g=[1 1 1 1] N=4, matriz W4 com potências de -j, simetrias -> FFT |
+| 43 | `ECM307 lab 07.pdf` | 2 | Lab: triângulo e propriedades da TF (derivada, atraso, alargamento); sistemas H1, H2, H3 como razão de Dn (T0=100 s) |
+| 44 | `ECM307 relação discreto continuo.pdf` | 10 | ECM307 relação discreto-contínuo: amostragem g*(t)=g(t).sum delta(t-kT), L{g(t-T)}=e^{-sT}G, daí z=e^{sT}; polos s->z (1/s -> z/(z-1)); oscilador 60Hz fs=600Hz polos ±j120pi -> recorrência y[k]=K x[k-2]+2cos(0.2pi)y[k-1]-y[k-2]; RC filtro áudio fc=2500Hz fs=40kHz -> y(k)=K x(k)+e^{-5000pi/40000}y(k-1); grau/atrasos |
+| 45 | `ETE 204 aula 14.pdf` | 2 | ETE204 aula 14: revisão p/ prova: SF pulso Dn/potência, TF triângulo, Laplace estabilidade |
+| 46 | `ETE20 Laplace.pdf` | 8 | ETE20 Laplace: idêntico estrutura ECM307 Laplace (RC impulso/degrau, L{f'}, teoremas valor inicial/final, RLC paralelo, N/D coeficientes sw) |
+| 47 | `ETE204 Aula 01.pdf` | 9 | ETE204 Aula 01: apresentação curso (T1,T2,P1,P2 pesos), SF, TF, L, Z; analogia vetor-sinal erro quadrático c; CDMA/WiFi códigos ortogonais cod1,cod2 (U1,U2); MODEM 100MHz Rb=1Mbit/s, Tb=1us, correlação c=±1; ressonância/curva de filtro 1MHz |
+| 48 | `ETE204 Aula 02 2S.pdf` | 4 | ETE204 Aula 02 2S: Z{e^{-aTk}} como vetor de dados (FIFO), Z{cos(2pi k Ts)} -> recorrência y(n)=b y(n-1)-y(n-2)+x(n)-a x(n-1) |
+| 49 | `ETE204 Aula 02.pdf` | 5 | ETE204 Aula 02: analogia vetores-sinais, c=4/pi, c=±1/0 ortogonais, cos(nt) base, 3 passos (base/análise/síntese) |
+| 50 | `ETE204 Aula 03.pdf` | 5 | ETE204 Aula 03: SF trigonométrica pulso 50% T0=1s (0V/1V): bn=0, an= 2/(npi)..., cabo coaxial capacitância parasita Cp como FPB, fmax=2Hz -> só passa fundamental (saída senoidal) |
+| 51 | `ETE204 Aula01 2S.pdf` | 8 | ETE204 Aula01 2S: reconhecimento de voz (vogais) f1,f2 classificador gaussiano; 2o semestre: sistemas amostrados ECG 12 derivações, A/D-D/A, reconstrução, média móvel; x[k] como soma de deltas -> L -> Z; Z{degrau}, integrador trapezoidal G(z)=T/2 (z+1)/(z-1), anti-transformada por divisão longa |
+| 52 | `ETE204 aula 06.pdf` | 4 | ETE204 aula 06: sistema de 1a ordem com entrada quadrada (T0=2s, 50%) -> saída g(t)=1-e^{-t} período: SF exponencial de 1-e^{-t} (indeterminação 0/0, L'Hôpital), potência no tempo 0.168W vs Parseval |
+| 53 | `ETE204 aula 08 - Laplace.pdf` | 11 | ETE204 aula 08 Laplace: revisão SF/TF->L, plano s (σ<0,>0), elevador (transitório), tabela de propriedades (delta, exp, derivada, integral, deslocamento, escala), RC: análise gráfica da EDO (sinal da derivada, "tangente"/Euler), L{delta}=1 -> h(t)=e^{-t}, L{y'}, RLC paralelo integral |
+| 54 | `ETE204 aula 10.pdf` | 7 | ETE204 aula 10: RLC série caso impulso/degrau, frações parciais polos distintos, i(t)=1.1547e^{-0.5t}sen(0.866t), projetar polos ±j10 (L=1,R=0,C=0.01) oscilador |
+| 55 | `ETE204 aula 11.pdf` | 10 | ETE204 aula 11: forma canônica 1a ordem K/(τs+1) (τ=10 vs 1, 5τ); 2a ordem wn^2/(s^2+2ζwn s+wn^2): ζ=0,1,>1,0<ζ<1, lugar dos polos, exemplo wn=2pi ζ=0.5, wd; RLC -> ζ e wn (60Hz ζ=0.5), simulação |
+| 56 | `ETE204 aula05.pdf` | 4 | ETE204 aula05: amostragem e compressão (10kHz, 160000 bits/s vs coef. Dn), câmera 24fps roda (subindo/descendo), ADC, DFT N=4 g=[1 1 1 1] matriz potências de -j, periodicidade |
+| 57 | `Modulação angular.pdf` | 10 | Modulação angular: PM x FM, w(t)=wc+Kw m(t), theta=integral; m(t) quadrada -> FM; demodulação FM via derivada -> AM (discriminador no flanco do filtro); FM banda estreita (fasores, a(t) pequeno) vs AM; bandas AM 540-1630kHz, FM 88-108MHz 200kHz; Carson; inteligibilidade voz 300-3400Hz telefone; MODEM linha discada 33.6k/19200/..., ADSL |
+| 58 | `Modulação em amplitude.pdf` | 8 | Modulação em amplitude: antena e comprimento de onda (60Hz -> 5000km; 2.5GHz -> 12cm), λ/2 λ/4; linha de transmissão; como deslocar espectro: propriedade e^{jwct}m(t) <-> M(w-wc); modulador e demodulador coerente, FPB; alarme 433.92MHz, WiFi 2.4/5.8GHz |
+| 59 | `Nota 23 de fev. de 2022 07_41_33.pdf` | 4 | Nota fev/2022: analogia vetores-sinais: impressão digital (minúcias) como vetor; erro quadr, c=4/pi seno vs quadrada |
+| 60 | `Nota 3 de nov. de 2021 16_25_51.pdf` | 10 | Nota nov/2021: RESOLUÇÃO DE PROVA (questões numeradas c/ pontos): TF pulso a partir de /G/ e fase (A tau=3, t0), Q17 resposta impulsiva canal (realizável?), Q15 SF exponencial pulso 2 níveis (soma de pulsos deslocados G1+G2), Q9 sistemas lineares h(t)=δ-(100πe^{-100πt}-πe^{-πt}) -> rejeita-faixa, saída para cos(2πt)+cos(4πt) |
+| 61 | `Propriedades da série.pdf` | 4 | Propriedades da série: pulso deslocado Dn com e^{-jnπ/2}, D0=1/2 valor médio, espectro tempo x freq |
+| 62 | `Propriedades de Fourier.pdf` | 5 | Propriedades de Fourier: TF não periódico, deslocamento no tempo G(w)e^{-jwt0}, sinal em escada 2-1-1-2 como soma de pulsos sinc; G(w) analítico x por código; RC g(t)->y(t) |
+| 63 | `Recepcao AM.pdf` | 6 | Recepção AM: multiplexação em frequência (broadcast), receptor sintonizado (FPF variável, banda fixa?), super-heteródino FI 455kHz, oscilador local 545/1455kHz, emissoras 780/1000/1100kHz, antena λ/4 150m; MODEMs digitais/AM digital |
+| 64 | `Sistemas lineares.pdf` | 5 | Sistemas lineares: áudio 1860 (primeira gravação, Scott) g[k]=som+ruído, faixa; inspirado no LAB: RC FPB H(w), wc=1/RC, -3dB 0.707, fase; FPA CR; cascata FPB+FPA = passa-faixa; resposta a onda pulsada (riqueza harmônica); CR derivador, RC integrador (onda quadrada->triangular) |
+| 65 | `Série discreta de Fourier.pdf` | 6 | Série discreta de Fourier: roteiro Lathi cap.2 (2.2-2.8 + matlab/octave); compactação 2+2cos(2pi t) 3s 120000 amostras vs 3 Dn; câmera 24fps; DFT N=4 matriz W4 |
+| 66 | `Trabalho em grupo.pdf` | 4 | Trabalho em grupo (resolução): AM com Ec=2, mensagem 1.27cos, potências, eficiência 17%/33%; FM m=4cos t+4/3cos3t Kf=20Hz/V, β, Carson; cascata de filtros 10/((jw+1)(jw+10)) resposta a delta e cos(t) |
+| 67 | `Transformada de Fourier.pdf` | 10 | Transformada de Fourier: SF->TF T0=1,10,100s; pulso -> sinc; RC filtro y(w)=1/(1+jw); "CATEDRAL" resposta impulsiva (estalo -> eco/reverb, H^{-1} deconvolução, voz borrada vs verdadeira; helicóptero); g=1-e^{-t} SF + potência; projeto RC fc=20Hz que passe 99% da potência |
+
+## Arquivos digitados (Beamer/LaTeX)
+
+- Series_temporais (beamer 55p, fev/2021: classif. sinais, sinais randômicos/browniano, energia/potência, analogia vetores, SF trig/exp, pulso tau/T0 nulos, efeito filtragem)
+- AM_FM (lista 16 exercícios com figuras de osciloscópio: AM, 2 canais, super-heteródino, AMxFM, PM/FM, espectros, TF, resposta impulsiva, canal ideal)
+- EL7910_Trabalho (AM pulsado banda 100Hz, FM bandwidth, filtros em cascata
+- github vparro/sinais)
+- Convolucao (exemplo resolvido: anti-TF de (sen2w/2w)^2 por propriedade, convolução 4 integrais, e abordagem computacional
+- abr/2020)
+- ECM307 aula 10 = ETE204.pdf (beamer Laplace: RC, RLC, frações parciais polos complexos, resposta impulsiva R/C, R=0 ressonância, polos e ressonância -> mesmos slides anotados em 2 turmas)
+
+## Arquivos novos (commit "Novos", 03/12/2026) — 24 PDFs digitados em Beamer
+
+São o material mais recente (2026) e o mais bem acabado: já têm texto corrido na voz do professor, figuras vetoriais e roteiros MATLAB. Serão a **base principal do texto**; os manuscritos ficam como fonte de exemplos e de "falas" de sala.
+
+| Arquivo | Pág. | Cap. | Conteúdo e exemplos |
+| --- | --- | --- | --- |
+| `ECM307_Aula_02-1.pdf` | 209 (animação) | 1, 4 | Sinal harmônico: A, f, φ (volume/agudo/cor), condicionamento αx+β, potência A²/2; Taylor de cos/sen/e^{ix}; vetores girantes e MHS; cos A cos B via Euler com verificação simbólica no MATLAB; síntese da quadrada com 1,3,5,7 harmônicas (órbitas), Parseval 95 %, Gibbs; aliasing no plano complexo (0,9 f_s visto como −0,1 f_s) |
+| `ECM307_Aula_03.pdf` | 14 | 2 | Analogia vetores–sinais: erro como parábola em c, coeficiente ótimo = projeção; quanto de sen t há em sen(t+φ); CDMA com c1 = [1 1 1 1 −1 −1 −1 −1] e ruído |
+| `ECM307_Apostila_AnalogiaVetoresSinais.pdf` | 8 | 2, 3 | Apostila em texto corrido (osciloscópio, voz, plano L(x), erro quadrático, série trigonométrica com exemplo) |
+| `ECM307_Apresentação_Analogia.pdf` | — | 2 | Slides da analogia (impressão digital, correlação, base ortogonal) |
+| `ECM307_Fourier_conceitos.pdf` | 29 | 3, 4 | SF trig/exponencial, Taylor→Euler, frequência negativa, pulso τ = T/3… |
+| `ECM307_Serie_Discreta (1).pdf` | 12 | 4, 11 | Base ortogonal, análise/síntese, D_n numérico com amostragem f_s > 2f_max (série discreta) |
+| `ECM307_Transformada_Fourier_APR-1.pdf` | 36 | 5 | Escala cromática (440 Hz, 2^{1/12}); T = 1→10→∞ (raias viram contínuo); X(f) envelope de D_n; função Sa(θ); pulso deslocado (fase linear); propriedades com demonstração: deslocamento, derivada (zero em DC), integral (1/j2πf + δ), modulação, escalonamento (compressão × expansão) |
+| `ECM307_Fourier_APL.pdf` | 86 | 6 | "Transformando sistemas físicos em software": RC como LIT; impulso como limite de pulso; degrau; e^{−at}u(t); onda quadrada e espectro bilateral; EDO→H(jω); Bode e fase (−45° em ω_c); RC excitado por cos(ω_c t), δ(t), e^{−at} (polo duplo → a t e^{−at}), onda quadrada T = 10τ; roteiros MATLAB simbólicos (fourier/ifourier/fplot); filtragem da música "What It Takes" via FFT com ω_c = 2π·800 |
+| `ECM307_Convolucao.pdf` | 17 | 5 | Exemplo resolvido: anti-TF de (sen 2ω/2ω)² por propriedade e por convolução (mesmo que `Convolucao.pdf`) |
+| `ECM307_dica.pdf` | 7 | 5 | Dica: usar G(ω) conhecido para obter a TF de g(t − t₀) |
+| `Fourier_Pulso-1.pdf` | 21 | 5 | "Espalhando energia no tempo": TF × série exponencial, linearidade, TF de constante (δ(ω)), pulsos de largura variável |
+| `Fourier_Delta_Dirac-1.pdf` | 7 | 5 | "Concentrando energia no tempo": δ como limite, impulso deslocado |
+| `Fourier_Deslocamento_Escalonamento.pdf` | 9 | 5 | Demonstrações de deslocamento e escalonamento |
+| `Fourier_derivada_e_integral-1.pdf` | 17 | 5 | "O passado e o futuro dos sinais": integral (Fubini) e derivada (por partes) |
+| `Fourier_e_as_telecomunicações.pdf` | — | 5, 6, 15 | Pulsos e taxa R_b; rect(t/2)·cos 6πt (modulação); exponenciais 2πe^{−2πt}, 8πe^{−8πt}; filtros ideais com fase 1, e^{−3jω}, e^{jω} (atraso e não causalidade) |
+| `Fourier_Sistemas_e_sinais.pdf` | 17 | 6 | Sistema como bloco, convolução de dois pulsos (triângulo), TF do triângulo via segunda derivada (δ − 2δ(t−1) + δ(t−2)) |
+| `Material Fourier.pdf` | 106 | 5, 6 | Compilação dos `Fourier_*.pdf` + Convolução. Páginas 37 em diante dão erro no leitor de PDF padrão (objeto de anotação corrompido), mas o conteúdo é legível |
+| `ECM307_Transformada_De_Laplace_2026-3.pdf` | 44 | 7, 8, 9 | Desafios de engenharia: suspensão, rede elétrica, ponte em ressonância (vento), robô soldador, elevador (sobressinal × "preguiça"); por que Fourier falha em cos(ω₀t)u(t); s = σ + jω, 0⁻; polos/zeros; linearidade; deslocamento em s; frações parciais por Heaviside (polos distintos e múltiplos); L{ẏ}, integral, TVI, TVF, atraso; 2ª ordem e resposta ao degrau |
+| `ECM307LaplaceSistemas.pdf` | 30 | 8 | Beamer Laplace RC/RLC (versão limpa de `ECM307 aula 10.pdf`) |
+| `ECM307LaplaceSistemasSinais.pdf` | 34 | 7, 8, 9 | Região de convergência (exemplo e^{−2t} + e^{t}cos 3t), pares, TVI/TVF, sobressinal M_p e tempo de acomodação 2 %, exercícios (RLC com f_osc = 1 Hz, sem oscilação, entrada e^{−2t}) |
+| `ECM307LaplaceSistemasSinais (1).pdf` | 34 | — | Cópia idêntica do anterior (pode ser apagada) |
+| `ECM307_Transformada_Z_Aula_01.pdf` | 40 | 12 | Do contínuo ao discreto; degrau amostrado; δ[n] de Kronecker; sinal como soma de deltas; memória/endereço; z⁻¹ como atraso; Z do degrau (série geométrica, RDC), exercícios resolvidos (αⁿ, cosseno, n·u[n]); propriedades: linearidade, atraso, TVI, TVF, convolução, multiplicação por n |
+| `ECM307_Transformada_Z_Aula_02.pdf` | 32 | 12, 13, 14 | Do G(z) do cosseno à equação de diferenças; oscilador de 60 Hz a 600 Hz (Ω = π/5); polos com r = 0,70 e Ω = 18° (estável), r = 1 (marginal), r = 1,4 (divergente), TVF; integrador trapezoidal; oscilador ideal mapeado pela bilinear |
+| `Transformada_Z.pdf` | 14 | 12, 14 | Tabela de pares (inclusive e^{−akT}cos ωkT) e propriedades; filtro FIR; média móvel (polos na origem, nulos) |
+
+## Arquivos novos (commit "Novos_3", 03/12/2026)
+
+| Arquivo | Pág. | Cap. | Conteúdo |
+|---|---|---|---|
+| `ETE204_Aula_01_2S.pdf` | 46 | 5, 7, 8, 9 | "Laplace e Fourier: uma análise comparativa". RLC série com f0 = 1 Hz e B = 0,1 Hz (L = 10 H, R = 6,28 Ω, C = 2,53 mF), H(s) = 39,5/(s² + 0,628s + 39,5), polos −0,314 ± j6,275, pico |H| ≈ 10. Três casos (f0 = 2 Hz; B = 0,2 Hz) com h(t), Bode e comparação. Desafio de laboratório em MATLAB (tf, bode, impulse) |
+| `ETE204_Aula_04_2026_2S.pdf` | 16 | 13 | Mapeamento s→z: z = e^{sT}, r = e^{σT}, Ω = ωT; regiões de estabilidade, polos conjugados, faixa de Nyquist e aliasing como faixas sobrepostas; exemplos sin(0,5πt) e sin(πt/8) com T = 1 s |
+| `ETE204_Aula_05_2026_2S.pdf` | 9 | 11, 14, projeto | Projeto "Sistema automático de reconhecimento" de vogais: base de dados dos alunos perto de Lá 440 Hz, F1×F2 com Mahalanobis, matriz de confusão, precisão e recall, afinação (Δf), janelamento com 50 % de sobreposição, canção "Recairei" |
+| `ETE204_Distancia__ML.pdf` | 10 | 14, Ponte | Espaço vocálico de Peterson & Barney (1952): distância euclidiana × Mahalanobis, gaussianas 2D, roteiro do trabalho (75 % treino / 25 % teste, acurácia) |
+| `ETE204_Filtro_Ideal_2026_2S_V2.pdf` | 30 | 14 (e DTFT) | Filtros digitais ideais (colaboração J. V. M. Sesma): x[n] = cos 0,1πn + 0,5 cos 0,7πn a 8 kHz; Hd(e^{jω}) periódico; hd[n] = sin(ωc n)/(πn); não causalidade; fase linear e atraso de grupo; truncamento M = 2D + 1; janelas retangular, Hann, Hamming, Blackman; exemplo M = 41, ωc = 0,4π |
+| `ETE204_Transformada_Z_Aula_01.pdf` | 40 | — | Igual a `ECM307_Transformada_Z_Aula_01.pdf` (só muda a data) |
+| `Fourier_Pulso-1-1.pdf` | 21 | — | Cópia idêntica de `Fourier_Pulso-1.pdf` |
+| `ECM307_Fourier_APL - cópia.pdf`, `ECM307_Fourier_conceitos - cópia.pdf`, `ECM307_Serie_Discreta (1) - cópia.pdf`, `ECM307_Transformada_Fourier_APR-1 - cópia.pdf` | — | — | Cópias idênticas, byte a byte, dos arquivos sem " - cópia" |
