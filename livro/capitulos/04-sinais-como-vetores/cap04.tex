@@ -1,0 +1,434 @@
+% =====================================================================
+%  Capitulo 4 -- Sinais como vetores
+%  Base: aulas de 18/02 e 25/02/2021 (transcricoes), ECM307_Aula_03,
+%  apostila "Analogia entre vetores e sinais" e notas manuscritas.
+% =====================================================================
+\chapter{Sinais como vetores}
+\label{cap:vetores}
+
+\epigrafe{Eu transformo uma exponencial num número, e transformo uma
+senoide num número. A partir do momento que eu tenho esse número, eu
+consigo pensar em algoritmo.}{V.\,C. Parro, em aula, 2021}
+
+\nestecapitulo{%
+4.1\enspace Medir um sinal\\
+4.2\enspace Comparar dois vetores\\
+4.3\enspace Comparar dois sinais\\
+4.4\enspace Sinais ortogonais\\
+4.5\enspace Base, análise e síntese\\[2pt]
+Exercícios}
+
+Desde a física do colégio, todo mundo sabe trabalhar com vetores. Uma
+força que empurra uma caixa numa rampa pode ser decomposta em duas
+componentes, uma paralela e outra perpendicular à rampa, e cada uma é
+calculada separadamente. Sabemos o que é paralelo, o que é
+perpendicular, o que é uma base em duas ou três dimensões.
+
+Um sinal parece uma coisa muito mais abstrata: uma tensão que varia no
+tempo, a pressão do ar diante de um alto-falante, a voz que o Zoom
+transmite durante uma aula. A pergunta deste capítulo é simples e tem
+consequências enormes: \emph{será que dá para decompor um sinal da
+mesma forma que decompomos um vetor?} A resposta é sim, e dela vão
+nascer a série de Fourier, os modems, os códigos que separam os
+usuários de uma rede sem fio e, mais adiante, os classificadores que
+reconhecem vogais.
+
+% ---------------------------------------------------------------------
+\section{Medir um sinal}
+% ---------------------------------------------------------------------
+
+Antes de comparar dois sinais, precisamos saber medir um. Medir é
+transformar algo que varia no tempo em um \emph{número}, e com números
+podemos escrever algoritmos. As duas medidas mais simples vêm da física:
+energia e potência.
+
+\begin{definicao}{Energia e potência de um sinal}{energia}
+A \emph{energia} de um sinal $g(t)$ é
+\[
+  E_g = \int_{-\infty}^{\infty} g^2(t)\dd t .
+\]
+Se $g(t)$ é periódico de período $T_0$, a energia é infinita e medimos
+a \emph{potência}, a energia média por unidade de tempo:
+\[
+  P_g = \frac{1}{T_0}\int_{T_0} g^2(t)\dd t .
+\]
+\end{definicao}
+
+A diferença entre as duas é a mesma da física: energia é uma
+quantidade absoluta, em joules; potência é uma taxa, em joules por
+segundo. Um sinal que acaba, como um pulso ou uma descarga, tem energia
+finita. Um sinal que se repete para sempre, como uma senoide, acumula
+energia sem parar, e por isso faz mais sentido perguntar quanto ele
+entrega a cada período.%
+\nota{O nome ``energia do sinal'' é uma convenção: se $g(t)$ é a
+corrente num resistor de $1\,\Omega$, $E_g$ é de fato a energia
+dissipada, em joules.}
+
+\begin{exemplo}[A descarga de um capacitor]
+\label{ex:descarga}
+Um capacitor $C$, carregado com tensão $V_0$, é ligado a um resistor
+$R$ no instante $t=0$. A corrente é
+$i(t) = (V_0/R)\,\ee^{-t/RC}$ para $t\geq 0$ e zero antes. Qual é a
+energia desse sinal?
+
+\solucao
+O sinal não é periódico, então medimos energia:
+\[
+  E_i = \int_0^{\infty}\frac{V_0^2}{R^2}\,\ee^{-2t/RC}\dd t
+      = \frac{V_0^2}{R^2}\cdot\frac{RC}{2}
+      = \frac{C V_0^2}{2R}.
+\]
+Multiplicando por $R$, aparece a energia que o resistor dissipa,
+$R\,E_i = C V_0^2/2$, que é exatamente a energia que estava guardada no
+capacitor. A medida do sinal e a física concordam.
+\end{exemplo}
+
+Para uma senoide $A\cos(\omega_0 t + \theta)$, a mesma conta num período
+dá $P = A^2/2$, qualquer que seja a fase $\theta$. É por isso que a
+tensão eficaz da tomada, 127\,V, vale $A/\sqrt2$: o valor de pico é
+cerca de 180\,V.
+
+\begin{ponte}[O que um número só não conta]
+Energia e potência são medidas pobres. Duas vogais diferentes podem ter
+a mesma energia, e duas palavras também. Uma média móvel de casos de
+COVID-19 diz se a curva sobe ou desce, mas não explica a pandemia. Para
+reconhecer uma vogal, precisaremos de \emph{vários} números por sinal,
+um vetor de características (Parte~V). Este capítulo é o primeiro passo
+nessa direção.
+\end{ponte}
+
+% ---------------------------------------------------------------------
+\section{Comparar dois vetores}
+% ---------------------------------------------------------------------
+
+Suponha que queremos saber o quanto um vetor $\vec g$ se parece com
+outro vetor $\vec x$. Uma maneira natural é perguntar: qual múltiplo
+$c\,\vec x$ chega mais perto de $\vec g$? A diferença
+$\vec e = \vec g - c\,\vec x$ é o \emph{erro} da aproximação.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.15, >={Stealth[length=2.4mm]}]
+  \coordinate (O) at (0,0);
+  \coordinate (X) at (5.2,0);
+  \coordinate (G) at (3.4,2.3);
+  \coordinate (P) at (3.4,0);
+  \draw[cinza!60, line width=0.6pt] (-0.3,0) -- (6.0,0);
+  \draw[->, tinta, line width=1.1pt] (O) -- (G) node[above left, font=\sffamily\small] {$\vec g$};
+  \draw[->, cinza, line width=0.9pt] (O) -- (1.6,0) node[below, font=\sffamily\small] {$\vec x$};
+  \draw[->, destaque, line width=1.4pt] (O) -- (P) node[below, font=\sffamily\small, xshift=6pt] {$c\,\vec x$};
+  \draw[->, ambar, line width=1pt] (P) -- (G) node[midway, right, font=\sffamily\small] {$\vec e$};
+  \draw[ambar!50, dashed] (G) -- (2.2,0);
+  \draw[ambar!50, dashed] (G) -- (4.6,0);
+  \draw[cinza] (3.4,0.22) -- (3.18,0.22) -- (3.18,0);
+  \draw[cinza] (0.7,0) arc (0:34:0.7);
+  \node[font=\sffamily\scriptsize, cinza] at (0.95,0.25) {$\theta$};
+\end{tikzpicture}
+\caption{A melhor aproximação de $\vec g$ na direção de $\vec x$ é a
+projeção perpendicular. Qualquer outro ponto da reta (tracejados) deixa
+um erro maior.}
+\label{fig:projecao}
+\end{figure}
+
+A Figura~\ref{fig:projecao} mostra a resposta: o erro é menor quando
+ele é \emph{perpendicular} a $\vec x$. Se andarmos um pouco para a
+direita ou para a esquerda na reta, o erro cresce. Pela geometria,
+$c\,\lVert\vec x\rVert = \lVert\vec g\rVert\cos\theta$, e usando o
+produto escalar $\vec g\cdot\vec x = \lVert\vec g\rVert\,\lVert\vec x\rVert\cos\theta$,
+\[
+  c = \frac{\vec g\cdot\vec x}{\lVert\vec x\rVert^{2}} .
+\]
+Guarde as duas leituras desse número. Ele é o coeficiente que
+\emph{minimiza o erro}, e ele mede a \emph{semelhança} entre os vetores:
+se $\vec g$ e $\vec x$ são perpendiculares, $c=0$ e não há nada de
+$\vec x$ em $\vec g$.
+
+% ---------------------------------------------------------------------
+\section{Comparar dois sinais}
+% ---------------------------------------------------------------------
+
+Agora o passo central: repetir o raciocínio com sinais. Queremos
+aproximar $g(t)$ por $c\,x(t)$ num intervalo $[t_1, t_2]$. O erro também
+é um sinal, $e(t) = g(t) - c\,x(t)$, e precisamos de uma medida para
+ele. Não serve somar o erro, porque partes positivas e negativas se
+cancelariam. Usamos a sua energia no intervalo, a área sob $e^2(t)$:
+\[
+  E_e(c) = \int_{t_1}^{t_2}\bigl[g(t) - c\,x(t)\bigr]^2\dd t .
+\]
+Tudo nessa integral é conhecido, menos $c$. Expandindo o quadrado,
+\[
+  E_e(c) = \int g^2\dd t \;-\; 2c\int g\,x\dd t \;+\; c^2\int x^2\dd t ,
+\]
+que é uma \emph{parábola} em $c$, com a concavidade para cima. O mínimo
+está onde a derivada se anula, $\dd E_e/\dd c = 0$.%
+\nota{Aqui o raciocínio intelectual virou uma equação, e a equação
+virou um algoritmo: não é qualquer $c$, é o $c$ que minimiza a
+função.}
+
+\begin{teorema}{O melhor coeficiente}{coef}
+A aproximação $g(t)\approx c\,x(t)$ em $[t_1, t_2]$ tem o menor erro
+quadrático quando
+\[
+  c = \frac{\displaystyle\int_{t_1}^{t_2} g(t)\,x(t)\dd t}
+           {\displaystyle\int_{t_1}^{t_2} x^2(t)\dd t}.
+\]
+\end{teorema}
+
+Compare com o caso dos vetores. O denominador $\int x^2\dd t$ é a
+energia de $x(t)$, o papel que $\lVert\vec x\rVert^2$ fazia. O numerador
+$\int g\,x\dd t$ faz o papel do produto escalar: multiplica os dois
+sinais ``coordenada por coordenada'', isto é, instante por instante, e
+soma. A analogia é exata, e a partir de agora vamos chamar essa
+integral de \emph{produto escalar} entre sinais.
+
+\begin{destaque}
+\sffamily
+$\vec g\cdot\vec x = \sum_k g_k x_k$
+\quad$\longleftrightarrow$\quad
+$\displaystyle\int g(t)\,x(t)\dd t$
+\end{destaque}
+
+\begin{exemplo}[A onda quadrada e o cosseno]
+\label{ex:quadrada-cos}
+A onda quadrada $g(t)$ de período $2\pi$ vale $+1$ em $|t|<\pi/2$ e
+$-1$ em $\pi/2<|t|<\pi$. Qual é a melhor aproximação de $g(t)$ por
+$c\cos t$ num período?
+
+\solucao
+O denominador é $\int_{-\pi}^{\pi}\cos^2 t\dd t = \pi$. No numerador,
+$g(t)\cos t$ é sempre positivo: onde o cosseno é positivo a onda vale
+$+1$, e onde ele é negativo a onda vale $-1$. Logo
+$g(t)\cos t = |\cos t|$, e
+\[
+  \int_{-\pi}^{\pi} |\cos t|\dd t = 4
+  \quad\Longrightarrow\quad
+  c = \frac{4}{\pi}\approx 1{,}27 .
+\]
+O melhor cosseno é um pouco \emph{mais alto} que a onda quadrada, o que
+à primeira vista surpreende. A Figura~\ref{fig:quadrada-cos} mostra por
+quê: ele precisa compensar os trechos perto dos zeros, onde fica muito
+abaixo da onda.
+\end{exemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, xmin=-pi-0.3, xmax=pi+0.6, ymin=-1.5, ymax=1.55,
+  xtick={-pi,-pi/2,pi/2,pi}, xticklabels={$-\pi$,$-\frac{\pi}{2}$,$\frac{\pi}{2}$,$\pi$},
+  ytick={-1,1}, xlabel={$t$}]
+  \addplot[cinza, line width=0.9pt, domain=-pi:pi, samples=800, name path=Q] {abs(x)<pi/2 ? 1 : -1};
+  \addplot[sinal, domain=-pi:pi, name path=C] {4/pi*cos(deg(x))};
+  \addplot[ambar!25] fill between[of=Q and C];
+  \node[font=\sffamily\scriptsize, destaque, anchor=west] at (axis cs:0.15,1.42) {$\frac{4}{\pi}\cos t$};
+\end{axis}
+\end{tikzpicture}
+\caption{A onda quadrada (cinza) e a sua melhor aproximação por um
+cosseno (azul). A área em âmbar entre as curvas é o que o erro
+quadrático mede.}
+\label{fig:quadrada-cos}
+\end{figure}
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=0, xmax=2.7, ymin=0, ymax=7.2,
+  xtick={1.2732}, xticklabels={$\frac{4}{\pi}$}, ytick={1.19,6.28},
+  yticklabels={{1,19},$2\pi$}, xlabel={$c$}, ylabel={$E_e$}]
+  \addplot[sinal, domain=0:2.6] {2*pi - 8*x + pi*x^2};
+  \addplot[only marks, mark=*, mark size=1.6pt, ambar] coordinates {(1.2732,1.1902)};
+  \draw[cinza, dashed] (axis cs:1.2732,0) -- (axis cs:1.2732,1.19);
+\end{axis}
+\end{tikzpicture}}{O erro do Exemplo~\ref{ex:quadrada-cos} em função de
+$c$: $E_e(c) = 2\pi - 8c + \pi c^2$, uma parábola com mínimo em
+$c=4/\pi$.}
+
+O erro que sobra também conta uma história. No mínimo,
+$E_e = 2\pi - 16/\pi \approx 1{,}19$, de uma energia total de $2\pi$
+por período: o cosseno sozinho captura 81\,\% da onda quadrada. O
+Capítulo~5 vai mostrar como capturar o resto.
+
+% ---------------------------------------------------------------------
+\section{Sinais ortogonais}
+% ---------------------------------------------------------------------
+
+Dois vetores são perpendiculares quando o produto escalar é zero. Pela
+analogia, dois sinais são \emph{ortogonais} num intervalo quando
+\[
+  \int_{t_1}^{t_2} g(t)\,x(t)\dd t = 0 .
+\]
+Nesse caso $c=0$: não existe nada de $x(t)$ dentro de $g(t)$, e
+nenhum múltiplo de um ajuda a aproximar o outro. É o grau máximo de
+diferença entre dois sinais.%
+\nota{Ortogonalidade depende do intervalo. $\sin t$ e $\cos t$ são
+ortogonais em qualquer período completo, mas não em $[0,\pi/4]$.}
+
+\begin{exemplo}[Quanto de $\sin t$ existe em $\sin(t+\varphi)$?]
+\label{ex:fase}
+\solucao
+Num período, com $\int_0^{2\pi}\sin^2 t\dd t = \pi$,
+\[
+  \begin{aligned}
+  c &= \frac{1}{\pi}\int_0^{2\pi}\sin(t+\varphi)\sin t\dd t\\
+    &= \frac{1}{\pi}\int_0^{2\pi}\bigl(\cos\varphi\,\sin^2 t
+      + \sin\varphi\,\sin t\cos t\bigr)\dd t
+    = \cos\varphi .
+  \end{aligned}
+\]
+Com $\varphi = 0$, os sinais são iguais e $c=1$. Com $\varphi=\pi/2$,
+$\sin(t+\pi/2)=\cos t$ e $c=0$: seno e cosseno são ortogonais. Com
+$\varphi=\pi$, $c=-1$: um é o oposto do outro. O coeficiente se
+comporta exatamente como o cosseno do ângulo entre dois vetores.
+\end{exemplo}
+
+Essa ideia está em todo lugar da tecnologia digital. Duas aplicações
+foram discutidas em sala.
+
+\subsection{O modem}
+
+Um modem precisa mandar bits por um meio que só aceita sinais
+analógicos, como a linha telefônica. A solução mais simples é usar dois
+sinais \emph{opostos}: para cada ``1'', envia-se $\sin t$ durante um
+período, e para cada ``0'', $-\sin t$. Do outro lado, o receptor calcula
+$c$ contra $\sin t$ e obtém $+1$ ou $-1$. Mesmo que o ruído deforme o
+sinal, basta olhar o \emph{sinal} de $c$. Usar sinais opostos, com
+$c=\pm1$, é a escolha que deixa os dois símbolos o mais longe possível
+um do outro.
+
+\subsection{Vários usuários no mesmo canal}
+
+Numa rede sem fio, vários aparelhos falam ao mesmo tempo, na mesma
+frequência. Para que o receptor não confunda os usuários, cada um recebe
+um \emph{código}, e os códigos são escolhidos \emph{ortogonais} entre
+si. O usuário 1 manda cada bit multiplicado pelo seu código $w_1$, o
+usuário 2 pelo código $w_2$, e os dois sinais se somam no ar. O
+receptor projeta o que chegou em $w_1$: a parte do usuário 2 dá zero,
+porque os códigos são ortogonais, e sobra só a mensagem do usuário 1.
+Com 20 usuários, precisaríamos de 20 códigos ortogonais, e por isso o
+número de aparelhos numa rede tem limite.
+
+\begin{papelcodigo}[Dois usuários, um canal]
+Códigos de 8 \emph{chips}, ruído forte, e o receptor separando os dois
+usuários só com projeções.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+w1 = [1 -1  1 -1  1 -1  1 -1];          % w1*w2' = 0
+w2 = [1  1 -1 -1  1  1 -1 -1];
+s1 = 2*[1 0 1 1] - 1;   s2 = 2*[0 0 1 0] - 1;
+rx = kron(s1,w1) + kron(s2,w2) + 0.8*randn(1,32);
+R  = reshape(rx, 8, []);                % um bit por coluna
+c1 = (w1*R)/(w1*w1')    % ex.: 1.2 -0.9 0.8 1.0 -> 1 0 1 1
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+w1 = np.array([1,-1, 1,-1, 1,-1, 1,-1])
+w2 = np.array([1, 1,-1,-1, 1, 1,-1,-1])
+s1, s2 = 2*np.array([1,0,1,1])-1, 2*np.array([0,0,1,0])-1
+rx = np.kron(s1,w1) + np.kron(s2,w2)
+rx = rx + 0.8*np.random.randn(32)
+c1 = rx.reshape(-1, 8) @ w1 / (w1 @ w1)
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap04-sinais-como-vetores/\allowbreak cdma\_dois\_usuarios.m\\[2pt]
+codigo/python/\allowbreak cap04-sinais-como-vetores/\allowbreak cdma\_dois\_usuarios.py}
+
+% ---------------------------------------------------------------------
+\section{Base, análise e síntese}
+% ---------------------------------------------------------------------
+
+Voltemos à onda quadrada. O cosseno deixou um erro de 19\,\% da energia,
+e nenhum outro valor de $c$ melhora isso. Se o coeficiente já está no
+ótimo, o que falta é \emph{outra direção}. Com vetores, quando uma
+direção não basta, acrescentamos uma segunda, perpendicular à primeira,
+e a projeção nela é independente da primeira. Com sinais é igual:
+acrescentamos um sinal $x_2(t)$ ortogonal a $\cos t$, calculamos o seu
+coeficiente com o mesmo Teorema~\ref{teo:coef}, e o erro diminui.
+
+Para a onda quadrada, o candidato natural é $\cos 3t$, que é ortogonal
+a $\cos t$ num período. O coeficiente sai $c_3 = -4/(3\pi)$, e o erro
+cai para menos de 10\,\% da energia. Com mais cossenos, $\cos 5t$,
+$\cos 7t$, o erro continua caindo. Esse procedimento tem três passos,
+que valem para qualquer família de sinais.%
+\nota{Em sala, o MATLAB simbólico confirmou a ortogonalidade
+calculando $\int\cos t\cos nt\dd t$ para $n=2,\dots,10$: todos os
+resultados deram zero, a menos de erros numéricos da ordem de
+$10^{-6}$.}
+
+\begin{teorema}{Os três passos}{tres-passos}
+\textbf{Base.} Escolha sinais $x_1(t), x_2(t), \dots$ ortogonais dois a
+dois no intervalo.\par
+\textbf{Análise.} Projete o sinal em cada um:
+$c_n = \int g\,x_n\dd t \big/ \int x_n^2\dd t$.\par
+\textbf{Síntese.} Some de volta:
+$g(t) \approx \sum_{n} c_n\,x_n(t)$.
+\end{teorema}
+
+A ortogonalidade é o que faz os passos funcionarem separadamente: cada
+coeficiente é calculado sem olhar os outros, e acrescentar um termo
+novo nunca estraga os anteriores. Se a base for de senos e cossenos,
+os três passos são a série de Fourier do Capítulo~5. Se for de funções
+de Walsh, como os códigos da seção anterior, temos outra série, com
+outras aplicações. A receita é a mesma.
+
+\begin{arte}[Gaita em Lá]
+Grave uma gaita de boca tocando Lá. Projete a gravação em
+$\cos(2\pi\,440\,t)$, $\cos(2\pi\,880\,t)$, $\cos(2\pi\,1320\,t)$ e nos
+senos correspondentes: são os passos de análise. Depois, some de volta
+só esses seis termos, a síntese, e toque o resultado. O que se ouve é
+uma gaita um pouco ``eletrônica'', reconhecível, feita de três
+harmônicas.
+\end{arte}
+
+\begin{noestudio}[Amplitude e fase de uma nota]
+Grave no estúdio uma nota sustentada de um diapasão ou de uma flauta
+em Lá (440\,Hz) e corte um trecho com um número inteiro de períodos.
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Calcule $c_s$, a projeção da gravação em $\sin(2\pi\,440\,t)$, e
+        $c_c$, a projeção em $\cos(2\pi\,440\,t)$.
+  \item Mostre, com o Exemplo~\ref{ex:fase}, que a amplitude da nota é
+        $\sqrt{c_s^2 + c_c^2}$ e encontre a fase.
+  \item Sintetize $c_s\sin + c_c\cos$, sobreponha à gravação e meça a
+        energia do erro. Que fração da energia da nota a senoide
+        captura? O que ficou de fora?
+\end{enumerate}
+\rubrica{Crédito completo: amplitude e fase corretas, o modelo
+sobreposto aos dados reais e a discrepância explicada (harmônicas,
+ruído, desafinação). Crédito parcial: os coeficientes estão certos,
+mas não há comparação com os dados.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item Energia mede sinais que acabam; potência mede sinais periódicos.
+  \item O melhor coeficiente para aproximar $g$ por $c\,x$ é
+        $c = \int g\,x\dd t / \int x^2\dd t$, a mesma projeção dos vetores.
+  \item O produto escalar entre sinais é a integral do produto. Se ela
+        é zero, os sinais são ortogonais.
+  \item Sinais ortogonais são o mais diferentes possível: por isso
+        servem para modems e para separar usuários.
+  \item Base ortogonal, análise e síntese: os três passos que, com
+        senos e cossenos, viram a série de Fourier.
+\end{itemize}
+
+\begin{exercicios}
+\item Calcule a energia do pulso $g(t)=A$ para $0<t<\tau$ (e zero fora)
+      e a potência da onda quadrada que repete esse pulso com período
+      $T_0 = 2\tau$.
+\item Mostre que a potência de $A\cos(\omega_0 t+\theta)$ é $A^2/2$ e
+      não depende de $\theta$.
+\item Qual é a melhor aproximação da onda quadrada do
+      Exemplo~\ref{ex:quadrada-cos} por $c\sin t$? Interprete o
+      resultado com a ideia de ortogonalidade.
+\item Encontre o valor de $c$ que melhor aproxima $g(t)=t$ por
+      $c\sin t$ no intervalo $[-\pi,\pi]$ e desenhe os dois sinais.
+\item Verifique que $\cos t$ e $\cos 3t$ são ortogonais em $[-\pi,\pi]$
+      e calcule $c_3$ para a onda quadrada do
+      Exemplo~\ref{ex:quadrada-cos}. Que fração da energia fica no erro
+      depois de somar os dois termos?
+\item No código dos dois usuários, aumente o ruído até que apareçam
+      erros de bit. Depois troque $w_2$ por um código que \emph{não} seja
+      ortogonal a $w_1$ e repita. O que muda, e por quê?
+      \rubrica{Crédito completo exige o experimento, o número de erros
+      em cada caso e a explicação pela projeção.}
+\end{exercicios}
