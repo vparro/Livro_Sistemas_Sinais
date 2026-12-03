@@ -1,6 +1,6 @@
 # Áudios
 
-Gravações usadas no livro e nas atividades "No estúdio". Coloque cada arquivo na subpasta do seu tipo, sem misturar.
+Gravações usadas no livro e nas atividades de estúdio. Coloque cada arquivo na subpasta do seu tipo, sem misturar.
 
 | Pasta | O que vai nela |
 |---|---|
