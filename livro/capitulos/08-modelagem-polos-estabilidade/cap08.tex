@@ -1,0 +1,524 @@
+% =====================================================================
+%  Capitulo 8 -- Modelagem, polos e estabilidade
+%  Base: aula gravada de 11/05/2022 (modelagem da vogal em Laplace);
+%  manuscritos ECM307 Modelagem em Laplace, ECM307 aula 14, ETE204 aula 11;
+%  slides ECM307LaplaceSistemasSinais e Transformada_De_Laplace_2026.
+% =====================================================================
+\chapter{Modelagem, polos e estabilidade}
+\label{cap:modelagem}
+
+\epigrafe{Toda a informação do sinal está na raiz. Se eu entender a
+raiz daquele polinômio, eu entendo o que acontece no domínio do
+tempo.}{V.\,C. Parro, em aula, 2022}
+
+\nestecapitulo{%
+8.1\enspace Dos polos ao sinal\\
+8.2\enspace Frações parciais\\
+8.3\enspace Sistemas de primeira ordem\\
+8.4\enspace Sistemas de segunda ordem\\
+8.5\enspace Estabilidade\\
+8.6\enspace A vogal ``a'' é um RLC\\[2pt]
+Exercícios}
+
+Pronuncie a vogal ``a'' e grave. Ampliando a forma de onda, aparece
+um desenho que se repete cerca de 130 vezes por segundo: um tranco
+forte, seguido de uma oscilação rápida que vai morrendo até o próximo
+tranco. Agora olhe de novo para a resposta ao impulso do RLC da
+Figura~7.2. É o mesmo desenho, em outra escala de tempo.
+
+Essa coincidência é o assunto deste capítulo. Vamos aprender a ler os
+polos de uma função de transferência e a descobrir, só com eles, se um
+sistema oscila, em quanto tempo se acomoda, quanto passa do ponto e se
+é estável. No final, faremos o caminho inverso: partir da gravação da
+vogal, medir a oscilação e o amortecimento e escrever um modelo $G(s)$
+que, excitado por pulsos, \emph{fala}.
+
+% ---------------------------------------------------------------------
+\section{Dos polos ao sinal}
+% ---------------------------------------------------------------------
+
+Uma função de transferência é uma razão de polinômios em $s$,
+\[
+  G(s) = \frac{N(s)}{D(s)} .
+\]
+As raízes do numerador são os \emph{zeros}: ali $G(s)$ vale zero. As
+raízes do denominador são os \emph{polos}: ali $G(s)$ divide por zero e
+``explode'', como uma lona de circo levantada por um poste, daí o nome.
+Desenhamos zeros com $\circ$ e polos com $\times$ no plano $s$.
+
+O caminho mais curto para entender polos é inventá-los. Escolhemos dois
+polos, $p_{1,2} = -1\pm\jj$, e montamos o denominador que os tem como
+raízes:
+\[
+  D(s) = (s+1-\jj)(s+1+\jj) = s^2 + 2s + 2 .
+\]
+Os polos complexos sempre aparecem em pares conjugados, porque os
+coeficientes de $D(s)$, que vêm de resistores, molas e massas, são
+reais.
+
+\begin{exemplo}[Resposta ao impulso a partir dos polos]
+\label{ex:polos-impulso}
+Encontre a resposta ao impulso de $G(s) = \dfrac{2}{s^2+2s+2}$.
+
+\solucao
+Com $X(s)=1$, a saída é $Y(s)=G(s)$. Separando nos dois polos,
+\[
+  Y(s) = \frac{A}{s+1-\jj} + \frac{B}{s+1+\jj},
+\]
+com
+\[
+  A = \left.\frac{2}{s+1+\jj}\right|_{s=-1+\jj} = \frac{2}{2\jj} = -\jj,
+  \qquad B = A^* = \jj .
+\]
+Cada parcela é uma exponencial da Tabela~7.1:
+\[
+  y(t) = -\jj\,\ee^{(-1+\jj)t} + \jj\,\ee^{(-1-\jj)t}
+       = \ee^{-t}\,\frac{\ee^{\jj t}-\ee^{-\jj t}}{\jj}
+       = 2\,\ee^{-t}\sin t .
+\]
+O número 2 no numerador foi escolhido de propósito: ele cancela o $2\jj$
+e deixa a conta limpa. Qualquer outro valor só multiplicaria a
+resposta.
+\end{exemplo}
+
+O resultado é a regra mais útil do capítulo. Um par de polos
+$-\sigma\pm\jj\omega_d$ produz no tempo
+\[
+  \ee^{-\sigma t}\sin(\omega_d t + \phi).
+\]
+Em outras palavras,
+\textbf{a parte imaginária do polo é a frequência} da oscilação, e
+\textbf{a parte real é o amortecimento}. Se alguém disser que um sistema
+tem polos em $-17\pm\jj35$, sem fazer conta sabemos que ele oscila a
+$35/2\pi\approx 5{,}6$\,Hz e que o envelope cai como $\ee^{-17t}$. Um
+sinal inteiro guardado em dois números: é uma forma de compressão.%
+\nota{Em aula, com os polos $-3\pm\jj5$: ``toda vez que eu olhar a parte
+imaginária do polo, eu estou pensando em frequência; toda vez que eu
+pensar no $-3$, eu estou pensando em atenuação''.}
+
+% ---------------------------------------------------------------------
+\section{Frações parciais}
+% ---------------------------------------------------------------------
+
+Voltar de $Y(s)$ para $y(t)$ é sempre o mesmo roteiro: fatorar o
+denominador, quebrar a razão em parcelas de um polo só e consultar a
+tabela. O método de Heaviside do Capítulo~7 resolve os polos distintos,
+reais ou complexos. Falta o caso em que um polo se repete.
+
+\begin{exemplo}[Polo duplo]
+\label{ex:polo-duplo}
+Encontre $y(t)$ para $Y(s) = \dfrac{1}{(s+1)^2(s+2)}$.
+
+\solucao
+Um polo duplo pede duas parcelas, uma para cada potência:
+\[
+  Y(s) = \frac{A}{s+2} + \frac{B}{s+1} + \frac{C}{(s+1)^2}.
+\]
+$A$ e $C$ saem por Heaviside:
+$A = \left.1/(s+1)^2\right|_{s=-2} = 1$ e
+$C = \left.1/(s+2)\right|_{s=-1} = 1$. Para $B$, derivamos antes de
+substituir:
+\[
+  B = \left.\frac{\dd}{\dd s}\frac{1}{s+2}\right|_{s=-1}
+    = \left.-\frac{1}{(s+2)^2}\right|_{s=-1} = -1 .
+\]
+Como $\mathcal{L}\{t\,\ee^{-at}\} = 1/(s+a)^2$ (deslocamento em $s$
+aplicado à rampa),
+\[
+  y(t) = \ee^{-2t} - \ee^{-t} + t\,\ee^{-t}, \qquad t\ge 0 .
+\]
+Conferindo: $y(0)=0$, como manda o teorema do valor inicial.
+\end{exemplo}
+
+\begin{papelcodigo}[Frações parciais no computador]
+A função \texttt{residue} devolve resíduos, polos e o termo direto.
+Polos repetidos aparecem em sequência, na ordem das potências.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+den = conv([1 2 1], [1 2]);    % (s+1)^2 (s+2)
+[r, p] = residue(1, den)
+% r = [1; -1; 1]   p = [-2; -1; -1]
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+r, p, k = residue([1], np.polymul([1, 2, 1], [1, 2]))
+\end{lstlisting}
+\end{papelcodigo}
+
+% ---------------------------------------------------------------------
+\section{Sistemas de primeira ordem}
+% ---------------------------------------------------------------------
+
+O RC, um motor de corrente contínua, um forno, um tanque de água: todos
+têm, em boa aproximação, a forma canônica de primeira ordem,
+\[
+  G(s) = \frac{K}{\tau s + 1},
+\]
+com um único polo real em $-1/\tau$. A resposta ao degrau é
+\[
+  y(t) = K\bigl(1 - \ee^{-t/\tau}\bigr),
+\]
+e os dois parâmetros têm leitura direta no gráfico. O \emph{ganho}
+$K$ é o valor final (teorema do valor final). A \emph{constante de
+tempo} $\tau$ é o instante em que a resposta chega a $63\,\%$ do valor
+final. Depois de $4\tau$ ela está a $2\,\%$ do fim, e é esse o
+\emph{tempo de acomodação} que usaremos. Um sistema com $\tau=10$\,s
+e outro com $\tau=1$\,s chegam ao mesmo lugar; o primeiro só demora dez
+vezes mais.
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=0, xmax=5.6, ymin=0, ymax=1.3,
+  xtick={1,4}, xticklabels={$\tau$,$4\tau$}, ytick={0.632,1},
+  yticklabels={$0{,}63K$,$K$}, xlabel={$t$}]
+  \addplot[sinal, domain=0:5.2, samples=100] {1-exp(-x)};
+  \draw[cinza, dashed] (axis cs:1,0) -- (axis cs:1,0.632) -- (axis cs:0,0.632);
+  \draw[cinza, dashed] (axis cs:4,0) -- (axis cs:4,0.98);
+\end{axis}
+\end{tikzpicture}}{Primeira ordem: $K$ é o valor final, $\tau$ é o
+instante dos 63\,\%.}
+
+\begin{ponte}[Identificar é otimizar]
+Ler $K$ e $\tau$ no gráfico funciona quando a medida é limpa. Com
+ruído, faz-se como no motor do Capítulo~7: simula-se o modelo para
+muitos pares $(K,\tau)$ e escolhe-se o par que minimiza a soma dos
+quadrados das diferenças em relação aos dados. Esse problema de
+\emph{identificação de sistemas} é o mesmo ``ajuste de pesos'' que uma
+rede neural faz durante o treino.
+\end{ponte}
+
+% ---------------------------------------------------------------------
+\section{Sistemas de segunda ordem}
+% ---------------------------------------------------------------------
+
+Quando há dois elementos que armazenam energia, como a mola e a massa
+de uma suspensão, o indutor e o capacitor de um RLC, ou a elasticidade
+e a inércia da cabine do elevador, aparece a forma canônica de segunda
+ordem:
+
+\begin{definicao}{Segunda ordem canônica}{segunda-ordem}
+\[
+  G(s) = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2},
+\]
+em que $\omega_n$ é a \emph{frequência natural} e $\zeta$ é o
+\emph{coeficiente de amortecimento}. Para $0<\zeta<1$, os polos são
+\[
+  s = -\zeta\omega_n \pm \jj\,\omega_n\sqrt{1-\zeta^2}
+    = -\sigma \pm \jj\,\omega_d .
+\]
+\end{definicao}
+
+O valor de $\zeta$ separa quatro comportamentos
+(Figura~\ref{fig:zeta}). Com $\zeta=0$, os polos estão sobre o eixo
+imaginário e o sistema oscila para sempre: é um oscilador. Com
+$0<\zeta<1$ (\emph{subamortecido}), os polos são complexos e a
+resposta oscila enquanto converge. Com $\zeta=1$ (\emph{criticamente
+amortecido}), os dois polos se encontram no eixo real e a resposta é a
+mais rápida que não passa do ponto. Com $\zeta>1$
+(\emph{sobreamortecido}), os polos se separam no eixo real e a
+resposta fica lenta, ``preguiçosa''.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.62\linewidth, height=0.4\linewidth,
+  xmin=0, xmax=3.1, ymin=0, ymax=1.95, xtick={1,2,3}, ytick={1},
+  xlabel={$t$ (s)}, ylabel={$y(t)$}]
+  \addplot[sinal, domain=0:3, samples=400]
+    {1-exp(-0.1*2*pi*x)*(cos(deg(2*pi*sqrt(1-0.01)*x)) + 0.1/sqrt(1-0.01)*sin(deg(2*pi*sqrt(1-0.01)*x)))};
+  \addplot[ambar, line width=1pt, domain=0:3, samples=300]
+    {1-exp(-0.5*2*pi*x)*(cos(deg(2*pi*sqrt(0.75)*x)) + 0.5/sqrt(0.75)*sin(deg(2*pi*sqrt(0.75)*x)))};
+  \addplot[verde!70!black, line width=1pt, domain=0:3, samples=200] {1-exp(-2*pi*x)*(1+2*pi*x)};
+  \addplot[cinza, line width=1pt, domain=0:3, samples=200]
+    {1 + (-23.45*exp(-1.684*x) + 1.684*exp(-23.45*x))/(-1.684+23.45)};
+  \node[font=\sffamily\scriptsize, destaque, anchor=west] at (axis cs:0.55,1.78) {$\zeta=0{,}1$};
+  \node[font=\sffamily\scriptsize, ambar, anchor=west] at (axis cs:0.55,1.27) {$\zeta=0{,}5$};
+  \node[font=\sffamily\scriptsize, verde!70!black, anchor=west] at (axis cs:0.95,0.82) {$\zeta=1$};
+  \node[font=\sffamily\scriptsize, cinza, anchor=west] at (axis cs:1.2,0.68) {$\zeta=2$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=1.05]
+  \draw[cinza,-{Stealth[length=1.8mm]}] (-2.4,0) -- (0.8,0) node[right,font=\sffamily\small]{$\sigma$};
+  \draw[cinza,-{Stealth[length=1.8mm]}] (0,-2.2) -- (0,2.3) node[above,font=\sffamily\small]{$\jj\omega$};
+  \draw[cinza!60, dashed] (0,2) arc (90:270:2);
+  \draw[destaque] (0,0) -- (-1,1.732);
+  \draw[cinza] (-0.45,0) arc (180:120:0.45);
+  \node[font=\sffamily\scriptsize,cinza] at (-0.6,0.42) {$\theta$};
+  \node[ambar, font=\large] at (-1,1.732) {$\times$};
+  \node[ambar, font=\large] at (-1,-1.732) {$\times$};
+  \node[font=\sffamily\scriptsize, anchor=south east] at (-1.05,1.75) {$-\sigma+\jj\omega_d$};
+  \draw[cinza, densely dotted] (-1,1.732) -- (0,1.732) node[right,font=\sffamily\scriptsize]{$\omega_d$};
+  \draw[cinza, densely dotted] (-1,1.732) -- (-1,0) node[below,font=\sffamily\scriptsize]{$-\sigma$};
+  \node[font=\sffamily\scriptsize, destaque] at (-0.25,1.05) {$\omega_n$};
+\end{tikzpicture}
+\caption{À esquerda, resposta ao degrau da forma canônica com
+$\omega_n = 2\pi$\,rad/s. À direita, os polos subamortecidos: ficam
+sobre um círculo de raio $\omega_n$, e o ângulo $\theta$ com o eixo
+real negativo obedece a $\cos\theta = \zeta$.}
+\label{fig:zeta}
+\end{figure}
+
+Na prática, quem especifica um sistema de segunda ordem fala em duas
+medidas da resposta ao degrau, ambas função só dos polos:
+\[
+  M_p = 100\,\ee^{-\pi\zeta/\sqrt{1-\zeta^2}}\ [\%],
+  \qquad
+  t_s(2\,\%) \approx \frac{4}{\sigma} = \frac{4}{\zeta\omega_n}.
+\]
+O \emph{sobressinal máximo} $M_p$ é quanto a resposta passa do valor
+final, e só depende de $\zeta$, isto é, do ângulo dos polos. O
+\emph{tempo de acomodação} $t_s$ é quanto ela leva para ficar a 2\,\%
+do valor final, e só depende de $\sigma$, a distância dos polos ao eixo
+imaginário. Projetar um elevador é escolher onde pôr os polos: um
+$\zeta$ pequeno faz a cabine passar do andar e balançar; um $\zeta$
+grande demais a deixa preguiçosa, e o passageiro espera.
+
+\begin{exemplo}[O RLC visto como segunda ordem]
+\label{ex:rlc-segunda}
+Relacione $R$, $L$ e $C$ com $\omega_n$ e $\zeta$ e calcule $M_p$ e
+$t_s$ para o RLC da Seção~7.6.
+
+\solucao
+Dividindo $H(s) = 1/(LCs^2 + RCs + 1)$ por $LC$ e comparando com a
+forma canônica,
+\[
+  \omega_n = \frac{1}{\sqrt{LC}},
+  \qquad
+  2\zeta\omega_n = \frac{R}{L}
+  \;\Longrightarrow\;
+  \zeta = \frac{R}{2}\sqrt{\frac{C}{L}} .
+\]
+Com $L = 10$\,H, $C = 2{,}53$\,mF e $R = 6{,}28\,\Omega$:
+$\omega_n = 6{,}29$\,rad/s, $\zeta = 0{,}05$, $M_p = 85\,\%$ e
+$t_s = 4/0{,}314 \approx 13$\,s. É um sistema que quase não amortece,
+como pede um filtro de banda estreita. A resistência é o único
+elemento que dissipa energia, e por isso $\zeta$ é proporcional a $R$.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Estabilidade}
+% ---------------------------------------------------------------------
+
+A resposta ao impulso de um sistema é uma soma de parcelas, uma por
+polo, cada uma do tipo $\ee^{pt}$. Se todas morrem, o sistema esquece
+qualquer perturbação e volta ao repouso. Se uma delas cresce, basta um
+pouco de ruído para a saída disparar.
+
+\begin{teorema}{Estabilidade}{estabilidade}
+Um sistema linear e invariante no tempo é estável se e somente se todos
+os polos da sua função de transferência estão no semiplano esquerdo,
+$\operatorname{Re}\{p_i\}<0$. Polos simples sobre o eixo imaginário
+tornam o sistema \emph{marginalmente estável}: ele oscila sem crescer.
+Basta um polo à direita para torná-lo instável.
+\end{teorema}
+
+O plano $s$ vira um mapa de comportamento
+(Figura~\ref{fig:mapa-estab}). A família
+$D(s) = s^2 + a\,s + \omega_0^2$ percorre esse mapa conforme
+mudamos $a$. Com $a>0$, os polos ficam à esquerda e a resposta morre.
+Com $a=0$, os polos ficam em $\pm\jj\omega_0$ e temos um oscilador: é
+assim que se projeta um gerador de 60\,Hz, com $\omega_0 = 120\pi$.
+Com $a<0$, os polos atravessam para a direita: microfonia, a ponte que
+entra em ressonância com o vento.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[verde!10] (-4.4,-2.4) rectangle (0,1.9);
+  \fill[ambar!12] (0,-2.4) rectangle (4.4,1.9);
+  \draw[cinza,-{Stealth[length=2mm]}] (-4.5,0) -- (4.6,0) node[right,font=\sffamily\small]{$\sigma$};
+  \draw[cinza,-{Stealth[length=2mm]}] (0,-0.9) -- (0,2.2) node[above,font=\sffamily\small]{$\jj\omega$};
+  \foreach \px/\py/\sg/\lb in {-2.6/1.1/-1/estável, 0/1.1/0/marginal, 2.6/1.1/1/instável}{
+    \node[ambar,font=\large] at (\px,\py) {$\times$};
+    \node[ambar,font=\large] at (\px,-\py) {$\times$};
+    \begin{scope}[shift={(\px-0.8,-1.55)}]
+      \fill[white, rounded corners=2pt] (-0.05,-0.32) rectangle (1.65,0.32);
+      \draw[destaque, line width=0.8pt, domain=0:1.6, samples=120, smooth]
+        plot (\x, {0.11*exp(\sg*1.1*(\x-0.8))*sin(deg(13*\x))});
+    \end{scope}
+    \node[font=\sffamily\scriptsize,cinza] at (\px,-2.12) {\lb};
+  }
+\end{tikzpicture}
+\caption{O mesmo par de polos em três posições. A posição horizontal
+decide o destino da resposta; a vertical, a frequência com que ela
+oscila.}
+\label{fig:mapa-estab}
+\end{figure}
+
+\begin{arte}[O oscilador que não para]
+Um sintetizador analógico gera suas notas com osciladores, circuitos
+projetados para manter os polos exatamente sobre o eixo imaginário. Na
+prática, nenhum componente é ideal: o circuito real tem um pequeno
+ganho que empurra os polos levemente para a direita e um limitador que
+segura a amplitude. O som dos sintetizadores antigos, que ``desafinam''
+com a temperatura, é o som de polos que passeiam pelo plano.
+\end{arte}
+
+% ---------------------------------------------------------------------
+\section{A vogal ``a'' é um RLC}
+% ---------------------------------------------------------------------
+
+Voltamos à gravação da abertura. A voz é produzida por uma
+\emph{fonte} e um \emph{filtro}. A fonte são as pregas vocais, que se
+abrem e fecham cerca de 130 vezes por segundo numa voz masculina e
+mandam pulsos de ar para cima: o pitch do Capítulo~5. O filtro é o
+trato vocal, a garganta, a boca e a língua, uma cavidade que ressoa
+como um instrumento de sopro. Cada pulso é um ``impulso'', e o que
+ouvimos entre dois pulsos é a \emph{resposta ao impulso} da cavidade.
+
+Se essa resposta parece um seno amortecido, o modelo mais simples para
+o trato vocal é um par de polos. E um par de polos se mede direto na
+gravação, como fizemos em aula:
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Meça o período $T_d$ da oscilação \emph{dentro} de um ciclo do
+        pitch. Isso dá $\omega_d = 2\pi/T_d$, a parte imaginária.
+  \item Escolha dois picos sucessivos, de amplitudes $y_0$ e $y_1$ nos
+        instantes $t_0$ e $t_1$. Como os dois estão sobre o envelope
+        $B\,\ee^{-\sigma t}$,
+        \[
+          \frac{y_0}{y_1} = \ee^{\sigma(t_1-t_0)}
+          \quad\Longrightarrow\quad
+          \sigma = \frac{\ln(y_0/y_1)}{t_1-t_0}.
+        \]
+  \item Monte o denominador $(s+\sigma)^2+\omega_d^2$.
+\end{enumerate}
+
+Para uma vogal ``a'' analisada no projeto Música e Modelagem
+Matemática, esse procedimento
+dá
+\[
+  G(s) = \frac{13077}{s^2 + 1150\,s + 2{,}137\times10^7},
+  \qquad p = -575 \pm \jj\,4587 .
+\]
+Os números contam a fisiologia da vogal. A parte imaginária,
+$4587/2\pi \approx 730$\,Hz, é a ressonância principal do trato vocal
+abrindo a boca para o ``a'', a primeira \emph{formante}, $F_1$. A parte
+real dá $t_s = 4/575 \approx 7$\,ms: a oscilação morre um pouco antes
+do próximo pulso, que chega a cada $1/130\approx 7{,}7$\,ms. E
+$\zeta = 0{,}12$, um sistema bem pouco amortecido.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=\linewidth, height=0.4\linewidth,
+  xmin=0, xmax=24.5, ymin=-1.1, ymax=1.25, xtick={7.69,15.38,23.08},
+  xticklabels={$7{,}7$,$15{,}4$,$23{,}1$}, ytick=\empty,
+  xlabel={$t$ (ms)}]
+  \addplot[sinal, line width=0.8pt, domain=0:23.9, samples=1400]
+    {exp(-0.575*x)*sin(deg(4.587*x))
+     + (x>=7.69)*exp(-0.575*(x-7.69))*sin(deg(4.587*(x-7.69)))
+     + (x>=15.38)*exp(-0.575*(x-15.38))*sin(deg(4.587*(x-15.38)))
+     + (x>=23.08)*exp(-0.575*(x-23.08))*sin(deg(4.587*(x-23.08)))};
+  \addplot[cinza!70, dashed, domain=0:7.69, samples=60] {exp(-0.575*x)};
+  \foreach \k in {0,7.69,15.38,23.08}{
+    \edef\temp{\noexpand\draw[ambar, -{Stealth[length=1.5mm]}, line width=0.9pt] (axis cs:\k,-1.05) -- (axis cs:\k,-0.7);}
+    \temp
+  }
+\end{axis}
+\end{tikzpicture}
+\caption{A vogal ``a'' sintetizada: pulsos das pregas vocais a 130\,Hz
+(setas) excitam $G(s)$, e cada pulso dispara uma oscilação de 730\,Hz
+que se apaga em cerca de 7\,ms (envelope tracejado).}
+\label{fig:vogal-sintese}
+\end{figure}
+
+E aqui está o momento em que tudo se liga. A equação do RLC série do
+Exemplo~\ref{ex:rlc-segunda} tem exatamente esta forma. Escolhendo
+$L = 10$\,mH, as relações $\omega_n^2 = 1/LC$ e $2\sigma = R/L$ dão
+\[
+  C = 4{,}68\,\mu\text{F}, \qquad R = 11{,}5\,\Omega .
+\]
+Um indutor, um capacitor e um resistor de bancada, excitados por
+pulsos a 130\,Hz, produzem uma tensão que, ligada a um alto-falante,
+soa como um ``a''. O circuito elétrico e a garganta humana obedecem à
+mesma equação diferencial: são o mesmo sistema.%
+\nota{Um modelo de dois polos captura só a primeira formante. O ``a''
+ganha naturalidade com um segundo par de polos para $F_2$, por volta de
+1,1\,kHz. A DFT do Capítulo~11 mostra as duas; o Capítulo~15 as usa
+para reconhecer vogais.}
+
+\begin{papelcodigo}[A vogal sintetizada]
+Polos, resposta ao impulso, trem de pulsos glotais e o arquivo de som.
+Em Octave, \texttt{sound(y, fs)} toca o resultado.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+num = 13077;  den = [1 1150 2.137e7];
+p = roots(den)                       % -575 +/- 4587j
+sigma = -real(p(1));  wd = abs(imag(p(1)));
+fs = 44100;  t = 0:1/fs:0.5;
+h = num/wd*exp(-sigma*t).*sin(wd*t);
+x = zeros(size(t));  x(round((0:1/130:t(end))*fs) + 1) = 1;
+y = conv(x, h);  y = 0.8*y(1:numel(t))/max(abs(y));
+audiowrite('vogal_a_sintetizada.wav', y, fs);
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+h = num/wd*np.exp(-sigma*t)*np.sin(wd*t)
+y = np.convolve(x, h)[:len(t)]
+y = 0.8*y/np.max(np.abs(y))
+wavfile.write("vogal_a.wav", fs, np.int16(y*32767))
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap08-modelagem-polos-estabilidade/\allowbreak vogal\_a\_rlc.m\\[2pt]
+codigo/python/\allowbreak cap08-modelagem-polos-estabilidade/\allowbreak vogal\_a\_rlc.py}
+
+\begin{noestudio}[A sua vogal em Laplace]
+Grave a sua vogal ``a'' sustentada por dois segundos, em
+\texttt{audios/vogais/a/}.
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Isole um ciclo do pitch e meça $\omega_d$ e $\sigma$ pelo
+        procedimento desta seção.
+  \item Sintetize a vogal com o seu $G(s)$ e com o seu pitch, e
+        sobreponha síntese e gravação no mesmo gráfico.
+  \item Ouça as duas. Compare também os espectros (Capítulo~6).
+  \item Calcule $R$ e $C$ para $L = 10$\,mH. O circuito é
+        realizável com componentes comerciais?
+\end{enumerate}
+\rubrica{Crédito completo: polos estimados a partir dos dados, síntese
+sobreposta à gravação, comparação dos espectros e uma análise do que
+o modelo de dois polos não reproduz. Crédito parcial: modelo correto,
+sem comparação com o som real.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item Polos são as raízes do denominador. Um par $-\sigma\pm\jj\omega_d$
+        vira $\ee^{-\sigma t}\sin(\omega_d t+\phi)$: parte imaginária é
+        frequência, parte real é amortecimento.
+  \item Frações parciais levam de $Y(s)$ a $y(t)$; um polo repetido
+        traz parcelas $t\,\ee^{-at}$.
+  \item Primeira ordem: $K$ é o valor final, $\tau$ é o instante dos
+        63\,\%, e $t_s\approx4\tau$.
+  \item Segunda ordem: $\zeta$ decide o sobressinal, $\sigma=\zeta\omega_n$
+        decide o tempo de acomodação.
+  \item Estável é ter todos os polos à esquerda do eixo imaginário.
+  \item A vogal ``a'' é a resposta ao impulso de um par de polos,
+        excitado pelo pitch: o mesmo modelo de um RLC.
+\end{itemize}
+
+\begin{exercicios}
+\item Monte o denominador que tem polos em $-3\pm\jj5$ e encontre a
+      resposta ao impulso de $G(s) = 10/D(s)$. Qual a frequência e qual
+      o tempo de acomodação?
+\item Encontre $y(t)$ para $Y(s) = \dfrac{s+1}{s^2+4s+1}$. Os polos são
+      reais ou complexos? O sistema oscila?
+\item Resolva por Laplace $\ddot y - 3\dot y + 2y = \ee^{3t}$, com
+      condições iniciais nulas. Onde estão os polos de $Y(s)$, e quais
+      deles vêm da entrada?
+\item Um sistema de segunda ordem com $\omega_n = 120\pi$\,rad/s deve
+      ter sobressinal de no máximo 16\,\%. Qual o menor $\zeta$
+      admissível e qual o tempo de acomodação correspondente?
+\item Para $D(s) = s^2 + a\,s + 6$, desenhe os polos para
+      $a = 6$, $4$, $1$, $0$ e $-1$ e esboce a resposta ao impulso de
+      cada caso.
+\item Uma vogal ``o'' tem a primeira formante perto de 500\,Hz e
+      oscilação que se acomoda em 10\,ms. Escreva o seu $G(s)$ e os
+      valores de $R$ e $C$ para $L = 10$\,mH.
+      \rubrica{Crédito completo exige os polos no plano $s$, a
+      verificação de que $t_s$ é menor que o período do pitch e o
+      circuito equivalente.}
+\end{exercicios}
