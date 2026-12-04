@@ -83,13 +83,16 @@
 % Cabecalho e rodape: discretos, ocupando tambem a margem
 % ---------------------------------------------------------------------
 \RequirePackage{fancyhdr}
+\RequirePackage{emptypage}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyheadoffset[OR,EL]{\dimexpr\marginparwidth+\marginparsep\relax}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\chaptermark}[1]{\markboth{#1}{}}
 \renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
-\fancyhead[EL]{\sffamily\small\color{destaque}\thepage\quad\color{cinza}\textsc{\MakeLowercase{Capítulo \thechapter}}\quad\leftmark}
+\newcommand{\rotulocapitulo}{\if@mainmatter\ifnum\c@chapter>0
+  \textsc{\MakeLowercase{\@chapapp\ \thechapter}}\quad\fi\fi}
+\fancyhead[EL]{\sffamily\small\color{destaque}\thepage\quad\color{cinza}\rotulocapitulo\leftmark}
 \fancyhead[OR]{\sffamily\small\color{cinza}\rightmark\quad\color{destaque}\thepage}
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\small\color{cinza}\thepage}}
 
@@ -119,6 +122,8 @@
 \RequirePackage{graphicx}
 \RequirePackage[font={sf,small},labelfont={bf,color=destaque},
   labelsep=quad,singlelinecheck=false]{caption}
+\RequirePackage{array}
+\RequirePackage{float}
 \RequirePackage{booktabs}
 \RequirePackage{enumitem}
 \setlist{itemsep=2pt,topsep=4pt}
