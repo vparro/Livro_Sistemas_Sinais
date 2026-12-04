@@ -45,4 +45,4 @@ Ao colocar o arquivo aqui com o nome abaixo, o livro troca o quadro reservado pe
 | gmt.jpg | 6 | https://www.eurekalert.org/multimedia/1077588 |
 | andes.jpg | 8 | https://eso.org/public/images/HIRES-1 (arquivo grande: https://cdn.eso.org/images/large/HIRES-1.jpg) |
 | plato_shaker.jpg | 11 | https://www.esa.int/ESA_Multimedia/Images/2023/06/Plato_on_the_QUAD_shaker |
-| corot.jpg | 14 | https://www.esa.int/ESA_Multimedia/Images/2006/11/Artist_s_impression_of_COROT2 |
+| corot.jpg | 14 | foto de integração do CoRoT enviada pelo autor; crédito e licença a confirmar (Wikimedia Commons) |
