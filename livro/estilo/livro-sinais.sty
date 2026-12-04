@@ -124,6 +124,7 @@
   labelsep=quad,singlelinecheck=false]{caption}
 \RequirePackage{array}
 \RequirePackage{float}
+\RequirePackage{needspace}
 \RequirePackage{booktabs}
 \RequirePackage{enumitem}
 \setlist{itemsep=2pt,topsep=4pt}
@@ -217,6 +218,16 @@
   borderline north={0.5pt}{0pt}{cinza}, borderline south={0.5pt}{0pt}{cinza},
   left=0mm, right=0mm, fontupper=\itshape,
   before upper={\rotuloquadro{cinza}{\upshape Arte e engenharia\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+
+% Quem pensou nisso: a historia de uma ferramenta, em meia pagina
+\newtcolorbox{historia}[1][]{base, unbreakable, colback=cinzaclaro,
+  borderline north={0.5pt}{0pt}{tinta},
+  before upper={\rotuloquadro{tinta}{Quem pensou nisso\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+
+% Correlacao ou causa? -- o fio condutor que separa semelhanca de causa
+\newtcolorbox{correlacao}[1][]{base, unbreakable, colback=white,
+  borderline west={2pt}{0pt}{destaque}, borderline east={2pt}{0pt}{destaque},
+  before upper={\rotuloquadro{destaque}{Correlação ou causa?\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
 
 % "Do papel ao codigo": dois blocos lado a lado (Octave e Python)
 \RequirePackage{listings}
