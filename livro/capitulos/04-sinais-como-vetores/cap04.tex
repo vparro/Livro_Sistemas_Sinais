@@ -536,6 +536,15 @@ muito correlacionados atrapalham o treino e tornam os pesos instáveis.
 uma área para outra é o nome, a escala dos dados e o poder de
 computação; a geometria é a mesma.
 
+\begin{quote}\itshape
+Olhando para a IA, ela aprende por métricas, e uma das bases dessas
+métricas é exatamente a aplicação dos mínimos quadrados [\dots]. Será
+que Gauss tinha a percepção de que estava treinando uma máquina? Ou será
+que a máquina é apenas uma curva complexa a ser ajustada?
+\par\raggedleft\upshape\small V.\,C. Parro, LinkedIn, 2026, depois de
+um seminário em Göttingen
+\end{quote}
+
 Há também uma diferença que não pode ser esquecida. Em Fourier, a base
 foi escolhida por nós, por razões físicas: senos e cossenos são os
 modos naturais de vibração de uma corda. Num modelo
@@ -545,6 +554,23 @@ relação de causa. O classificador de vogais do Capítulo~16 retoma
 essa discussão: lá, a arquitetura é desenhada à mão, atributo por
 atributo, justamente para que cada número tenha um significado
 físico.
+
+\begin{correlacao}[Um ajuste bom não basta]
+Um estudo do nosso grupo, feito com a Faculdade de Saúde Pública da USP,
+encontrou um risco de acidente grave nas rodovias cerca de 3,5 vezes
+maior entre 2\,h e 4\,h da manhã do que durante o dia. Um colega
+objetou: não seria menos fiscalização, mais álcool, mais velocidade? A
+resposta seguiu três passos que valem para qualquer modelo. Primeiro,
+\emph{normalizar} o que se sabe que interfere: os acidentes foram
+divididos pelo fluxo de veículos de cada hora, para medir risco por
+veículo e não contagem bruta. Segundo, olhar a \emph{forma} da curva:
+fiscalização e velocidade produziriam um platô ao longo de toda a
+madrugada, e o que aparece é um pico estreito, coerente com o vale do
+ritmo circadiano. Terceiro, repetir com um dado mais objetivo:
+capotamentos de veículo único mostram o mesmo pico. Ainda assim, o
+texto do estudo registra o que não foi medido. Correlação forte
+sustenta uma hipótese de causa; não a prova.
+\end{correlacao}
 
 \begin{historia}[Gauss, Legendre e os mínimos quadrados]
 Em 1\textordmasculine{} de janeiro de 1801, Giuseppe Piazzi descobriu
@@ -605,6 +631,14 @@ nasceu, portanto, de uma equação diferencial do calor.
 Sinais ortogonais são o mais diferentes possível, e isso é exatamente o
 que a comunicação digital precisa: símbolos que o receptor não confunda
 e usuários que não se atrapalhem.
+
+A ideia de transmitir com dois símbolos opostos é antiga. Em 1833,
+Gauss e Wilhelm Weber ligaram o observatório de Göttingen ao Instituto
+de Física da cidade por um telégrafo que mandava pulsos positivos e
+negativos. A placa do aparelho, ainda exposta lá, mostra que as letras
+mais frequentes recebiam os símbolos mais curtos, como $\mathrm{A}\to+$
+e $\mathrm{E}\to-$: um princípio que só seria formalizado mais de um
+século depois, nos códigos de Huffman que comprimem áudio e vídeo.
 
 \subsection{O modem}
 
