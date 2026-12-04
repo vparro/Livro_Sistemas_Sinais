@@ -176,6 +176,43 @@ vai suavemente a zero nas bordas, como a de Hann,
 $w[n] = \tfrac12 - \tfrac12\cos(2\pi n/(N-1))$. As janelas voltam no
 Capítulo~\ref{cap:fir}, no projeto de filtros.
 
+\begin{figure}[ht]
+\centering
+\fotomissao{corot.jpg}{0.75\linewidth}{o satélite CoRoT}{https://www.esa.int/ESA_Multimedia/Images/2006/11/Artist_s_impression_of_COROT2}
+\caption{Concepção artística do satélite CoRoT, da agência espacial francesa CNES com participação da ESA, lançado em dezembro de 2006. {\color{cinza}\footnotesize Crédito: CNES -- D. Ducros (ESA Standard Licence).}}
+\label{fig:corot}
+\end{figure}
+
+\begin{estudodecaso}[A sombra de um planeta]
+\caso{O problema.} Quando um planeta passa na frente da sua estrela, o
+brilho dela cai um pouco, durante algumas horas, a cada órbita. O
+CoRoT, com um telescópio de 27\,cm, mediu o brilho de milhares de
+estrelas durante meses, procurando essas quedas. Em 2009, encontrou
+CoRoT-7b, o primeiro planeta rochoso fora do Sistema Solar com raio
+medido.
+
+\caso{A equação escondida.} A curva de luz é um sinal amostrado: uma
+constante, mais ruído, mais um trem de pulsos negativos estreitos,
+repetidos com o período orbital. É o trem de pulsos do
+Capítulo~\ref{cap:serie-fourier}: no espectro, ele aparece como um pente
+de raias em múltiplos de $1/T_{\text{órbita}}$, e a DFT de meses de
+dados encontra esse pente mesmo quando cada trânsito, isolado, se
+perde no ruído.
+
+\caso{O que se ganha ao ouvi-la.} Um pulso estreito tem muitas
+harmônicas fracas; somadas na frequência certa, elas se destacam do
+ruído. É a mesma razão pela qual a altura de uma vogal se mede melhor
+com várias harmônicas do que com uma só. Os dados do CoRoT são públicos,
+e estudantes do grupo do autor os usaram para treinar classificadores
+que separam curvas de luz de planetas, de estrelas binárias e de
+estrelas sem sinal.
+
+\caso{Onde ler.} Auvergne et al., \emph{The CoRoT satellite in flight},
+Astronomy \& Astrophysics 506 (2009); Léger et al., sobre CoRoT-7b,
+Astronomy \& Astrophysics 506 (2009); o material aberto do grupo em
+corot-contributions.readthedocs.io.
+\end{estudodecaso}
+
 % ---------------------------------------------------------------------
 \section{A FFT}
 % ---------------------------------------------------------------------

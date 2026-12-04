@@ -589,6 +589,42 @@ em Paris, no mesmo ambiente. O ajuste de modelos por mínimos quadrados
 tem, portanto, mais de dois séculos.
 \end{historia}
 
+\begin{figure}[ht]
+\centering
+\fotomissao{gmt.jpg}{0.8\linewidth}{o Giant Magellan Telescope}{https://www.eurekalert.org/multimedia/1077588}
+\caption{Renderização noturna do Giant Magellan Telescope, em construção em Las Campanas, no Chile. {\color{cinza}\footnotesize Crédito: Damien Jemison, Giant Magellan Telescope -- GMTO Corporation (uso educacional).}}
+\label{fig:gmt}
+\end{figure}
+
+\begin{estudodecaso}[Uma rede neural que obedece a uma equação]
+\caso{O problema.} O Giant Magellan Telescope, com sete espelhos de
+8,4\,m, vai operar por décadas, e o seu software de controle precisa
+durar tanto quanto ele. Entre os problemas de modelagem está o
+escoamento do ar dentro da cúpula: vento e turbulência sacodem a
+estrutura e borram a imagem. Simular esse escoamento pela dinâmica dos
+fluidos computacional é caro demais para cada pergunta de projeto.
+
+\caso{A equação escondida.} Uma \emph{rede neural informada pela física}
+(PINN) é treinada com a mesma receita desta seção: uma função de perda,
+pesos e um procedimento que os ajusta. A diferença é que a perda tem
+dois termos: o erro em relação às medidas e o \emph{resíduo da equação
+diferencial}, quanto a saída da rede deixa de satisfazer a física,
+\[
+  \text{perda} = \sum (\text{medida} - \text{modelo})^2
+               + \lambda \int \bigl(\text{resíduo da EDO}\bigr)^2 .
+\]
+
+\caso{O que se ganha ao ouvi-la.} Quem entendeu Fourier como otimização
+entende a PINN: a base deixa de ser de senos e passa a ser uma rede, e
+a equação diferencial entra na função objetivo como mais um termo a
+minimizar. A equipe do autor trabalha com a GMTO desde 2017, em
+software de controle e modelagem.
+
+\caso{Onde ler.} Raissi, Perdikaris e Karniadakis, \emph{Physics-informed
+neural networks}, Journal of Computational Physics 378 (2019), o artigo
+que popularizou o método; giantmagellan.org.
+\end{estudodecaso}
+
 % ---------------------------------------------------------------------
 \section{Base, análise e síntese}
 % ---------------------------------------------------------------------

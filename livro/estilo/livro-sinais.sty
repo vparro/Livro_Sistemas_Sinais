@@ -322,6 +322,15 @@
   before upper={\rotuloquadro{destaque}{Estudo de caso\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
 \newcommand{\caso}[1]{\par\smallskip{\sffamily\small\bfseries\color{destaque}#1}\enspace}
 
+% Foto de missao: usa imagens/missoes/<arquivo> se existir; senao, um
+% quadro reservado com o titulo e o link de onde baixar.
+% \fotomissao{arquivo}{largura}{titulo curto}{url}
+\newcommand{\fotomissao}[4]{%
+  \IfFileExists{imagens/missoes/#1}%
+    {\includegraphics[width=#2]{imagens/missoes/#1}}%
+    {\fbox{\parbox[c][40mm][c]{#2}{\centering\sffamily\small\color{cinza}
+      Imagem reservada: #3\\[2pt]{\scriptsize\url{#4}}}}}}
+
 % Em construcao: o que ainda depende de material do autor
 \newtcolorbox{construcao}[1][]{base, unbreakable, colback=ambarclaro,
   borderline={0.6pt}{0pt}{ambar,dashed},

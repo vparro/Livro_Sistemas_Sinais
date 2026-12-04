@@ -348,6 +348,43 @@ espectro do pulso original (tracejado): a modulação só desloca.}
 \label{fig:modulado}
 \end{figure}
 
+\begin{figure}[ht]
+\centering
+\fotomissao{andes.jpg}{0.8\linewidth}{o espectrógrafo ANDES}{https://eso.org/public/images/HIRES-1}
+\caption{Concepção artística do ANDES, o espectrógrafo de alta resolução do Extremely Large Telescope (ELT) do ESO. {\color{cinza}\footnotesize Crédito: ESO (CC BY 4.0).}}
+\label{fig:andes}
+\end{figure}
+
+\begin{estudodecaso}[Um prisma que calcula Fourier]
+\caso{O problema.} Uma estrela com um planeta em órbita balança um
+pouco: o planeta puxa a estrela, e ela se aproxima e se afasta de nós
+periodicamente. Para a Terra em torno do Sol, esse vai e vem tem
+velocidade de cerca de 9\,cm/s. Como medir isso a dezenas de
+anos-luz?
+
+\caso{A equação escondida.} A luz da estrela é um sinal, e um
+espectrógrafo separa as suas frequências no espaço, como um prisma: ele
+calcula, com vidro e redes de difração, a magnitude da transformada de
+Fourier da luz. Quando a estrela se aproxima, todas as linhas do
+espectro se deslocam para frequências mais altas, pelo efeito Doppler,
+\[
+  \frac{\Delta f}{f} \approx \frac{v}{c}.
+\]
+Com $v = 9$\,cm/s, o deslocamento relativo é de $3\times10^{-10}$.
+
+\caso{O que se ganha ao ouvi-la.} O mesmo deslocamento de frequência
+que se ouve quando uma ambulância passa, medido com uma precisão
+extrema. Para chegar lá, o instrumento precisa de muita luz, por isso o
+telescópio gigante, e de muita estabilidade: qualquer variação de
+temperatura ou pressão desloca as linhas mais do que o planeta. O ANDES,
+um dos instrumentos do ELT, de 39\,m, tem entre os seus objetivos
+procurar planetas parecidos com a Terra e sinais de vida nas suas
+atmosferas.
+
+\caso{Onde ler.} ESO, \emph{ANDES (artist's impression)},
+eso.org/public/images/HIRES-1, e a página do instrumento em elt.eso.org.
+\end{estudodecaso}
+
 % ---------------------------------------------------------------------
 \section{Filtros ideais}
 % ---------------------------------------------------------------------

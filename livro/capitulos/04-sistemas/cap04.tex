@@ -193,6 +193,37 @@ estima a posição do seu celular combinando GPS, acelerômetro e
 bússola.
 \end{ponte}
 
+\begin{figure}[ht]
+\centering
+\fotomissao{envision_venus.jpg}{0.8\linewidth}{Vênus e a missão EnVision}{https://esa.int/ESA_Multimedia/Images/2021/06/Envision_Understanding_why_Earth_s_closest_neighbour_is_so_different}
+\caption{Vênus, destino das missões EnVision (ESA) e VERITAS (NASA): à esquerda, a imagem da sonda Mariner 10; à direita, o mapa de radar da superfície feito pela Magellan. {\color{cinza}\footnotesize Crédito: ESA/Paris Observatory/VR2Planets; NASA/JPL-Caltech/USGS (ESA Standard Licence).}}
+\label{fig:envision}
+\end{figure}
+
+\begin{estudodecaso}[Um gêmeo digital a caminho de Vênus]
+\caso{O problema.} As missões EnVision, da ESA, e VERITAS, da NASA, vão
+estudar Vênus com o espectrômetro VenSpec-M, do centro aeroespacial
+alemão DLR. O software de voo do instrumento precisa ser escrito e
+testado anos antes de o instrumento existir.
+
+\caso{O modelo escondido.} Um \emph{gêmeo digital}: um modelo que
+recebe as mesmas entradas que o instrumento real e devolve as mesmas
+saídas, no mesmo tempo. Na linguagem desta seção, ele pode ser uma
+caixa branca, construída a partir da física, ou cinza, com parâmetros
+ajustados a medidas. O que importa é que, do ponto de vista do software
+que conversa com ele, entrada e saída sejam indistinguíveis.
+
+\caso{O que se ganha ao ouvi-lo.} A equipe do autor desenvolveu para o
+DLR o QEMULA, um emulador do processador do VenSpec-M baseado no QEMU,
+que permite rodar o software de voo antes do hardware. Saber o que um
+modelo precisa reproduzir, e o que pode ignorar, é exatamente a escolha
+entre caixa branca, cinza e preta.
+
+\caso{Onde ler.} Santos et al., \emph{A virtualized architecture for
+software-in-the-loop testing applied to the LEON3 processor}, Journal of
+Aerospace Technology and Management 17 (2025).
+\end{estudodecaso}
+
 % ---------------------------------------------------------------------
 \section{O primeiro sistema: o circuito RC}
 % ---------------------------------------------------------------------

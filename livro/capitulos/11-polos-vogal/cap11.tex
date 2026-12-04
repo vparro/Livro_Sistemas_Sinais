@@ -296,6 +296,38 @@ como pede um filtro de banda estreita. A resistência é o único
 elemento que dissipa energia, e por isso $\zeta$ é proporcional a $R$.
 \end{exemplo}
 
+\begin{figure}[ht]
+\centering
+\fotomissao{plato_shaker.jpg}{0.8\linewidth}{o PLATO no shaker de vibração}{https://www.esa.int/ESA_Multimedia/Images/2023/06/Plato_on_the_QUAD_shaker}
+\caption{O PLATO sobre a mesa vibratória QUAD do centro de testes da ESA. O ensaio procura as ressonâncias do satélite, os seus pares de polos pouco amortecidos. {\color{cinza}\footnotesize Crédito: ESA (ESA Standard Licence).}}
+\label{fig:plato-shaker}
+\end{figure}
+
+\begin{estudodecaso}[As notas musicais de um satélite]
+\caso{O problema.} No lançamento, um foguete sacode o satélite com muita
+energia em uma faixa larga de frequências. Um instrumento caríssimo pode
+sair danificado, às vezes de forma sutil, com um defeito que só aparece
+anos depois, em órbita.
+
+\caso{A equação escondida.} Cada modo de vibração da estrutura é um
+sistema de segunda ordem, com um par de polos
+$-\zeta\omega_n \pm \jj\,\omega_n\sqrt{1-\zeta^2}$. Pouco amortecimento
+significa polos perto do eixo imaginário e um pico alto de ressonância
+em $\omega_n$: um sinal de entrada nessa frequência é muito amplificado.
+
+\caso{O que se ganha ao ouvi-la.} O ensaio de vibração
+(Figura~\ref{fig:plato-shaker}) é uma medida de $H(\jj\omega)$: primeiro
+uma varredura de baixa amplitude identifica as ressonâncias, as
+``notas musicais'' do satélite; depois o lançador é imitado e a
+varredura é repetida. Se os picos mudaram de lugar, algo mudou na
+estrutura. O projeto mecânico, térmico e eletrônico existe em parte
+para afastar essas notas das frequências de excitação do lançamento,
+mudando rigidez, massa e amortecimento, isto é, mudando os polos.
+
+\caso{Onde ler.} ESA, \emph{Plato passes vibe check} (vídeo, 2026), e
+\emph{Plato's structural test campaign}, em esa.int.
+\end{estudodecaso}
+
 % ---------------------------------------------------------------------
 \section{Estabilidade}
 % ---------------------------------------------------------------------
