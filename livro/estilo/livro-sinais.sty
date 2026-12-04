@@ -316,6 +316,12 @@
 \newfontfamily\fontemusica{FreeSerif}
 \newcommand{\clavesol}{{\fontemusica\symbol{"1D11E}}}
 
+% Estudo de caso: projetos reais em que a equacao do capitulo aparece
+\newtcolorbox{estudodecaso}[1][]{base, colback=white,
+  borderline north={1.2pt}{0pt}{destaque}, borderline south={0.4pt}{0pt}{destaque},
+  before upper={\rotuloquadro{destaque}{Estudo de caso\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+\newcommand{\caso}[1]{\par\smallskip{\sffamily\small\bfseries\color{destaque}#1}\enspace}
+
 % Em construcao: o que ainda depende de material do autor
 \newtcolorbox{construcao}[1][]{base, unbreakable, colback=ambarclaro,
   borderline={0.6pt}{0pt}{ambar,dashed},

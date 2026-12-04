@@ -325,6 +325,43 @@ posição do microfone, não idealidade do impulso). Crédito parcial:
 convolução feita sem comparação com a gravação real.}
 \end{noestudio}
 
+\begin{estudodecaso}[Quantos pacientes estão em tratamento?]
+\caso{O problema.} A Fundação Oncocentro de São Paulo (FOSP) mantém o
+Registro Hospitalar de Câncer do estado, com cerca de um milhão de
+casos desde 2000. Para planejar leitos, equipes e medicamentos, um
+gestor precisa saber quantos pacientes estão em tratamento a cada mês,
+e o registro publica, com mais facilidade, séries agregadas: quantos
+entraram, quantos morreram.
+
+\caso{A equação escondida.} Os pacientes em tratamento neste mês são
+os que entraram antes e ainda estão vivos. Se $a[k]$ é o número de
+pacientes que entraram no mês $k$ e $S[m]$ é a fração que sobrevive
+$m$ meses depois, a curva de sobrevida, o estoque em tratamento é
+\[
+  E[n] = \sum_{k} a[k]\, S[n-k] = (a * S)[n].
+\]
+É uma convolução. A curva de sobrevida é a \emph{resposta ao impulso}
+do sistema de saúde: o que acontece com um único paciente que entra.
+
+\caso{O que se ganha ao ouvi-la.} Tudo o que este capítulo disse vale
+para o hospital. Com chegadas constantes de 100 pacientes por mês e
+$S[m] = 0{,}9^m$, o estoque tende a $100/(1-0{,}9) = 1000$: chegadas
+vezes o tempo médio de permanência. Uma queda brusca nas chegadas, como
+na pandemia de COVID-19, quando o atendimento eletivo parou, não
+esvazia o sistema de uma vez; ela se espalha no tempo com a forma da
+curva de sobrevida, e pode voltar meses depois como pacientes que chegam mais
+graves. E quando a curva de sobrevida se ajusta bem por \emph{duas}
+exponenciais, uma rápida e uma lenta, o sistema tem dois polos e,
+portanto, dois estados: é o caminho para os modelos do
+Capítulo~\ref{cap:modelagem}.
+
+\caso{Onde ler.} O grupo do autor usa o mesmo registro para prever a
+sobrevida de cada paciente com aprendizado de máquina: Cardoso et al.,
+\emph{Scientific Reports} 13, 8874 (2023), e Maia et al.,
+\emph{Revista de Saúde Pública} 60, e31 (2026). O modelo de sistema,
+com a sobrevida como resposta ao impulso, está em preparação.
+\end{estudodecaso}
+
 % ---------------------------------------------------------------------
 \section*{Para guardar}
 % ---------------------------------------------------------------------

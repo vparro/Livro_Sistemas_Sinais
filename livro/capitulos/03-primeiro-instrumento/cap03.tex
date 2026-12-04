@@ -251,6 +251,40 @@ em Pure Data, com medida da latência entre a tecla e o som. Os
 arquivos vão para codigo/python e codigo/puredata.
 \end{construcao}
 
+\begin{estudodecaso}[Um satélite que ainda não existe]
+\caso{O problema.} A missão PLATO, da Agência Espacial Europeia, vai
+procurar planetas parecidos com a Terra observando o brilho de milhares
+de estrelas com dezenas de câmeras. O software de bordo, que recebe e
+processa as imagens dessas câmeras, precisa ser escrito e testado anos
+antes de as câmeras de voo ficarem prontas. Como testar um programa
+que conversa com um hardware que ainda não existe?
+
+\caso{A arquitetura escondida.} A mesma da
+Figura~\ref{fig:instrumento-virtual}, com outros nomes. No lugar do
+teclado, o computador de bordo pede uma imagem; no lugar do
+Karplus-Strong, um modelo da câmera gera os dados que ela geraria; no
+lugar da placa de som, uma interface de comunicação espacial entrega os
+dados no formato e no ritmo da câmera real. E, como no instrumento,
+existe um prazo: se a imagem chega atrasada, o software sob teste
+reage como se a câmera tivesse falhado.
+
+\caso{O que se ganha ao ouvi-la.} Quem entende o instrumento virtual
+entende o emulador: um modelo, uma interface e um relógio. A equipe do
+autor no Instituto Mauá projetou e entregou o SimuCam, um emulador em
+tempo real das câmeras do PLATO. Vinte e duas unidades foram usadas na
+ESA, em empresas e em institutos europeus para testar o software de
+voo, e o mesmo equipamento foi reaproveitado para a missão EnVision, a
+Vênus. Estudantes de graduação trabalharam no projeto ao lado dos
+engenheiros.
+
+\caso{Onde ler.} França et al., \emph{From PLATO to EnVision: SimuCam
+as a case study of testing equipment reusability in space missions},
+IEEE Aerospace Conference (2025); Dalla Vecchia Gueter et al.,
+\emph{Science diplomacy in the Global South: Brazilian participation in
+the PLATO mission}, Frontiers in Research Metrics and Analytics 11
+(2026).
+\end{estudodecaso}
+
 % ---------------------------------------------------------------------
 \section{Quem toca o instrumento?}
 % ---------------------------------------------------------------------
