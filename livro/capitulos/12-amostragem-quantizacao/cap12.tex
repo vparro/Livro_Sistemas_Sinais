@@ -1,0 +1,368 @@
+% =====================================================================
+%  Capitulo 12 -- Amostragem e quantizacao
+%  Base: aula gravada de 23/03/2022 (a mangueira filmada a 24 quadros/s);
+%  manuscritos Aula 07, ECM307 aula04, ETE204 aula05, ECM307 L1 aula 05,
+%  ECM307 aula 13 e ECM307 relacao discreto-continuo.
+% =====================================================================
+\chapter{Amostragem e quantização}
+\label{cap:amostragem}
+
+\epigrafe{Uma câmera de 24 quadros por segundo consegue capturar uma
+imagem até que frequência? Essa é a principal pergunta.}{V.\,C. Parro,
+em aula, 2022}
+
+\nestecapitulo{%
+12.1\enspace Do som ao número\\
+12.2\enspace A água que sobe\\
+12.3\enspace O teorema da amostragem\\
+12.4\enspace Quantização\\
+12.5\enspace De volta ao contínuo\\
+12.6\enspace Amostrar é representar\\[2pt]
+Exercícios}
+
+Há um vídeo conhecido em que uma mangueira é presa a um alto-falante
+que vibra a 24\,Hz, e o jato de água é filmado por uma câmera de 24
+quadros por segundo. Na tela, a água aparece parada no ar, congelada
+numa onda. Mudando o alto-falante para 25\,Hz, a onda passa a descer
+devagar. Com 23\,Hz, ela \emph{sobe}, de volta para a mangueira. Todo
+mundo sabe que a água não está subindo. O que estamos vendo é um
+artefato da câmera.
+
+Uma câmera não registra o movimento, registra fotografias tiradas em
+instantes isolados. Um microfone ligado a um computador faz o mesmo
+com o som. Este capítulo trata do que se perde e do que se preserva
+nessa passagem do contínuo para o número, e de como escolher a taxa de
+amostragem para não ver água subindo nem ouvir sons que não existem.
+
+% ---------------------------------------------------------------------
+\section{Do som ao número}
+\label{sec:c9-1}
+% ---------------------------------------------------------------------
+
+O caminho entre o ar que vibra e o arquivo da sua vogal tem três
+etapas, feitas por um \emph{conversor analógico-digital} (ADC):
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item \textbf{Amostrar}: medir a tensão do microfone a cada $T$
+        segundos, a \emph{taxa de amostragem} $f_s = 1/T$.
+  \item \textbf{Quantizar}: arredondar cada medida para um entre $2^b$
+        níveis possíveis, onde $b$ é o número de bits.
+  \item \textbf{Codificar}: escrever cada nível como uma palavra de $b$
+        bits e guardar a sequência num arquivo.
+\end{enumerate}
+O resultado é uma lista de números, $x[k] = x(kT)$, o vetor $x[n]$ do
+Capítulo~\ref{cap:musica}. Um arquivo de voz de telefone usa $f_s = 8$\,kHz e
+$b = 8$ bits: são 64\,kbit/s. Um CD usa 44,1\,kHz, 16 bits e dois
+canais: 1,41\,Mbit/s, vinte vezes mais. A pergunta deste capítulo é por
+que esses números, e não outros.
+
+% ---------------------------------------------------------------------
+\section{A água que sobe}
+% ---------------------------------------------------------------------
+
+Volte à mangueira. Uma senoide de frequência $f$, amostrada a $f_s$,
+dá as amostras $\sin(2\pi f k/f_s)$. Agora troque $f$ por $f - f_s$:
+\[
+  \sin\!\left(2\pi\,\frac{(f-f_s)\,k}{f_s}\right)
+  = \sin\!\left(2\pi\,\frac{f k}{f_s} - 2\pi k\right)
+  = \sin\!\left(2\pi\,\frac{f k}{f_s}\right),
+\]
+porque somar um múltiplo inteiro de $2\pi$ não muda o seno. As duas
+senoides passam \emph{exatamente} pelos mesmos pontos. A 24 quadros por
+segundo, a onda de 25\,Hz é indistinguível de uma onda de 1\,Hz; a de
+24\,Hz, de uma constante; a de 23\,Hz, de uma onda de $-1$\,Hz, que
+anda para trás, e por isso a água parece subir
+(Figura~\ref{fig:mangueira}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=\linewidth, height=0.45\linewidth,
+  xmin=0, xmax=1.06, ymin=-1.25, ymax=1.3, xtick={0.25,0.5,0.75,1},
+  xticklabels={{0,25},{0,5},{0,75},1}, ytick=\empty, xlabel={$t$ (s)}]
+  \addplot[cinza!70, line width=0.5pt, domain=0:1, samples=900] {sin(deg(2*pi*25*x))};
+  \addplot[ambar, line width=1.1pt, dashed, domain=0:1, samples=200] {sin(deg(2*pi*x))};
+  \addplot[only marks, mark=*, mark size=1.6pt, destaque, samples at={0,1/24,...,1}] {sin(deg(2*pi*25*x))};
+\end{axis}
+\end{tikzpicture}
+\caption{Uma senoide de 25\,Hz (cinza) amostrada a 24\,Hz (pontos). As
+amostras caem sobre uma senoide de 1\,Hz (tracejada), que é o que a
+câmera mostra.}
+\label{fig:mangueira}
+\end{figure}
+
+Esse fenômeno se chama \emph{aliasing}, do inglês \emph{alias},
+``outro nome'': a frequência alta passa a se apresentar com o nome de
+uma frequência baixa. É o mesmo efeito da roda de carroça que gira para
+trás nos filmes de faroeste, e das hélices de avião que parecem
+paradas num vídeo de celular. A regra geral é que a frequência aparente
+é a distância de $f$ ao múltiplo de $f_s$ mais próximo, e ela fica
+sempre entre $-f_s/2$ e $f_s/2$.%
+\nota{Em aula, depois do vídeo: ``Bom, subindo, todo mundo tem certeza
+que não está''.}
+
+% ---------------------------------------------------------------------
+\section{O teorema da amostragem}
+% ---------------------------------------------------------------------
+
+Para entender o aliasing em todas as frequências ao mesmo tempo, vamos
+olhar para o espectro. O modelo matemático da amostragem é multiplicar
+o sinal por um trem de impulsos espaçados de $T$:
+\[
+  x_s(t) = x(t)\sum_{k=-\infty}^{\infty}\delta(t-kT)
+         = \sum_{k} x(kT)\,\delta(t-kT).
+\]
+O trem de impulsos é periódico, então tem série de Fourier
+(Capítulo~\ref{cap:serie-fourier}). Todos os seus coeficientes valem $D_n = 1/T$, e ele é
+uma soma de exponenciais $\tfrac1T\ee^{\jj n\omega_s t}$, com
+$\omega_s = 2\pi f_s$. Multiplicar $x(t)$ por uma exponencial desloca o
+espectro (Capítulo~\ref{cap:transformada-fourier}). Portanto,
+\[
+  X_s(\omega) = \frac{1}{T}\sum_{n=-\infty}^{\infty} X(\omega - n\omega_s):
+\]
+\textbf{amostrar repete o espectro a cada $f_s$}. Se o sinal ocupa a
+faixa de $-f_{\max}$ a $f_{\max}$, as cópias ficam separadas enquanto
+$f_s - f_{\max} > f_{\max}$. Se não, elas se sobrepõem, e a parte
+sobreposta é exatamente o aliasing (Figura~\ref{fig:replicas}).
+
+\begin{teorema}{Teorema da amostragem}{nyquist}
+Um sinal limitado em banda, sem componentes acima de $f_{\max}$, é
+completamente determinado pelas suas amostras se
+\[
+  f_s > 2 f_{\max} .
+\]
+A metade da taxa de amostragem, $f_s/2$, é a \emph{frequência de
+Nyquist}: a maior frequência que as amostras representam sem
+ambiguidade.
+\end{teorema}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.5cm,y=1cm]
+  \foreach \c in {-6,0,6}{
+    \fill[destaque!25] (\c-2,0) -- (\c,1) -- (\c+2,0) -- cycle;
+    \draw[destaque, line width=0.9pt] (\c-2,0) -- (\c,1) -- (\c+2,0);
+  }
+  \draw[cinza,-{Stealth[length=1.8mm]}] (-9.4,0) -- (9.6,0) node[right,font=\sffamily\scriptsize]{$f$};
+  \foreach \c/\l in {-6/$-f_s$,0/$0$,6/$f_s$}{\node[below,font=\sffamily\scriptsize,cinza] at (\c,0) {\l};}
+  \draw[cinza, dashed] (3,0) -- (3,1.15) node[above,font=\sffamily\scriptsize]{$f_s/2$};
+  \node[font=\sffamily\scriptsize,cinza] at (0,-0.75) {$f_s > 2f_{\max}$: cópias separadas};
+  \begin{scope}[yshift=-2.3cm]
+  \foreach \c in {-4,0,4}{
+    \fill[ambar!25] (\c-3,0) -- (\c,1) -- (\c+3,0) -- cycle;
+    \draw[ambar, line width=0.9pt] (\c-3,0) -- (\c,1) -- (\c+3,0);
+  }
+  \draw[cinza,-{Stealth[length=1.8mm]}] (-7.4,0) -- (7.6,0) node[right,font=\sffamily\scriptsize]{$f$};
+  \foreach \c/\l in {-4/$-f_s$,0/$0$,4/$f_s$}{\node[below,font=\sffamily\scriptsize,cinza] at (\c,0) {\l};}
+  \fill[ambar!70] (1,0) -- (2,0.33) -- (3,0) -- cycle;
+  \node[font=\sffamily\scriptsize,cinza] at (0,-0.75) {$f_s < 2f_{\max}$: sobreposição};
+  \end{scope}
+\end{tikzpicture}
+\caption{O espectro de um sinal amostrado é o espectro original
+repetido a cada $f_s$. Com amostragem suficiente (acima), as cópias
+não se tocam. Com amostragem insuficiente (abaixo), a cauda de uma
+cópia invade a vizinha, e as frequências sobrepostas se confundem.}
+\label{fig:replicas}
+\end{figure}
+
+O teorema explica os números da Seção~\ref{sec:c9-1}. A voz ao telefone é
+filtrada até cerca de 3,4\,kHz, e 8\,kHz é o dobro com folga. O ouvido
+humano escuta até uns 20\,kHz, e 44,1\,kHz é pouco mais que o dobro.
+A folga existe porque nenhum filtro é ideal (Capítulo~\ref{cap:transformada-fourier}): antes do ADC
+sempre há um \emph{filtro anti-aliasing}, um passa-baixas analógico que
+remove o que está acima de $f_s/2$ \emph{antes} de amostrar. Depois de
+amostrado, não há como separar uma frequência verdadeira do seu alias.%
+\nota{O teorema aparece com vários nomes: Nyquist (1928), Kotelnikov
+(1933) e Shannon (1949) chegaram a ele de forma independente, e
+Whittaker já tinha a fórmula de interpolação em 1915.}
+
+\begin{arte}[Por que 44{,}1 kHz?]
+O número estranho do CD vem do vídeo. No fim dos anos 1970, os
+primeiros gravadores digitais de áudio guardavam as amostras em fitas
+de videocassete, disfarçadas de pontos claros e escuros numa imagem.
+No padrão de vídeo americano cabiam 3 amostras por linha, em 245 linhas
+úteis por campo, a 60 campos por segundo: $3\times245\times60 = 44\,100$.
+No padrão europeu, $3\times294\times50$ dá o mesmo número. A taxa que
+toca nos seus fones é uma herança da televisão.
+\end{arte}
+
+% ---------------------------------------------------------------------
+\section{Quantização}
+% ---------------------------------------------------------------------
+
+A amostragem discretiza o tempo; a quantização discretiza a
+amplitude. Com $b$ bits há $2^b$ níveis. Um conversor de 3 bits, por
+exemplo, divide a faixa de entrada em 8 degraus, de \texttt{000} a
+\texttt{111}, e cada amostra é arredondada para o degrau mais próximo.
+Se a faixa vai de $-V$ a $V$, o degrau vale $\Delta = 2V/2^b$ e o erro
+de arredondamento fica entre $-\Delta/2$ e $\Delta/2$.
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=0, xmax=1.08, ymin=-1.2, ymax=1.3,
+  xtick=\empty, ytick={-1,1}, xlabel={$t$}]
+  \addplot[cinza!70, domain=0:1, samples=200] {sin(deg(2*pi*x))};
+  \addplot[sinal, const plot, samples at={0,0.02,...,1}]
+    {0.25*(floor(sin(deg(2*pi*x))/0.25)+0.5)};
+\end{axis}
+\end{tikzpicture}}{Uma senoide quantizada com 3 bits: 8 níveis, e o
+erro aparece como degraus.}
+
+Esse erro se comporta como um ruído somado ao sinal, o \emph{ruído de
+quantização}. Para uma senoide que ocupa toda a faixa, a relação entre
+a potência do sinal e a do ruído é
+\[
+  \text{SNR} \approx 6{,}02\,b + 1{,}76 \ \text{dB}.
+\]
+Cada bit a mais divide o degrau por dois e ganha 6\,dB. Com 8 bits, a
+voz do telefone tem uns 50\,dB, suficiente para entender a fala. Com 16
+bits, o CD chega a 98\,dB, mais que a diferença entre uma sala
+silenciosa e um show de rock.
+
+\begin{papelcodigo}[A mangueira e os bits]
+A primeira parte confere que 23, 24 e 25\,Hz, amostrados a 24\,Hz, dão
+as mesmas amostras que $-1$, 0 e 1\,Hz. A segunda quantiza um Lá de
+440\,Hz e mede a SNR.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+fs = 24;  k = 0:47;
+f = 25;  f_ap = f - fs*round(f/fs)        % +1 Hz
+max(abs(sin(2*pi*f*k/fs) - sin(2*pi*f_ap*k/fs)))   % 0
+x = sin(2*pi*440*(0:99999)/44100);  b = 8;
+delta = 2/2^b;  xq = delta*(floor(x/delta) + 0.5);
+snr = 10*log10(mean(x.^2)/mean((x - xq).^2))     % 49.8 dB
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+xq = delta*(np.floor(x/delta) + 0.5)
+snr = 10*np.log10(np.mean(x**2)/np.mean((x - xq)**2))
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap12-amostragem-quantizacao/\allowbreak aliasing\_quantizacao.m\\[2pt]
+codigo/python/\allowbreak cap12-amostragem-quantizacao/\allowbreak aliasing\_quantizacao.py}
+
+% ---------------------------------------------------------------------
+\section{De volta ao contínuo}
+% ---------------------------------------------------------------------
+
+O caminho inverso, do número ao alto-falante, é o do \emph{conversor
+digital-analógico} (DAC). O teorema da amostragem diz que a
+reconstrução perfeita é possível: basta isolar a cópia central do
+espectro com um passa-baixas ideal de corte em $f_s/2$. No tempo, isso
+equivale a pôr uma função sinc centrada em cada amostra e somar.
+Como o filtro ideal não é causal, a reconstrução perfeita também não
+é.
+
+Na prática, o DAC faz algo mais simples: segura o valor de cada
+amostra até chegar a próxima. É o \emph{segurador de ordem zero}
+(ZOH, de \emph{zero-order hold}). Cada amostra vira um pulso
+retangular de largura $T$, e a resposta ao impulso do segurador é
+$u(t) - u(t-T)$. Pelas propriedades de Laplace,
+\[
+  G_{\text{ZOH}}(s) = \frac{1 - \ee^{-sT}}{s}.
+\]
+Fazendo $s=\jj\omega$, o seu módulo é uma sinc, que atenua um pouco as
+frequências altas da banda, e a fase é a de um atraso de $T/2$: em
+média, o sinal reconstruído chega meio período de amostragem depois do
+original. Em controle digital, esse atraso precisa entrar no projeto.
+Um passa-baixas analógico depois do ZOH suaviza os degraus.
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=0, xmax=1.08, ymin=-1.2, ymax=1.3,
+  xtick=\empty, ytick={-1,1}, xlabel={$t$}]
+  \addplot[cinza!70, domain=0:1, samples=200] {sin(deg(2*pi*x))};
+  \addplot[sinal, const plot, samples at={0,0.1,...,1}] {sin(deg(2*pi*x))};
+  \addplot[cinza, dashed, domain=0:1, samples=200] {sin(deg(2*pi*(x-0.05)))};
+\end{axis}
+\end{tikzpicture}}{O segurador de ordem zero com 10 amostras por
+período. A senoide que passa pelo meio dos degraus (tracejada) está
+atrasada de $T/2$.}
+
+% ---------------------------------------------------------------------
+\section{Amostrar é representar}
+% ---------------------------------------------------------------------
+
+Considere o sinal $g(t) = 1 + \cos 2\pi t$ durante um segundo.
+Amostrado a 8\,kHz com 16 bits, ele ocupa 128\,kbit: 8000 números. Mas
+pela série de Fourier ele é descrito por \emph{três} coeficientes,
+$D_{-1} = \tfrac12$, $D_0 = 1$ e $D_1 = \tfrac12$. Guardando três
+números de 64 bits, são 192 bits, quase setecentas vezes menos.
+
+O exemplo é extremo, mas a lição vale em geral: as amostras são
+\emph{uma} representação do sinal, e não necessariamente a mais
+econômica. É a ideia por trás do MP3 e do JPEG, que guardam
+coeficientes de uma base em vez de amostras, e jogam fora os que o
+ouvido ou o olho não percebem.
+
+\begin{ponte}[De amostras a características]
+Um classificador de vogais não recebe as 44\,100 amostras de um
+segundo de voz: recebe poucos números que descrevem o que importa, como
+o pitch e as formantes. Escolher a base certa para representar um
+sinal com poucos coeficientes é o problema da \emph{extração de
+características}, o assunto do Capítulo~\ref{cap:caracteristicas}.
+\end{ponte}
+
+Por fim, uma observação que leva ao próximo capítulo. A transformada
+de Laplace do sinal amostrado $x_s(t)$ é
+\[
+  X_s(s) = \sum_{k=0}^{\infty} x(kT)\,\ee^{-skT}.
+\]
+A variável $s$ só aparece dentro de $\ee^{sT}$, elevado a potências
+inteiras. Dando a esse termo um nome próprio, $z = \ee^{sT}$, a soma
+vira $\sum x[k]\,z^{-k}$: a transformada Z.
+
+\begin{noestudio}[Quantas amostras e quantos bits]
+Grave a sua vogal ``a'' a 44,1\,kHz e 16 bits.
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Reduza a taxa para 8, 4 e 2\,kHz de dois jeitos: pegando uma
+        amostra a cada $N$, e filtrando antes (\texttt{resample} faz
+        isso). Ouça e compare os espectros.
+  \item Requantize a gravação original com 8, 4 e 2 bits. Ouça e
+        meça a SNR.
+  \item Qual a menor taxa e o menor número de bits com que você ainda
+        reconhece o ``a''?
+\end{enumerate}
+\rubrica{Crédito completo: os espectros mostram onde o aliasing
+aparece sem filtro, a SNR medida é comparada com $6{,}02b+1{,}76$, e a
+conclusão relaciona a taxa mínima com as formantes da vogal. Crédito
+parcial: os sinais são gerados e ouvidos, sem análise dos espectros.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item Converter é amostrar (discretizar o tempo), quantizar
+        (discretizar a amplitude) e codificar.
+  \item Amostrar repete o espectro a cada $f_s$. Para não haver
+        aliasing, $f_s > 2f_{\max}$, e um filtro anti-aliasing garante
+        isso antes do ADC.
+  \item Frequências acima de $f_s/2$ aparecem com outro nome, entre
+        $-f_s/2$ e $f_s/2$: é a água que sobe.
+  \item Cada bit de quantização vale cerca de 6\,dB de SNR.
+  \item O segurador de ordem zero reconstrói com degraus e introduz um
+        atraso de $T/2$.
+  \item Com $z = \ee^{sT}$, a transformada de Laplace de um sinal
+        amostrado vira a transformada Z.
+\end{itemize}
+
+\begin{exercicios}
+\item Uma câmera de 30 quadros por segundo filma a mangueira vibrando a
+      28, 30 e 31\,Hz. O que aparece na tela em cada caso?
+\item Uma roda de carroça tem 12 raios e é filmada a 24 quadros por
+      segundo. A que velocidades de rotação ela parece parada? E
+      girando para trás?
+\item Qual a taxa de bits de um áudio de 48\,kHz, 24 bits e 6 canais?
+      Quanto ocupa uma hora de filme?
+\item Um sinal $x(t) = \cos(2\pi\,300\,t) + \cos(2\pi\,700\,t)$ é amostrado
+      a 1\,kHz sem filtro anti-aliasing. Que frequências aparecem no
+      sinal amostrado? Desenhe o espectro.
+\item Quantos bits são necessários para uma SNR de quantização de
+      pelo menos 80\,dB?
+\item A vogal do Capítulo~\ref{cap:modelagem} tem $F_1 = 730$\,Hz e o projeto embarcado
+      do Capítulo~\ref{cap:z} usa $T = 68{,}5\,\mu$s. Qual a frequência de
+      Nyquist? A segunda formante, perto de 1,1\,kHz, é representada?
+      \rubrica{Crédito completo exige $f_s$, a frequência de Nyquist e
+      a justificativa pelo teorema da amostragem.}
+\end{exercicios}

@@ -1,0 +1,416 @@
+% =====================================================================
+%  Capitulo 13 -- Transformada Z
+%  Base: slides ECM307_Transformada_Z_Aula_01 e _02 (2026), Transformada_Z,
+%  ETE204_Aula_04_2026_2S; manuscritos Aula 07, Aula 08, ECM 307 aula 12,
+%  ECM 307 Transformada Z e ECM307 relacao discreto-continuo.
+% =====================================================================
+\chapter{Transformada Z}
+\label{cap:z}
+
+\epigrafe{Multiplicar por $z^{-1}$ equivale a buscar o dado da célula
+anterior na memória.}{V.\,C. Parro, notas de aula, 2026}
+
+\nestecapitulo{%
+13.1\enspace O sinal na memória\\
+13.2\enspace A transformada Z\\
+13.3\enspace Propriedades\\
+13.4\enspace A recorrência: Z vira programa\\
+13.5\enspace O plano z\\
+13.6\enspace A vogal no sistema embarcado\\[2pt]
+Exercícios}
+
+Depois de amostrado, o sinal não é mais uma curva: é uma fileira de
+números guardados em posições de memória. Um processador não deriva
+nem integra; ele lê um endereço, multiplica, soma e escreve em outro
+endereço. Se quisermos que o computador \emph{seja} um filtro, um
+oscilador ou o trato vocal do Capítulo~\ref{cap:modelagem}, precisamos de uma linguagem
+que fale de endereços. O Capítulo~\ref{cap:amostragem} terminou mostrando que essa
+linguagem já estava escondida na transformada de Laplace do sinal
+amostrado: basta chamar $\ee^{sT}$ de $z$.
+
+% ---------------------------------------------------------------------
+\section{O sinal na memória}
+% ---------------------------------------------------------------------
+
+A Tabela~\ref{tab:memoria} mostra como um processador guarda uma
+senoide amostrada com 20 amostras por período. Cada linha é um
+endereço $n$ e o valor guardado nele.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}cccccccccc@{}}
+\toprule
+\sffamily $n$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & $\cdots$ & 20\\
+\midrule
+$x[n]$ & $0{,}00$ & $0{,}31$ & $0{,}59$ & $0{,}81$ & $0{,}95$ & $1{,}00$ & $0{,}95$ & $\cdots$ & $0{,}00$\\
+\bottomrule
+\end{tabular}
+\caption{A senoide $x[n] = \sin(\pi n/10)$ na memória.}
+\label{tab:memoria}
+\end{table}
+
+No mundo discreto, o tijolo básico é o \emph{delta de Kronecker},
+$\delta[n]$, que vale 1 em $n=0$ e zero em todos os outros endereços.
+Qualquer sequência é uma soma de deltas deslocados, cada um pesado
+pelo valor guardado naquele endereço:
+\[
+  x[n] = 0{,}00\,\delta[n] + 0{,}31\,\delta[n-1] + 0{,}59\,\delta[n-2] + \cdots
+       = \sum_{k} x[k]\,\delta[n-k].
+\]
+É a mesma decomposição em uma base que fizemos com vetores no
+Capítulo~\ref{cap:otimizacao}, e com impulsos na convolução do Capítulo~\ref{cap:convolucao}. Para não
+carregar $T$ em todas as fórmulas, passamos a escrever $x[n]$ em vez de
+$x(nT)$: o argumento entre colchetes é um endereço, um número inteiro.
+
+% ---------------------------------------------------------------------
+\section{A transformada Z}
+% ---------------------------------------------------------------------
+
+Pela propriedade do atraso de Laplace, um impulso atrasado de $kT$ vale
+$\ee^{-skT} = (\ee^{sT})^{-k}$. Chamando $z = \ee^{sT}$, a transformada
+do sinal amostrado vira uma série de potências de $z^{-1}$.
+
+\begin{definicao}{Transformada Z}{z}
+A transformada Z (unilateral) de uma sequência $x[n]$ é
+\[
+  X(z) = \mathcal{Z}\{x[n]\} = \sum_{n=0}^{\infty} x[n]\,z^{-n},
+\]
+com $z$ complexo. A série converge para $|z|$ maior que um certo raio,
+a \emph{região de convergência}.
+\end{definicao}
+
+Lida devagar, a definição é um catálogo de endereços: o coeficiente
+de $z^{-n}$ é o valor guardado no endereço $n$. Por isso
+$\mathcal{Z}\{\delta[n]\} = 1$ e $\mathcal{Z}\{\delta[n-1]\} = z^{-1}$:
+\textbf{$z^{-1}$ é o atraso de uma amostra}, a célula de memória
+anterior.
+
+\begin{exemplo}[O degrau e a exponencial]
+\label{ex:z-degrau}
+Calcule a transformada Z de $u[n]$ e de $a^n u[n]$.
+
+\solucao
+Para o degrau, todos os endereços guardam 1:
+\[
+  U(z) = 1 + z^{-1} + z^{-2} + \cdots = \frac{1}{1-z^{-1}} = \frac{z}{z-1},
+  \qquad |z| > 1,
+\]
+pela soma da progressão geométrica, que só converge se $|z^{-1}|<1$.
+Para a exponencial, a razão da progressão é $a z^{-1}$:
+\[
+  \mathcal{Z}\{a^n u[n]\} = \sum_{n=0}^{\infty}\left(a z^{-1}\right)^n
+  = \frac{z}{z-a}, \qquad |z| > |a| .
+\]
+Uma exponencial contínua amostrada, $\ee^{-\alpha nT}$, é desse tipo
+com $a = \ee^{-\alpha T}$: o polo $-\alpha$ de Laplace virou o polo
+$\ee^{-\alpha T}$ em Z. É o $z = \ee^{sT}$ aplicado aos polos.
+\end{exemplo}
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\sffamily Sequência & \sffamily $X(z)$ & \sffamily Polos\\
+\midrule
+$\delta[n]$ & $1$ & nenhum\\
+$u[n]$ & $\dfrac{z}{z-1}$ & $1$\\
+$n$ & $\dfrac{z}{(z-1)^2}$ & $1$ (duplo)\\
+$a^n$ & $\dfrac{z}{z-a}$ & $a$\\
+$r^n\cos\Omega n$ & $\dfrac{z(z-r\cos\Omega)}{z^2 - 2r\cos\Omega\,z + r^2}$ & $r\,\ee^{\pm\jj\Omega}$\\
+$r^n\sin\Omega n$ & $\dfrac{r\sin\Omega\,z}{z^2 - 2r\cos\Omega\,z + r^2}$ & $r\,\ee^{\pm\jj\Omega}$\\
+\bottomrule
+\end{tabular}
+\caption{Pares da transformada Z, para $n\ge0$. Compare com a
+Tabela~7.1: cada polo $s$ de Laplace aparece aqui como $z = \ee^{sT}$.}
+\label{tab:pares-z}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Propriedades}
+% ---------------------------------------------------------------------
+
+As propriedades de Z são as de Laplace traduzidas para endereços
+(Tabela~\ref{tab:prop-z}). O lugar da derivada é ocupado pelo atraso,
+que também carrega a memória: atrasar uma sequência que começa em
+$n=0$ traz para dentro o valor que estava no endereço $-1$.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\sffamily Propriedade & \sffamily Sequência & \sffamily Z\\
+\midrule
+Linearidade & $a\,x_1[n] + b\,x_2[n]$ & $a\,X_1(z) + b\,X_2(z)$\\
+Atraso & $x[n-1]$ & $z^{-1}X(z) + x[-1]$\\
+Atraso de $m$ amostras & $x[n-m]\,u[n-m]$ & $z^{-m}X(z)$\\
+Avanço & $x[n+1]$ & $zX(z) - z\,x[0]$\\
+Escala em $z$ & $a^n x[n]$ & $X(z/a)$\\
+Convolução & $x[n]*h[n]$ & $X(z)\,H(z)$\\
+Valor inicial & $x[0]$ & $\lim_{z\to\infty} X(z)$\\
+Valor final & $x[\infty]$ & $\lim_{z\to1}(z-1)X(z)$\\
+\bottomrule
+\end{tabular}
+\caption{Propriedades da transformada Z.}
+\label{tab:prop-z}
+\end{table}
+
+O teorema do valor final tem a mesma armadilha de Laplace. Para
+$G(z) = \frac{1-1{,}3315z^{-1}}{1-2{,}6630z^{-1}+1{,}9600z^{-2}}$, um
+cosseno que cresce, a fórmula devolve zero, e a sequência na verdade
+explode. Os polos têm módulo $1{,}4$: fora do círculo unitário, a
+sequência não converge e o teorema não se aplica.
+
+% ---------------------------------------------------------------------
+\section{A recorrência: Z vira programa}
+% ---------------------------------------------------------------------
+
+Aqui está a grande vantagem de Z sobre Laplace. Uma função de
+transferência em $z$ se traduz \emph{diretamente} num programa. Tome o
+acumulador:
+\[
+  G(z) = \frac{Y(z)}{X(z)} = \frac{z}{z-1} = \frac{1}{1-z^{-1}}
+\]
+dá $Y(z) - z^{-1}Y(z) = X(z)$, e voltando para o tempo,
+\[
+  y[n] = y[n-1] + x[n].
+\]
+Cada $z^{-1}$ virou ``o valor do endereço anterior''. O resultado é
+uma \emph{equação de recorrência}: a saída atual é calculada com a
+entrada atual e com valores já guardados. Esta, em particular, soma
+tudo o que entrou até agora: é a versão discreta da integral, com o
+polo em $z=1$ no lugar do polo de $1/s$ em $s=0$.
+
+\begin{exemplo}[Um oscilador de 60 Hz]
+\label{ex:oscilador}
+Projete um gerador digital de 60\,Hz, com $f_s = 600$\,Hz.
+
+\solucao
+A frequência discreta é $\Omega = 2\pi\cdot60/600 = \pi/5$ rad por
+amostra: 10 amostras por período. Pela Tabela~\ref{tab:pares-z}, com
+$r=1$, o cosseno tem denominador $z^2 - 2\cos\Omega\,z + 1$. Dividindo
+por $z^2$ e trocando cada $z^{-1}$ por um atraso, a resposta livre obedece a
+\[
+  y[n] = 2\cos\Omega\;y[n-1] - y[n-2] = 1{,}618\,y[n-1] - y[n-2].
+\]
+Partindo de $y[0] = 1$ e $y[1] = \cos\Omega$, o programa gera o
+cosseno para sempre, usando duas posições de memória, uma
+multiplicação e uma subtração por amostra.
+\end{exemplo}
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=-0.5, xmax=21, ymin=-1.3, ymax=1.4,
+  xtick={10,20}, ytick={-1,1}, xlabel={$n$}]
+  \addplot[cinza!70, domain=0:20, samples=200] {cos(deg(pi*x/5))};
+  \addplot[ycomb, mark=*, mark size=1.1pt, destaque, samples at={0,...,20}]
+    {cos(deg(pi*x/5))};
+\end{axis}
+\end{tikzpicture}}{O oscilador do Exemplo~\ref{ex:oscilador}: 10
+amostras por período de 60\,Hz. O coeficiente $2\cos(\pi/5) = 1{,}618$
+é a razão áurea.}
+
+Note que o programa é um \emph{preditor}: ele calcula o próximo valor a
+partir dos anteriores. A equação também pode ser lida como um sistema
+causal com entrada: somando $K\,x[n-1]$ ao lado direito, um único
+impulso de entrada põe o oscilador para funcionar.
+
+\begin{arte}[A corda de Karplus e Strong]
+Em 1983, Kevin Karplus e Alex Strong publicaram um algoritmo que
+sintetiza o som de uma corda dedilhada com quase nada: uma fila de $N$
+números aleatórios, o ``beliscão'', e uma recorrência que substitui
+cada número pela média dele com o vizinho,
+$y[n] = \tfrac12\bigl(y[n-N] + y[n-N-1]\bigr)$. O atraso $z^{-N}$ é a
+corda: o som dá uma volta pela memória e volta, com frequência
+$f_s/N$. A média é a perda de energia, que amortece primeiro as
+harmônicas mais altas, exatamente como numa corda de violão. Ouvir
+pela primeira vez esse som saindo de uma linha de código é uma das
+pequenas mágicas do processamento de sinais.
+\end{arte}
+
+% ---------------------------------------------------------------------
+\section{O plano z}
+% ---------------------------------------------------------------------
+
+Como $z = \ee^{sT} = \ee^{\sigma T}\ee^{\jj\omega T}$, cada ponto do
+plano $s$ vai para um ponto do plano $z$ com
+\[
+  |z| = r = \ee^{\sigma T}, \qquad \angle z = \Omega = \omega T .
+\]
+A parte real de $s$ virou distância à origem, a parte imaginária virou
+ângulo. O eixo imaginário de $s$ ($\sigma=0$) vira o \emph{círculo
+unitário} $|z|=1$; o semiplano esquerdo, estável, vira o interior do
+círculo. O ângulo $\Omega = \pi$, o ponto $z=-1$, corresponde a
+$f_s/2$, a frequência de Nyquist do Capítulo~\ref{cap:amostragem}: frequências acima dela
+dão mais de meia volta e caem em cima de frequências mais baixas.
+
+\begin{teorema}{Estabilidade em Z}{estab-z}
+Um sistema discreto, linear e invariante no tempo é estável se e
+somente se todos os polos de $G(z)$ estão dentro do círculo unitário,
+$|p_i| < 1$.
+\end{teorema}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.55]
+  \draw[cinza,-{Stealth[length=1.6mm]}] (-1.35,0) -- (1.45,0) node[right,font=\sffamily\scriptsize]{Re};
+  \draw[cinza,-{Stealth[length=1.6mm]}] (0,-1.3) -- (0,1.35) node[above,font=\sffamily\scriptsize]{Im};
+  \fill[verde!10] (0,0) circle (1);
+  \draw[destaque] (0,0) circle (1);
+  \foreach \r/\c in {0.96/verde!60!black, 1.0/destaque, 1.03/ambar}{
+    \node[\c,font=\normalsize] at ({\r*cos(30)},{\r*sin(30)}) {$\times$};
+    \node[\c,font=\normalsize] at ({\r*cos(30)},{-\r*sin(30)}) {$\times$};
+  }
+  \node[font=\sffamily\tiny,cinza] at (-0.45,-0.35) {estável};
+  \node[font=\sffamily\tiny,cinza,anchor=west] at (1.02,-0.95) {instável};
+  \node[font=\sffamily\tiny,cinza,below left] at (-1,0) {$-1$};
+  \node[font=\sffamily\tiny,cinza,below right] at (1,0) {$1$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\foreach \r/\c/\ym/\yy in {0.96/verde!60!black/1.3/0, 1.0/destaque/1.3/-2.1, 1.03/ambar/6.5/-4.2}{
+  \begin{axis}[livro, at={(0,\yy cm)}, width=0.6\linewidth, height=2.6cm,
+    xmin=-1, xmax=63, ymin=-\ym, ymax=\ym, xtick={20,40,60}, ytick=\empty,
+    xlabel={$n$}]
+    \addplot[ycomb, mark=*, mark size=0.8pt, \c, samples at={0,...,60}]
+      {\r^x*cos(deg(pi*x/6))};
+  \end{axis}
+}
+\end{tikzpicture}
+\caption{Pares de polos com ângulo $\pm\pi/6$ e módulos $0{,}96$
+(verde), $1$ (azul) e $1{,}03$ (âmbar), e as sequências
+$r^n\cos(\pi n/6)$ correspondentes: amortecida, sustentada e
+divergente.}
+\label{fig:plano-z}
+\end{figure}
+
+A leitura dos polos é a mesma de Laplace, em outra geometria. O
+ângulo do polo dá a frequência: $\Omega$ radianos por amostra, ou
+$2\pi/\Omega$ amostras por período. O módulo dá o amortecimento: a
+cada amostra, a amplitude é multiplicada por $r$. Um polo com
+$r=0{,}96$ perde 4\,\% por amostra e cai a 2\,\% em
+$\ln 0{,}02/\ln 0{,}96 \approx 96$ amostras.
+
+% ---------------------------------------------------------------------
+\section{A vogal no sistema embarcado}
+% ---------------------------------------------------------------------
+
+Vamos levar o modelo da vogal ``a'' do Capítulo~\ref{cap:modelagem} para um
+microcontrolador que amostra a cada $T = 68{,}5\,\mu$s, isto é, com
+$f_s \approx 14{,}6$\,kHz. Os polos de $G(s)$ eram
+$s = -575 \pm \jj4587$. Pelo mapeamento,
+\[
+  r = \ee^{-575\,T} = 0{,}9614,
+  \qquad
+  \Omega = 4587\,T = 0{,}3142 \approx \frac{\pi}{10}.
+\]
+A oscilação de 730\,Hz cabe 20 vezes em $f_s$: 20 amostras por ciclo,
+como a senoide da Tabela~\ref{tab:memoria}. Exigindo que as amostras
+de $g[n]$ sejam as da resposta ao impulso contínua, $g[n] = T\,h(nT)$
+(a \emph{invariância ao impulso}, que o Capítulo~\ref{cap:continuo-discreto} compara com outros
+métodos), a Tabela~\ref{tab:pares-z} dá
+\[
+  G(z) = \frac{b_1 z^{-1}}{1 - 2r\cos\Omega\,z^{-1} + r^2 z^{-2}},
+\]
+ou seja,
+\[
+  y[n] = 1{,}8286\,y[n-1] - 0{,}9242\,y[n-2] + 5{,}80\times10^{-5}\,x[n-1].
+\]
+Três multiplicações e duas somas por amostra, com três posições de
+memória. Excitada por um pulso a cada 112 amostras ($14\,600/130$), a
+recorrência produz a vogal sintetizada da Figura~8.3, agora dentro de
+um chip de poucos reais.%
+\nota{O ganho $b_1$ é pequeno porque $G(s)$ tem ganho DC baixo,
+$13077/2{,}137\times10^7$. Na prática, normaliza-se a saída para a
+faixa do conversor.}
+
+\begin{papelcodigo}[A recorrência e o \texttt{filter}]
+O laço explícito e a função \texttt{filter} executam a mesma
+recorrência. O vetor \texttt{a} guarda os coeficientes do denominador e
+\texttt{b} os do numerador, ambos em potências de $z^{-1}$.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+T = 68.5e-6;  sigma = 575;  wd = 4587;
+r = exp(-sigma*T);  Om = wd*T;
+a = [1, -2*r*cos(Om), r^2];          % 1 -1.8286 0.9242
+b = [0, T*13077/wd*r*sin(Om)];       % 0 5.80e-5
+x = [1 zeros(1, 199)];
+g = filter(b, a, x);                 % igual a T*h(n*T)
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+from scipy.signal import lfilter
+g = lfilter(b, a, x)
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap13-transformada-z/\allowbreak recorrencia\_\allowbreak oscilador\_\allowbreak vogal.m\\[2pt]
+codigo/python/\allowbreak cap13-transformada-z/\allowbreak recorrencia\_\allowbreak oscilador\_\allowbreak vogal.py}
+
+\begin{ponte}[Predição linear]
+A recorrência da vogal prevê cada amostra a partir das duas
+anteriores. Se, em vez de deduzir os coeficientes de um modelo,
+escolhermos os que melhor preveem uma gravação real pelo critério dos
+mínimos quadrados, temos a \emph{predição linear}, a técnica que
+comprimiu a voz nos primeiros celulares digitais. É também o modelo
+\emph{autorregressivo} da estatística, e a ideia por trás das redes
+neurais que geram áudio amostra por amostra.
+\end{ponte}
+
+\begin{noestudio}[A vogal num laço]
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Implemente a recorrência da vogal com um laço \texttt{for}, a
+        $f_s = 14{,}6$\,kHz, excitada por pulsos a 130\,Hz. Ouça.
+  \item Refaça com $r = 0{,}90$, $0{,}99$, $1{,}00$ e $1{,}01$, e
+        com $\Omega$ dobrado. Desenhe os polos de cada caso no plano $z$
+        e descreva o som.
+  \item Repita com os polos da \emph{sua} vogal, medidos no
+        Capítulo~\ref{cap:modelagem}.
+  \item Opcional: faça o mesmo em Pure Data com o objeto
+        \texttt{biquad\textasciitilde}, que implementa uma recorrência
+        de segunda ordem.
+\end{enumerate}
+\rubrica{Crédito completo: recorrência correta, polos de cada caso no
+plano $z$ relacionados ao que se ouve (timbre, duração, estabilidade)
+e comparação com a gravação. Crédito parcial: síntese funcionando sem
+análise dos polos.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item $X(z) = \sum x[n]\,z^{-n}$: o coeficiente de $z^{-n}$ é o
+        valor do endereço $n$, e $z^{-1}$ é o atraso de uma amostra.
+  \item $z = \ee^{sT}$ leva Laplace para Z: o semiplano esquerdo vira o
+        interior do círculo unitário, e $\omega$ vira o ângulo
+        $\Omega = \omega T$.
+  \item Estável é ter todos os polos dentro do círculo unitário. O
+        módulo do polo é o fator de amortecimento por amostra; o
+        ângulo, a frequência.
+  \item Toda $G(z)$ racional vira uma equação de recorrência, isto é,
+        um programa.
+  \item O teorema do valor final só vale se a sequência converge.
+\end{itemize}
+
+\begin{exercicios}
+\item Calcule pela definição a transformada Z de
+      $x[n] = \{1, 2, 3, 0, 0, \dots\}$ e de $(0{,}5)^n u[n]$.
+\item Para cada $G(z)$, encontre a resposta ao impulso pela
+      recorrência, marque os polos e diga se é estável e se oscila:
+      $\dfrac{z}{z-1}$, $\dfrac{z}{(z-1)^2}$, $\dfrac{1}{z^2+1}$ e
+      $\dfrac{z}{z^2 - z + 0{,}5}$.
+\item Que sequência é gerada por
+      $G(z) = \dfrac{0{,}30902\,z}{z^2 - 1{,}9021\,z + 1}$? Quantas
+      amostras tem cada período?
+\item Projete um oscilador digital de 100\,Hz com $f_s = 4$\,kHz.
+      Escreva a recorrência e diga quantas posições de memória ela usa.
+\item Um sistema contínuo $G(s) = \dfrac{1}{s^2+3s+2}$ é amostrado com
+      $T = 0{,}1$\,s. Onde ficam os polos no plano $z$?
+\item O que acontece com os polos da vogal se o microcontrolador
+      amostrar a 1\,kHz? Use o Capítulo~\ref{cap:amostragem} para explicar o som obtido.
+      \rubrica{Crédito completo exige $r$ e $\Omega$ para a nova taxa, a
+      identificação de que $\Omega > \pi$ e a interpretação como
+      aliasing.}
+\end{exercicios}

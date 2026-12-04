@@ -1,0 +1,485 @@
+% =====================================================================
+%  Capitulo 7 -- Serie de Fourier  (capitulo-amostra do modelo)
+% =====================================================================
+\chapter{Série de Fourier}
+\label{cap:serie-fourier}
+
+\epigrafe{O estudo profundo da natureza é a fonte mais fértil das
+descobertas matemáticas.}{Joseph Fourier, \emph{Théorie analytique de la chaleur}, 1822}
+
+\nestecapitulo{%
+7.1\enspace A mesma nota, dois timbres\\
+7.2\enspace Da projeção aos coeficientes\\
+7.3\enspace Quanto vale cada harmônica\\
+7.4\enspace A forma exponencial\\
+7.5\enspace Deslocar no tempo, girar na frequência\\[2pt]
+Exercícios}
+
+Toque um Lá de 440\,Hz numa gaita de boca e depois numa flauta. O
+afinador eletrônico mostra a mesma nota nos dois casos, mas ninguém
+confunde um instrumento com o outro. Se a frequência é a mesma, o que
+muda? A resposta deste capítulo é que um som periódico nunca é uma
+senoide sozinha: ele é uma \emph{soma} de senoides, todas com
+frequências múltiplas de 440\,Hz, e é a receita dessa soma que o ouvido
+reconhece como timbre.
+
+Essa ideia, de que um sinal periódico qualquer pode ser montado com
+senoides, é a série de Fourier. Ela já apareceu, disfarçada, no
+Capítulo~\ref{cap:otimizacao}: quando aproximamos a onda quadrada por $c\cos t$ e
+descobrimos que o melhor valor era $c = 4/\pi$, estávamos calculando o
+primeiro coeficiente de uma série de Fourier. Agora vamos terminar a
+conta.
+
+% ---------------------------------------------------------------------
+\section{A mesma nota, dois timbres}
+% ---------------------------------------------------------------------
+
+Um sinal $x(t)$ é \emph{periódico} de período $T_0$ quando
+$x(t+T_0) = x(t)$ para todo $t$. A frequência
+$f_0 = 1/T_0$ é a \emph{fundamental}, e chamamos de $\omega_0 = 2\pi f_0$
+a frequência angular correspondente.%
+\nota{Na nota Lá da gaita, $T_0 = 1/440 \approx 2{,}27$\,ms. Cada
+período é uma vibração completa da palheta metálica.}
+
+Os únicos ingredientes que a série usa são senoides cujas frequências
+são múltiplos inteiros de $f_0$: as \emph{harmônicas}. A harmônica de
+ordem $n$ oscila a $n f_0$, e por isso cabe exatamente $n$ vezes dentro
+de um período $T_0$. É essa propriedade que garante que a soma também
+seja periódica com o mesmo $T_0$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, height=0.36\linewidth, xmin=0, xmax=2.15, ymin=-1.5, ymax=1.6,
+  xtick={1,2}, xticklabels={$T_0$,$2T_0$}, ytick=\empty,
+  xlabel={$t$}]
+  \addplot[cinza!60, domain=0:2, line width=0.6pt] {0.55*sin(deg(2*pi*2*x))};
+  \addplot[cinza!60, domain=0:2, line width=0.6pt, dashed] {0.3*sin(deg(2*pi*3*x))};
+  \addplot[sinal, domain=0:2] {sin(deg(2*pi*x)) + 0.55*sin(deg(2*pi*2*x)) + 0.3*sin(deg(2*pi*3*x))};
+  \node[font=\sffamily\scriptsize, destaque, anchor=west] at (axis cs:0.12,1.45) {soma};
+\end{axis}
+\end{tikzpicture}
+\caption{Uma fundamental somada a duas harmônicas (em cinza, a 2.ª e a
+3.ª). A soma não é mais uma senoide, mas continua repetindo a cada
+$T_0$. Trocando as amplitudes, trocamos o timbre.}
+\label{fig:harmonicas}
+\end{figure}
+
+\begin{arte}[Timbre]
+Um sintetizador aditivo faz exatamente o que a Figura~\ref{fig:harmonicas}
+mostra: escolhe a amplitude de cada harmônica e soma. Com poucas
+harmônicas fortes e ímpares, o som lembra um clarinete; com muitas
+harmônicas, pares e ímpares, decaindo devagar, ele fica brilhante como
+um violino. No Pure Data, um banco de osciladores e um controle
+deslizante por harmônica bastam para ouvir isso ao vivo.
+\end{arte}
+
+% ---------------------------------------------------------------------
+\section{Da projeção aos coeficientes}
+% ---------------------------------------------------------------------
+
+No Capítulo~\ref{cap:otimizacao} vimos que, para aproximar um sinal $x(t)$ por um múltiplo
+de outro sinal $\varphi(t)$, o melhor coeficiente é a projeção
+\[
+  c = \frac{\displaystyle\int_{T_0} x(t)\,\varphi(t)\dd t}
+           {\displaystyle\int_{T_0} \varphi^2(t)\dd t},
+\]
+exatamente como no caso de vetores, em que a componente de $\vec x$ na
+direção de $\vec \varphi$ é $\vec x\cdot\vec\varphi/\lVert\vec\varphi\rVert^2$.
+Também vimos que a conta só pode ser feita \emph{uma direção de cada vez}
+quando as direções são perpendiculares. Para sinais, a palavra é
+\emph{ortogonais}: a integral do produto, num período, é zero.%
+\nota{Lembre a regra dos três passos do Capítulo~\ref{cap:otimizacao}:
+\textbf{base}, \textbf{análise} (calcular os coeficientes) e
+\textbf{síntese} (somar de volta).}
+
+As funções $1,\ \cos\omega_0 t,\ \sin\omega_0 t,\ \cos 2\omega_0 t,\
+\sin 2\omega_0 t, \dots$ formam um conjunto ortogonal em qualquer
+intervalo de comprimento $T_0$. Por exemplo, para $m\neq n$,
+\[
+  \int_{T_0} \cos n\omega_0 t\,\cos m\omega_0 t\dd t = 0,
+  \qquad
+  \int_{T_0} \sin n\omega_0 t\,\cos m\omega_0 t\dd t = 0 ,
+\]
+e a energia de cada uma num período é
+$\int_{T_0}\cos^2 n\omega_0 t\dd t = \int_{T_0}\sin^2 n\omega_0 t\dd t = T_0/2$.
+Basta aplicar a fórmula da projeção a cada direção da base.
+
+\begin{definicao}{Série trigonométrica de Fourier}{trig}
+Um sinal periódico $x(t)$, de período $T_0$, pode ser escrito como
+\[
+  x(t) = a_0 + \sum_{n=1}^{\infty}\bigl(a_n\cos n\omega_0 t + b_n \sin n\omega_0 t\bigr),
+\]
+com
+\[
+  a_0 = \frac{1}{T_0}\int_{T_0} x(t)\dd t,
+\]
+\[
+  a_n = \frac{2}{T_0}\int_{T_0} x(t)\cos n\omega_0 t\dd t, \qquad
+  b_n = \frac{2}{T_0}\int_{T_0} x(t)\sin n\omega_0 t\dd t.
+\]
+\end{definicao}
+
+O termo $a_0$ é o \emph{valor médio} do sinal, aquilo que um
+voltímetro em escala DC mostraria. O fator $2/T_0$ nos demais
+coeficientes é o inverso da energia $T_0/2$ de cada senoide da base.%
+\nota{Condições de Dirichlet: basta que $x(t)$ tenha um número finito
+de descontinuidades e de máximos e mínimos por período, e que seja
+absolutamente integrável. Todo sinal que se gera num laboratório
+satisfaz essas condições.}
+
+\begin{exemplo}[A onda quadrada]
+\label{ex:quadrada}
+Calcule a série de Fourier da onda quadrada de período $T_0 = 2\pi$ que
+vale $+1$ em $0<t<\pi$ e $-1$ em $\pi<t<2\pi$.
+
+\solucao
+Aqui $\omega_0 = 1$. O valor médio é zero, porque o sinal passa tanto
+tempo em $+1$ quanto em $-1$; logo $a_0 = 0$. O sinal é ímpar,
+$x(-t) = -x(t)$, e o produto de um sinal ímpar por um cosseno (que é
+par) tem integral nula num período; logo $a_n = 0$. Resta
+\[
+  b_n = \frac{2}{2\pi}\left[\int_0^{\pi}\sin nt\dd t
+        - \int_{\pi}^{2\pi}\sin nt\dd t\right]
+      = \frac{2}{n\pi}\bigl(1-\cos n\pi\bigr)
+      = \begin{cases} \dfrac{4}{n\pi}, & n \text{ ímpar},\\[1ex]
+                      0, & n \text{ par}.\end{cases}
+\]
+Portanto
+\[
+  x(t) = \frac{4}{\pi}\left(\sin t + \frac{1}{3}\sin 3t
+         + \frac{1}{5}\sin 5t + \cdots\right).
+\]
+O primeiro coeficiente, $b_1 = 4/\pi$, é o mesmo $c$ que encontramos no
+Capítulo~\ref{cap:otimizacao}. Não é coincidência: a série inteira é só aquela projeção
+repetida para todas as direções da base.
+\end{exemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, xmin=-0.2, xmax=2*pi+0.6, ymin=-1.45, ymax=1.5,
+  xtick={pi,2*pi}, xticklabels={$\pi$,$2\pi$}, ytick={-1,1},
+  xlabel={$t$}]
+  \addplot[cinza, line width=0.8pt, domain=0:2*pi, samples=2000] {sin(deg(x))>=0 ? 1 : -1};
+  \addplot[ambar!50, domain=0:2*pi] {4/pi*sin(deg(x))};
+  \addplot[aprox, domain=0:2*pi] {4/pi*(sin(deg(x))+sin(deg(3*x))/3+sin(deg(5*x))/5+sin(deg(7*x))/7)};
+  \addplot[sinal, domain=0:2*pi, samples=1200] {4/pi*(sin(deg(x))+sin(deg(3*x))/3+sin(deg(5*x))/5+sin(deg(7*x))/7+sin(deg(9*x))/9+sin(deg(11*x))/11+sin(deg(13*x))/13+sin(deg(15*x))/15+sin(deg(17*x))/17+sin(deg(19*x))/19+sin(deg(21*x))/21+sin(deg(23*x))/23+sin(deg(25*x))/25)};
+  \node[font=\sffamily\scriptsize, ambar!80, anchor=south] at (axis cs:pi/2,1.27) {só $n=1$};
+\end{axis}
+\end{tikzpicture}
+\caption{Síntese da onda quadrada: só a fundamental (âmbar claro),
+harmônicas até $n=7$ (âmbar) e até $n=25$ (azul). Perto dos saltos
+a soma sempre passa do valor certo; é o fenômeno de Gibbs.}
+\label{fig:sintese-quadrada}
+\end{figure}
+
+\nota{\textbf{Fenômeno de Gibbs.} Somando mais harmônicas, o
+``chifre'' perto do salto fica mais estreito, mas não mais baixo: o
+pico tende a $1{,}179$, cerca de 9\,\% do salto acima do valor
+certo.}
+
+% ---------------------------------------------------------------------
+\section{Quanto vale cada harmônica}
+% ---------------------------------------------------------------------
+
+A Figura~\ref{fig:sintese-quadrada} sugere que poucas harmônicas já
+contam quase toda a história. Para medir isso, usamos a \emph{potência}
+média, a mesma do Capítulo~\ref{cap:musica}:
+$P_x = \frac{1}{T_0}\int_{T_0} x^2(t)\dd t$.
+Como as senoides da base são ortogonais, os termos cruzados da conta
+somem, e cada harmônica contribui com a própria potência.
+
+\begin{teorema}{Parseval para a série trigonométrica}{parseval-trig}
+\[
+  P_x = a_0^2 + \frac{1}{2}\sum_{n=1}^{\infty}\bigl(a_n^2 + b_n^2\bigr).
+\]
+\end{teorema}
+
+Na onda quadrada de amplitude 1, $x^2(t) = 1$ o tempo todo, então
+$P_x = 1$. A fundamental sozinha leva $b_1^2/2 = 8/\pi^2 \approx 0{,}811$,
+ou seja, 81\,\% da potência. A Tabela~\ref{tab:potencia} acumula as
+demais.
+
+\begin{table}[ht]
+\centering\sffamily\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Harmônicas somadas & $n=1$ & até $n=3$ & até $n=5$ & até $n=7$\\
+\midrule
+Potência acumulada & 81,1\,\% & 90,1\,\% & 93,3\,\% & 95,0\,\%\\
+\bottomrule
+\end{tabular}
+\caption{Fração da potência da onda quadrada carregada pelas primeiras
+harmônicas.}
+\label{tab:potencia}
+\end{table}
+
+Com quatro números, $b_1$, $b_3$, $b_5$ e $b_7$, guardamos 95\,\% da
+potência de um sinal que no tempo exigiria milhares de amostras por
+período. Essa é a semente da compressão de dados, e voltaremos a ela.
+
+\begin{exemplo}[O cabo que só deixa passar a fundamental]
+\label{ex:cabo}
+Uma linha de transmissão leva um trem de pulsos de 0 e 1\,V, com
+período $T_0 = 1$\,s e ciclo de trabalho de 50\,\%. A capacitância
+parasita do cabo faz com que ele só transmita componentes até 2\,Hz.
+O que chega do outro lado?
+
+\solucao
+Escolhendo a origem no centro de um pulso, o sinal vale 1 em
+$|t|<1/4$ e 0 no resto do período, e é par; logo $b_n=0$. O valor
+médio é $a_0 = 1/2$ e
+\[
+  a_n = \frac{2}{1}\int_{-1/4}^{1/4}\cos 2\pi n t\dd t
+      = \frac{2}{n\pi}\sin\frac{n\pi}{2}
+      = \frac{2}{\pi},\ 0,\ -\frac{2}{3\pi},\ 0,\ \frac{2}{5\pi},\ \dots
+\]
+Com $f_0 = 1$\,Hz, só passam a componente DC (0\,Hz) e a fundamental
+(1\,Hz); a de 2\,Hz já é nula. A saída é
+\[
+  y(t) = \frac{1}{2} + \frac{2}{\pi}\cos 2\pi t .
+\]
+O receptor vê uma senoide onde deveria ver um pulso. Para decidir se
+chegou um ``1'' ou um ``0'', basta comparar $y(t)$ com o nível médio de
+$0{,}5$\,V, e isso explica por que um cabo ruim limita a
+\emph{taxa} de bits, não a amplitude do sinal.
+\end{exemplo}
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=-0.6, xmax=1.7, ymin=-0.25, ymax=1.35,
+  xtick={1}, ytick={0.5,1}, yticklabels={0,5\,V,1\,V}, xlabel={$t$}]
+  \addplot[cinza, line width=0.7pt, domain=-0.5:1.5, samples=800] {abs(x-round(x))<0.25 ? 1 : 0};
+  \addplot[sinal, domain=-0.5:1.5] {0.5+2/pi*cos(deg(2*pi*x))};
+\end{axis}
+\end{tikzpicture}}{Entrada (cinza) e saída do cabo (azul) no
+Exemplo~\ref{ex:cabo}.}
+
+\begin{ponte}[Compressão e aprendizado de máquina]
+Guardar alguns coeficientes no lugar do sinal inteiro é a ideia de todo
+compressor que usa uma base ortogonal: o MP3 e o JPEG trabalham assim,
+com variações da base de cossenos. A mesma ideia reaparece na
+Parte~V: um punhado de coeficientes que resume um sinal é um
+\emph{vetor de características}, e é com vetores assim que um
+classificador decide qual vogal foi pronunciada.
+\end{ponte}
+
+% ---------------------------------------------------------------------
+\section{A forma exponencial}
+% ---------------------------------------------------------------------
+
+Carregar senos e cossenos separados dá trabalho. A fórmula de Euler,
+$\ee^{\jj\theta} = \cos\theta + \jj\sin\theta$, permite trocar os dois por
+exponenciais complexas:
+\[
+  \cos n\omega_0 t = \frac{\ee^{\jj n\omega_0 t} + \ee^{-\jj n\omega_0 t}}{2},
+  \qquad
+  \sin n\omega_0 t = \frac{\ee^{\jj n\omega_0 t} - \ee^{-\jj n\omega_0 t}}{2\jj}.
+\]
+Cada exponencial $\ee^{\jj n\omega_0 t}$ é um \emph{fasor girante}: um
+vetor de comprimento 1 que dá $n$ voltas por período no plano complexo.
+O cosseno é a soma de dois fasores que giram em sentidos opostos e
+cujas partes imaginárias se cancelam.%
+\nota{É daí que vem a \emph{frequência negativa}: $\ee^{-\jj\omega t}$
+é só um fasor girando no sentido horário. Nenhum sinal real precisa
+dela sozinha, mas todo sinal real a usa em par com a positiva.}
+
+\figuramargem{%
+\begin{tikzpicture}[scale=0.95]
+  \draw[cinza,-{Stealth[length=1.6mm]}] (-1.4,0) -- (1.5,0) node[right,font=\sffamily\tiny]{Re};
+  \draw[cinza,-{Stealth[length=1.6mm]}] (0,-1.3) -- (0,1.4) node[above,font=\sffamily\tiny]{Im};
+  \draw[cinza!50] (0,0) circle (1);
+  \draw[destaque,line width=1pt,-{Stealth[length=2mm]}] (0,0) -- (40:1);
+  \draw[ambar,line width=1pt,-{Stealth[length=2mm]}] (0,0) -- (-40:1);
+  \draw[tinta,line width=1.2pt,-{Stealth[length=2mm]}] (0,0) -- ({2*cos(40)},0);
+  \draw[destaque,-{Stealth[length=1.2mm]}] (0.45,0) arc (0:40:0.45);
+  \draw[ambar,-{Stealth[length=1.2mm]}] (0.6,0) arc (0:-40:0.6);
+  \node[font=\sffamily\tiny,destaque] at (55:1.2) {$\ee^{\jj\omega t}$};
+  \node[font=\sffamily\tiny,ambar] at (-55:1.22) {$\ee^{-\jj\omega t}$};
+\end{tikzpicture}}{Dois fasores girando em sentidos opostos somam
+$2\cos\omega t$, sempre sobre o eixo real.}
+
+Substituindo na Definição~\ref{def:trig} e juntando os termos com a
+mesma exponencial, chegamos a uma única soma, agora de $-\infty$ a
+$+\infty$.
+
+\begin{definicao}{Série exponencial de Fourier}{exp}
+\[
+  x(t) = \sum_{n=-\infty}^{\infty} D_n\,\ee^{\jj n\omega_0 t},
+  \qquad
+  D_n = \frac{1}{T_0}\int_{T_0} x(t)\,\ee^{-\jj n\omega_0 t}\dd t .
+\]
+Para $n\geq 1$, $D_n = (a_n - \jj b_n)/2$ e $D_{-n} = D_n^{*}$; além
+disso, $D_0 = a_0$.
+\end{definicao}
+
+\begin{destaque}
+\sffamily
+uma só fórmula de análise\enspace
+$D_n = \dfrac{1}{T_0}\displaystyle\int_{T_0} x(t)\,\ee^{-\jj n\omega_0 t}\dd t$
+\end{destaque}
+
+O coeficiente $D_n$ é um número complexo. O módulo $|D_n|$ diz
+\emph{quanto} da harmônica $n$ existe no sinal; o ângulo $\angle D_n$
+diz \emph{onde} ela começa. Desenhar $|D_n|$ contra $n\omega_0$ dá o
+\emph{espectro de linhas} do sinal, a sua ``impressão digital'' em
+frequência. A potência também fica mais simples:
+$P_x = \sum_{n} |D_n|^2$.
+
+\begin{exemplo}[O trem de pulsos e a função sinc]
+\label{ex:trem}
+Um trem de pulsos tem amplitude 1, largura $\tau$ e período $T_0$, com
+um pulso centrado em $t=0$. Encontre $D_n$ e desenhe o espectro para
+$\tau/T_0 = 1/4$.
+
+\solucao
+\[
+  D_n = \frac{1}{T_0}\int_{-\tau/2}^{\tau/2}\ee^{-\jj n\omega_0 t}\dd t
+      = \frac{1}{T_0}\,\frac{\ee^{\jj n\omega_0\tau/2}-\ee^{-\jj n\omega_0\tau/2}}{\jj n\omega_0}
+      = \frac{\tau}{T_0}\,\frac{\sin(n\pi\tau/T_0)}{n\pi\tau/T_0}.
+\]
+Em $n=0$ a fórmula dá $0/0$; o limite (ou a integral feita direto) dá
+$D_0 = \tau/T_0$, o valor médio. Com a função
+$\sinc u = \sin(\pi u)/(\pi u)$, que vale 1 em $u=0$,
+\[
+  D_n = \frac{\tau}{T_0}\,\sinc\!\left(n\frac{\tau}{T_0}\right).
+\]
+Para $\tau/T_0 = 1/4$, as linhas seguem o envelope da sinc e se anulam
+em $n = \pm4, \pm8, \dots$ (Figura~\ref{fig:sinc}).
+\end{exemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, xmin=-13.5, xmax=14.5, ymin=-0.09, ymax=0.3,
+  xtick={-12,-8,-4,4,8,12}, ytick=\empty,
+  xlabel={$n$}, ylabel={$D_n$}]
+  \addplot[cinza!70, dashed, domain=-13:13, samples=500]
+    {x==0 ? 0.25 : 0.25*sin(deg(pi*x/4))/(pi*x/4)};
+  \addplot[raia, samples at={-13,...,13}]
+    {x==0 ? 0.25 : 0.25*sin(deg(pi*x/4))/(pi*x/4)};
+  \node[font=\sffamily\scriptsize, cinza, anchor=west] at (axis cs:0.6,0.255) {$\tau/T_0$};
+\end{axis}
+\end{tikzpicture}
+\caption{Espectro de linhas do trem de pulsos com $\tau/T_0=1/4$. As
+linhas são amostras da curva tracejada, $(\tau/T_0)\sinc(n\tau/T_0)$.
+Pulsos mais estreitos empurram os nulos para longe: o espectro se
+espalha.}
+\label{fig:sinc}
+\end{figure}
+
+Vale olhar a Figura~\ref{fig:sinc} com calma, porque ela antecipa o
+próximo capítulo. A curva tracejada não depende de $T_0$, só de $\tau$.
+Se o período aumentar, as linhas ficam mais juntas sobre a mesma curva.
+No limite $T_0\to\infty$, o pulso fica sozinho, as linhas viram um
+contínuo, e a série vira a \emph{transformada} de Fourier.
+
+\begin{papelcodigo}[Síntese da onda quadrada]
+O mesmo cálculo do Exemplo~\ref{ex:quadrada} e da
+Tabela~\ref{tab:potencia}, em poucas linhas.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+t  = linspace(-2*pi, 2*pi, 2000);
+xN = zeros(size(t));
+for n = 1:2:7          % ímpares
+  xN = xN + 4/(n*pi)*sin(n*t);
+end
+n = 1:2:7;
+P = cumsum((4./(n*pi)).^2/2)
+% 0.811 0.901 0.933 0.950
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+import numpy as np
+t  = np.linspace(-2*np.pi, 2*np.pi, 2000)
+xN = sum(4/(n*np.pi)*np.sin(n*t)
+         for n in range(1, 8, 2))
+n = np.arange(1, 8, 2)
+P = np.cumsum((4/(n*np.pi))**2/2)
+# [0.811 0.901 0.933 0.95]
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap07-serie-de-fourier/\allowbreak sintese\_onda\_quadrada.m\\[2pt]
+codigo/python/\allowbreak cap07-serie-de-fourier/\allowbreak sintese\_onda\_quadrada.py}
+
+% ---------------------------------------------------------------------
+\section{Deslocar no tempo, girar na frequência}
+\label{sec:c5-5}
+% ---------------------------------------------------------------------
+
+Se atrasarmos o sinal de $t_0$ segundos, o que acontece com os
+coeficientes? Trocando $t$ por $t - t_0$ na série exponencial,
+\[
+  x(t-t_0) = \sum_n D_n\,\ee^{\jj n\omega_0 (t-t_0)}
+           = \sum_n \bigl(D_n\,\ee^{-\jj n\omega_0 t_0}\bigr)\ee^{\jj n\omega_0 t}.
+\]
+O novo coeficiente é $D_n\,\ee^{-\jj n\omega_0 t_0}$: o \emph{módulo
+não muda}, só o ângulo gira, e gira mais para as harmônicas mais
+altas. Faz sentido: atrasar um sinal não altera quanto de cada
+harmônica ele tem, só onde cada uma começa. Um afinador, que só olha
+para $|D_n|$, não percebe se você tocou a nota agora ou um segundo
+depois.%
+\nota{A fase $-n\omega_0 t_0$ cresce linearmente com a frequência.
+Esse \emph{atraso de fase linear} volta no Capítulo~\ref{cap:fir}, quando
+projetarmos filtros digitais que não deformam o sinal.}
+
+\begin{noestudio}[O tom da sua voz]
+Grave no estúdio a vogal ``a'' sustentada por dois segundos, numa nota
+confortável. Corte um trecho de 100\,ms do meio da gravação e
+calcule o espectro (os códigos do capítulo fazem isso com a FFT, que
+veremos no Capítulo~\ref{cap:dft}).
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Meça o espaçamento entre os picos do espectro. Na gravação usada
+        neste livro ele é de cerca de 130\,Hz: essa é a fundamental, o
+        \emph{tom} da voz.
+  \item Compare com o período que você mede direto na forma de onda.
+        Os dois números devem concordar.
+  \item Identifique a região de picos mais altos, perto de 700\,Hz.
+        Ela não é uma harmônica especial: é a ressonância da boca, que
+        o Capítulo~\ref{cap:modelagem} vai modelar como um circuito RLC.
+\end{enumerate}
+\rubrica{Crédito completo: os dois métodos dão o mesmo tom, com a
+discrepância explicada. Crédito parcial: o tom está certo, mas sem
+comparação entre os métodos.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item Um sinal periódico é uma soma de harmônicas, senoides de
+        frequência $n f_0$. A receita dessa soma é o timbre.
+  \item Os coeficientes são projeções sobre uma base ortogonal, como no
+        Capítulo~\ref{cap:otimizacao}: $a_0$ é o valor médio, $a_n$ e $b_n$ (ou $D_n$)
+        medem cada harmônica.
+  \item Parseval: a potência se reparte entre as harmônicas. Poucas
+        delas costumam carregar quase tudo.
+  \item O trem de pulsos tem espectro em forma de sinc; pulsos
+        estreitos espalham o espectro.
+  \item Atrasar o sinal só gira a fase dos coeficientes.
+\end{itemize}
+
+\begin{exercicios}
+\item Mostre que $\int_{0}^{2\pi}\sin nt\,\sin mt\dd t = 0$ para inteiros
+      $m\neq n$ e calcule o valor da integral quando $m=n$.
+\item Calcule a série trigonométrica do sinal dente de serra
+      $x(t) = t$, $-\pi<t<\pi$, de período $2\pi$. Quais coeficientes
+      são nulos, e por quê?
+\item Uma onda quadrada de 0 e 5\,V, com período de 1\,ms, alimenta um
+      filtro que só deixa passar a faixa de 2,5 a 3,5\,kHz. Qual é a
+      amplitude da senoide na saída, e qual a sua frequência?
+\item Quantas harmônicas da onda quadrada do
+      Exemplo~\ref{ex:quadrada} são necessárias para carregar 97\,\%
+      da potência? Confirme com o código do capítulo.
+\item No trem de pulsos do Exemplo~\ref{ex:trem}, qual deve ser
+      $\tau/T_0$ para que a 3.ª harmônica seja nula? Desenhe o espectro.
+\item Uma onda quadrada de período $T_0 = 2$\,s e ciclo de trabalho de
+      50\,\% alimenta um circuito RC com $RC = 1$\,s. Usando a resposta
+      em frequência do circuito, $H(\jj\omega) = 1/(1+\jj\omega RC)$,
+      calcule $|D_n|$ na saída para $n=1,3,5$ e explique por que a
+      saída parece com $1-\ee^{-t}$.
+      \rubrica{Exercício de prova (ECM307). Crédito completo exige o
+      cálculo de $|D_n|$ e a interpretação física.}
+\end{exercicios}

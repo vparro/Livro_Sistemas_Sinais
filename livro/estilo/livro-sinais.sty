@@ -312,6 +312,15 @@
   \end{tcolorbox}
   \end{adjustwidth*}\endgroup}
 
+% Simbolos musicais (clave de sol etc.)
+\newfontfamily\fontemusica{FreeSerif}
+\newcommand{\clavesol}{{\fontemusica\symbol{"1D11E}}}
+
+% Em construcao: o que ainda depende de material do autor
+\newtcolorbox{construcao}[1][]{base, unbreakable, colback=ambarclaro,
+  borderline={0.6pt}{0pt}{ambar,dashed},
+  before upper={\rotuloquadro{ambar}{Em construção\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+
 % "Do papel ao codigo": dois blocos lado a lado (Octave e Python)
 \RequirePackage{listings}
 \lstdefinestyle{livro}{

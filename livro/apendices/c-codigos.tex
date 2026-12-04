@@ -18,7 +18,7 @@ completo está no repositório.
         funções básicas, sem o pacote \texttt{signal}, e também rodam
         no MATLAB. Rode a partir da raiz do repositório, com
         \texttt{octave-cli} seguido do caminho do arquivo, por exemplo
-        \texttt{codigo/\allowbreak octave-matlab/\allowbreak cap01-musica-como-sinal/\allowbreak sinal\_harmonico.m}.
+        \texttt{codigo/\allowbreak octave-matlab/\allowbreak cap02-musica-como-sinal/\allowbreak sinal\_harmonico.m}.
   \item[Python] Python 3 com NumPy, SciPy e Matplotlib. Também a partir da
         raiz, com \texttt{python3} seguido do caminho do arquivo.
         Alguns programas aceitam o argumento \texttt{figura}, que
@@ -36,23 +36,26 @@ completo está no repositório.
 \toprule
 \sffamily Cap. & \normalfont\sffamily Arquivo (\texttt{.m} e \texttt{.py}) & \sffamily O que faz\\
 \midrule
-1 & sinal\_harmonico & Senoide de 440\,Hz, picos, potência e escala cromática.\\
-2 & rc\_euler\_tanque & Simulação do RC e do tanque pelo método de Euler, com o erro de cada passo.\\
-3 & convolucao\_reverb & Convolução discreta, resposta do RC ao degrau e reverberação.\\
-4 & cdma\_dois\_usuarios & Dois usuários separados por códigos ortogonais (projeção).\\
-5 & sintese\_onda\_quadrada & Síntese da onda quadrada com $N$ harmônicas ímpares.\\
-6 & tf\_pulso & Transformada do pulso, numérica e analítica.\\
-7 & rlc\_fourier\_laplace & O RLC série visto em Laplace e em Fourier.\\
-8 & vogal\_a\_rlc & A vogal \emph{a} como um RLC e a síntese por trem de pulsos.\\
-9 & aliasing\_quantizacao & Aliasing, réplicas espectrais e SNR de quantização.\\
-10 & recorrencia\_\allowbreak oscilador\_vogal & Acumulador, oscilador de 60\,Hz e a vogal como recorrência.\\
-11 & dft\_matriz\_vogal & DFT pela matriz, janela de Hann e espectro da vogal.\\
-12 & discretizacao & Euler, Tustin e invariância para o RC e o oscilador.\\
-13 & fir\_janelas & Projeto FIR por janelas, retangular e Hamming.\\
-14 & iir\_notch\_controle & Notch de 60\,Hz e controle digital de $1/(s-1)$.\\
-15 & formantes\_lpc & Espectrograma, pitch por autocorrelação, formantes por LPC e cents.\\
-16 & classificar\_vogais & Euclidiana, Mahalanobis, matriz de confusão e suavização.\\
-16 & gerar\_vogais\_simuladas & Gera o conjunto simulado de vogais (só em Python).\\
+2 & sinal\_harmonico & Senoide de 440\,Hz, picos, potência e escala cromática.\\
+3 & karplus\_strong & Uma corda de software: o Lá4 pelo algoritmo de Karplus-Strong.\\
+4 & rc\_euler\_tanque & Simulação do RC e do tanque pelo método de Euler, com o erro de cada passo.\\
+4 & painel & Dados do painel-assinatura a partir de $H(s)$: $h(t)$, $|H(\jj\omega)|$, polos e $H(z)$ (pasta \texttt{painel}).\\
+5 & convolucao\_reverb & Convolução discreta, resposta do RC ao degrau e reverberação.\\
+6 & fourier\_otimizacao & Busca na grade, coeficientes um a um, curvas de nível.\\
+6 & cdma\_dois\_usuarios & Dois usuários separados por códigos ortogonais (projeção).\\
+7 & sintese\_onda\_quadrada & Síntese da onda quadrada com $N$ harmônicas ímpares.\\
+8 & tf\_pulso & Transformada do pulso, numérica e analítica.\\
+10 & rlc\_fourier\_laplace & O RLC série visto em Laplace e em Fourier.\\
+11 & vogal\_a\_rlc & A vogal \emph{a} como um RLC e a síntese por trem de pulsos.\\
+12 & aliasing\_quantizacao & Aliasing, réplicas espectrais e SNR de quantização.\\
+13 & recorrencia\_\allowbreak oscilador\_vogal & Acumulador, oscilador de 60\,Hz e a vogal como recorrência.\\
+14 & dft\_matriz\_vogal & DFT pela matriz, janela de Hann e espectro da vogal.\\
+15 & discretizacao & Euler, Tustin e invariância para o RC e o oscilador.\\
+16 & fir\_janelas & Projeto FIR por janelas, retangular e Hamming.\\
+17 & iir\_notch\_controle & Notch de 60\,Hz e controle digital de $1/(s-1)$.\\
+18 & formantes\_lpc & Espectrograma, pitch por autocorrelação, formantes por LPC e cents.\\
+19 & classificar\_vogais & Euclidiana, Mahalanobis, matriz de confusão e suavização.\\
+19 & gerar\_vogais\_simuladas & Gera o conjunto simulado de vogais (só em Python).\\
 \bottomrule
 \end{tabular}
 \caption{Os programas do livro. Octave em

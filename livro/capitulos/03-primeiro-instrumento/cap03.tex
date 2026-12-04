@@ -1,0 +1,327 @@
+% =====================================================================
+%  Capitulo 3 -- O primeiro instrumento: um software que soa
+%  Esqueleto v2. Base: proposta do autor (dez/2026): Karplus-Strong no
+%  comeco do livro e a arquitetura de um instrumento virtual com teclado
+%  Bluetooth; post do autor sobre a mecanica dos instrumentos e a IA
+%  (LinkedIn, 2026).
+% =====================================================================
+\chapter{O primeiro instrumento: um software que soa}
+\label{cap:instrumento}
+
+\epigrafe{Meu entendimento é que a mecânica dos instrumentos filtra as
+pessoas que se adaptam a ela.}{V.\,C. Parro, LinkedIn, 2026}
+
+\nestecapitulo{%
+3.1\enspace Uma corda feita de contas\\
+3.2\enspace O algoritmo de Karplus-Strong\\
+3.3\enspace Ouvir o que o algoritmo faz\\
+3.4\enspace Por que soa como corda\\
+3.5\enspace Um instrumento virtual\\
+3.6\enspace Quem toca o instrumento?\\[2pt]
+Exercícios}
+
+Este capítulo constrói um instrumento musical antes de qualquer teoria.
+São seis linhas de código que fazem o computador soar como uma corda
+dedilhada. O objetivo é que o leitor \emph{ouça}, logo no começo do
+livro, que um programa pode gerar som, e que entenda que por trás desse
+som existe um modelo: uma equação de diferenças, prima discreta das
+equações diferenciais do título. Nos capítulos seguintes cada pedaço
+dessa equação ganha nome e explicação.
+
+% ---------------------------------------------------------------------
+\section{Uma corda feita de contas}
+% ---------------------------------------------------------------------
+
+O Capítulo~\ref{cap:partitura} terminou com um modelo físico: numa
+corda, uma perturbação viaja até a ponta, reflete e volta, e o tempo de
+ida e volta é o período da nota. Para imitar isso no computador, basta
+uma \emph{fila}. Guarde $N$ números numa fila; a cada instante, tire o
+primeiro, faça alguma coisa com ele e devolva-o no fim. Depois de $N$
+instantes, o mesmo número volta à frente: o sinal se repete com período
+de $N$ amostras. Com $f_s = 44\,100$ amostras por segundo, um período
+de $N = 100$ amostras dá uma nota de cerca de 441\,Hz, perto do Lá4.
+
+Uma fila pura repetiria o mesmo desenho para sempre, um som eletrônico e
+sem vida. Uma corda real perde energia a cada ida e volta, e perde mais
+nas frequências altas: o brilho do ataque some antes do corpo da nota.
+O truque de Karplus e Strong é imitar essa perda com a operação mais
+simples possível, a \emph{média} de duas amostras vizinhas.
+
+% ---------------------------------------------------------------------
+\section{O algoritmo de Karplus-Strong}
+% ---------------------------------------------------------------------
+
+\begin{definicao}{Karplus-Strong}{karplus}
+Dado um atraso de $N$ amostras e uma excitação $x[n]$ que dura as
+primeiras $N$ amostras, a saída é
+\[
+  y[n] = x[n] + \tfrac{1}{2}\bigl(y[n-N] + y[n-N-1]\bigr).
+\]
+\end{definicao}
+
+Leia a equação como uma receita. Para calcular a amostra de agora, olhe
+para trás $N$ e $N+1$ amostras, isto é, um período atrás, e tire a
+média. No começo, some a ``palhetada'' $x[n]$: um ruído, um punhado de
+números aleatórios, como os dedos que puxam a corda num gesto que nunca
+é exatamente igual.
+
+\begin{papelcodigo}[Uma corda em seis linhas]
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+fs = 44100;  N = 100;  L = 2*fs;   % 2 s
+x = zeros(1, L);
+x(1:N) = 2*rand(1, N) - 1;           % palhetada
+a = [1 zeros(1,N-1) -0.5 -0.5];  % media
+y = filter(1, a, x);                 % a corda
+sound(y/max(abs(y)), fs);            % ouca!
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+for n in range(L):
+    a = y[n-N] if n >= N else 0.0
+    b = y[n-N-1] if n >= N+1 else 0.0
+    y[n] = x[n] + 0.5*(a + b)
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap03-primeiro-instrumento/\allowbreak karplus\_strong.m\\[2pt]
+codigo/python/\allowbreak cap03-primeiro-instrumento/\allowbreak karplus\_strong.py\\[2pt]
+O som gerado está em audios/\allowbreak sintetizados/\allowbreak la\_ks.wav.}
+
+Os códigos completos usam um gerador de números pseudoaleatórios
+escrito à mão, o mesmo nas duas linguagens, para que imprimam os mesmos
+números:
+\begin{lstlisting}[style=livro]
+N = 100 amostras de atraso, f0 = fs/(N+1/2) = 438.81 Hz
+pico |y| = 1.0000; energia em 0,4-0,5 s / 0,0-0,1 s = 0.1639
+constante de tempo do envelope ~ 1.489 s
+\end{lstlisting}
+
+% ---------------------------------------------------------------------
+\section{Ouvir o que o algoritmo faz}
+% ---------------------------------------------------------------------
+
+A Figura~\ref{fig:ks-tempo} mostra o som em duas escalas de tempo. Nos
+primeiros milissegundos, à esquerda, a saída começa como ruído, mas já
+depois de um período o desenho se repete, cada vez mais liso. Em dois
+segundos, à direita, a amplitude decai como a de uma corda de violão.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.52\linewidth, height=0.36\linewidth,
+  xmin=0, xmax=21, ymin=-1.15, ymax=1.15, xtick={2.27,4.54,9.07,18.14},
+  xticklabels={$T$,$2T$,$4T$,$8T$}, ytick=\empty, xlabel={$t$ (ms)}]
+  \addplot[sinal, line width=0.5pt] table[x=t,y=y] {capitulos/03-primeiro-instrumento/figuras/ks_inicio.dat};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.52\linewidth, height=0.36\linewidth,
+  xmin=0, xmax=2.1, ymin=-1.15, ymax=1.15, xtick={0.5,1,1.5,2},
+  xticklabels={{0,5},1,{1,5},2}, ytick=\empty, xlabel={$t$ (s)}]
+  \addplot[destaque!80, line width=0.2pt] table[x=t,y=y] {capitulos/03-primeiro-instrumento/figuras/ks_todo.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Saída do Karplus-Strong para $N=100$. À esquerda, os primeiros
+20\,ms: ruído no primeiro período ($T = 2{,}27$\,ms), depois repetição
+cada vez mais suave. À direita, os 2\,s da nota: o decaimento de uma
+corda dedilhada.}
+\label{fig:ks-tempo}
+\end{figure}
+
+A frequência medida não é exatamente 441\,Hz. A média de duas amostras
+vizinhas atrasa o sinal em meia amostra, e o período real é
+$N + \tfrac12 = 100{,}5$ amostras: $f_0 = 44\,100/100{,}5 = 438{,}8$\,Hz.
+Um músico ouviria um Lá ligeiramente baixo. Com $N$ inteiro, só se
+consegue afinar em passos discretos; afinar exatamente em 440\,Hz
+exige um atraso fracionário, um dos problemas de filtros digitais do
+Capítulo~\ref{cap:fir}.
+
+O espectro da nota (Figura~\ref{fig:ks-espectro}) já antecipa o
+Capítulo~\ref{cap:serie-fourier}: picos em $f_0$, $2f_0$, $3f_0$, \dots,
+as harmônicas da corda, com as mais altas mais fracas, porque a média
+as apaga mais depressa.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=\linewidth, height=0.32\linewidth,
+  xmin=0, xmax=3100, ymin=0, ymax=1.1, xtick={438.8,877.6,1316.4,1755.2,2194,2632.8},
+  xticklabels={$f_0$,$2f_0$,$3f_0$,$4f_0$,$5f_0$,$6f_0$}, ytick=\empty, xlabel={$f$}]
+  \addplot[sinal, line width=0.5pt] table[x=f,y=Y] {capitulos/03-primeiro-instrumento/figuras/ks_espectro.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Espectro do primeiro segundo da nota: um pente de harmônicas
+em múltiplos de $f_0 = 438{,}8$\,Hz, mais fracas à medida que a
+frequência sobe.}
+\label{fig:ks-espectro}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Por que soa como corda}
+% ---------------------------------------------------------------------
+
+Cada pedaço da equação tem um correspondente físico, e o roteiro do
+livro aparece inteiro, em miniatura.
+\begin{description}[font=\sffamily\bfseries\color{destaque}]
+  \item[Partitura.] A nota pedida, Lá4, define $N \approx f_s/f_0$.
+  \item[Tempo.] O som gerado: ruído que se organiza em períodos e decai.
+  \item[Modelo no tempo.] A equação de diferenças
+        $y[n] = x[n] + \frac12(y[n-N]+y[n-N-1])$.
+  \item[Modelo em frequência.] O pente de harmônicas da
+        Figura~\ref{fig:ks-espectro}: o atraso cria os picos, a média
+        os atenua mais nas altas frequências. É um \emph{filtro}, e o
+        Capítulo~\ref{cap:z} vai desenhar os seus polos.
+  \item[Modelo físico.] A fila é a corda: o atraso é o tempo de ida e
+        volta da onda; a média é a perda de energia na ponte e no ar,
+        maior para as vibrações rápidas.
+\end{description}
+O mesmo raciocínio, com outra excitação e outro filtro, faz tambores,
+flautas e vozes. Ele é a base da síntese por modelo físico, usada em
+instrumentos eletrônicos comerciais.
+
+\begin{historia}[Karplus, Strong e os computadores pequenos]
+Kevin Karplus e Alex Strong publicaram o algoritmo em 1983, no
+\emph{Computer Music Journal}, com o título \emph{Digital Synthesis of
+Plucked-String and Drum Timbres}. Eles procuravam um som interessante
+que coubesse nos computadores pessoais da época, sem multiplicações
+caras: dividir por dois é só deslocar bits. A explicação física, a de
+que o algoritmo é um modelo de guia de onda de uma corda, veio depois,
+e abriu caminho para toda a síntese por modelos físicos.
+\end{historia}
+
+% ---------------------------------------------------------------------
+\section{Um instrumento virtual}
+% ---------------------------------------------------------------------
+
+Um programa que gera um arquivo de som ainda não é um instrumento. Um
+instrumento responde a quem toca, \emph{agora}. A
+Figura~\ref{fig:instrumento-virtual} mostra a arquitetura de um
+instrumento virtual feito com um teclado sem fio, um computador e o
+algoritmo deste capítulo.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm,
+  bloco/.style={draw=destaque, fill=destaqueclaro, rounded corners=1pt,
+    font=\sffamily\scriptsize, align=center, minimum height=10mm, text width=19mm},
+  fisico/.style={bloco, draw=ambar, fill=ambarclaro},
+  seta/.style={-{Stealth[length=2mm]}, cinza, line width=0.7pt}]
+  \node[fisico] (tec) {teclado\\Bluetooth\\(MIDI)};
+  \node[bloco, right=of tec] (so) {sistema\\operacional:\\driver MIDI};
+  \node[bloco, right=of so] (prog) {programa:\\nota $\to N$\\Karplus-Strong};
+  \node[bloco, below=8mm of prog] (buf) {buffer de\\áudio\\(256 amostras)};
+  \node[bloco, left=of buf] (dac) {placa de som:\\conversor\\D/A};
+  \node[fisico, left=of dac] (alto) {alto-falante\\e ouvido};
+  \draw[seta] (tec) -- node[above, font=\sffamily\tiny]{nota} (so);
+  \draw[seta] (so) -- node[above, font=\sffamily\tiny]{evento} (prog);
+  \draw[seta] (prog) -- node[right, font=\sffamily\tiny]{$y[n]$} (buf);
+  \draw[seta] (buf) -- (dac);
+  \draw[seta] (dac) -- node[above, font=\sffamily\tiny]{tensão} (alto);
+  \draw[seta, dashed, ambar] (alto.north) to[bend left=25] node[left, font=\sffamily\tiny, align=right]{quem toca\\ouve e reage} (tec.south);
+\end{tikzpicture}
+\caption{Arquitetura de um instrumento virtual. Os blocos azuis são
+software; os âmbar, o mundo físico. A seta tracejada fecha a malha: o
+músico ouve e corrige o próximo gesto.}
+\label{fig:instrumento-virtual}
+\end{figure}
+
+O caminho tem seis etapas. O teclado envia, por Bluetooth, uma
+mensagem MIDI curta, ``nota 69 ligada, com força 100''. O sistema
+operacional a entrega ao programa, que converte a nota em atraso,
+$N = f_s/f_0$ com $f_0 = 440\cdot2^{(n-69)/12}$, e dispara o
+Karplus-Strong. As amostras não vão uma a uma para a placa de som: o
+programa enche um \emph{buffer}, um bloco de, digamos, 256 amostras, e
+a placa converte o bloco em tensão enquanto o programa prepara o
+seguinte.
+
+O buffer é uma escolha de engenharia com dois lados. Blocos grandes
+dão folga ao computador, mas atrasam o som: 256 amostras a 44,1\,kHz
+são 5,8\,ms, e somadas ao atraso do Bluetooth, que pode passar de
+10\,ms, o músico começa a sentir que o instrumento ``demora''. Blocos
+pequenos respondem rápido, mas se o programa não terminar a tempo a
+placa fica sem amostras e o som estala. É a primeira aparição de um
+tema do livro: um sistema que funciona em \emph{tempo real} tem um
+prazo, e o algoritmo precisa caber nele.
+
+\begin{construcao}[O instrumento no estúdio]
+Montar o instrumento com o teclado do estúdio: um programa em Python
+(leitura MIDI e saída de áudio por blocos) e um \emph{patch} equivalente
+em Pure Data, com medida da latência entre a tecla e o som. Os
+arquivos vão para codigo/python e codigo/puredata.
+\end{construcao}
+
+% ---------------------------------------------------------------------
+\section{Quem toca o instrumento?}
+% ---------------------------------------------------------------------
+
+Um piano exige anos de treino porque a sua mecânica exige: dedos
+independentes, força controlada, memória. O instrumento da
+Figura~\ref{fig:instrumento-virtual} troca essa mecânica por outra, a
+de escrever o programa. Cada nova mecânica abre a música para algumas
+pessoas e a fecha para outras.
+
+\begin{quote}\itshape
+Quem criou música usando duas vitrolas desenvolveu outra mecânica e
+ampliou o domínio da música. A música eletrônica, com uma interface de
+software e uma mecânica ainda muito mais simplificada, ampliou a
+entrada na música por um lado e a barrou por outro: o pensamento
+computacional.
+\par\raggedleft\upshape\small V.\,C. Parro, LinkedIn, 2026
+\end{quote}
+
+Este livro aposta no pensamento computacional como mecânica: entender a
+equação para poder tocá-la. Ao final da Parte~III, o leitor saberá por
+que a média apaga os agudos; ao final da Parte~IV, saberá projetar um
+filtro melhor que a média; e na Parte~V verá o computador fazer o
+caminho inverso, ouvir um som e reconhecer o que foi tocado.
+
+\begin{noestudio}[Afinar a corda de software]
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Gere as notas Dó4 a Dó5 com o Karplus-Strong e meça a
+        frequência de cada uma. Qual é o erro, em cents, de usar $N$
+        inteiro?
+  \item Troque a média por $0{,}498\,(y[n-N] + y[n-N-1])$ e por
+        $0{,}5\,y[n-N] + 0{,}5\,y[n-N-1]$ com $x[n]$ suave (um
+        triângulo, em vez de ruído). Descreva o que muda no som.
+  \item Grave a mesma nota no piano do estúdio e compare os espectros.
+\end{enumerate}
+\rubrica{Crédito completo: frequências medidas e erros em cents
+corretos, as duas variações ouvidas e explicadas pelo modelo físico
+(perda e excitação), comparação com a gravação real. Crédito parcial:
+medidas sem explicação física. Incorreto: medidas erradas. Em branco:
+não respondeu.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item Um programa curto pode soar como uma corda: um atraso de $N$
+        amostras e uma média.
+  \item O atraso define a altura, $f_0 = f_s/(N+\frac12)$; a média
+        apaga os agudos primeiro, como a corda real.
+  \item Um instrumento virtual é uma cadeia: teclado, sistema
+        operacional, programa, buffer, conversor e alto-falante, com o
+        músico fechando a malha.
+  \item Tempo real é ter prazo: o buffer troca latência por
+        segurança.
+\end{itemize}
+
+\begin{exercicios}
+\item Para $f_s = 44\,100$\,Hz, que $N$ dá a nota mais próxima de
+      Mi2 (82,4\,Hz)? Qual a frequência resultante?
+\item Mostre que, se $x[n]=0$ e $y[n]$ é periódico de período $N$,
+      a média não muda um sinal constante. O que isso diz sobre a
+      componente de frequência zero?
+\item Com buffer de 128 amostras a 48\,kHz, qual a latência do
+      bloco? E com 1024 amostras?
+\item Substitua a média por $y[n] = x[n] + g\,y[n-N]$ com $g = 0{,}99$.
+      O som ainda soa como corda? Por quê?
+\item Escreva o programa que recebe uma lista de notas ($t_k$, $d_k$,
+      $f_k$), como no Capítulo~\ref{cap:partitura}, e toca a melodia
+      inteira com o Karplus-Strong.
+      \rubrica{Crédito completo: melodia reconhecível, com as durações
+      corretas e sem estalos entre as notas, e uma explicação de como
+      as notas se sobrepõem.}
+\end{exercicios}

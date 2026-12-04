@@ -1,0 +1,797 @@
+% =====================================================================
+%  Capitulo 6 -- Aproximar um sinal: Fourier como otimizacao
+%  Base: slides "Analogia entre vetores e sinais" / Base ortogonal
+%  (ECM307, 11 e 12/03/2025, e versao de 2026), superficies Area(c1,c2)
+%  e Area(c2,c3), "Analise do termo f(n)", ECM307_Aula_03 (2026),
+%  Series_temporais (2021), apostila e aulas de 18 e 25/02/2021.
+%  No esqueleto v2 este capitulo passa a ser o 6.
+% =====================================================================
+\chapter{Aproximar um sinal: Fourier como otimização}
+\label{cap:vetores}\label{cap:otimizacao}
+
+\epigrafe{Eu transformo uma exponencial num número, e transformo uma
+senoide num número. A partir do momento que eu tenho esse número, eu
+consigo pensar em algoritmo.}{V.\,C. Parro, em aula, 2021}
+
+\nestecapitulo{%
+6.1\enspace Medir um sinal\\
+6.2\enspace O problema: qual seno se parece mais?\\
+6.3\enspace A paisagem do erro\\
+6.4\enspace Um termo de cada vez\\
+6.5\enspace Por que só frequências inteiras?\\
+6.6\enspace Duas variáveis: a tigela\\
+6.7\enspace Fourier já era aprendizado de máquina\\
+6.8\enspace Base, análise e síntese\\
+6.9\enspace Ortogonalidade na tecnologia\\[2pt]
+Exercícios}
+
+Este capítulo começa com uma pergunta de desenho: \emph{qual sinal
+harmônico mais se parece com uma onda quadrada?} A resposta é a série
+de Fourier, mas o objetivo aqui é outro. Vamos chegar a ela do jeito
+que um engenheiro chega a qualquer algoritmo: dizer o que é uma boa
+resposta, escrever isso como um número a minimizar, olhar como esse
+número varia, achar o mínimo e conferir o resultado. Cada passo vira
+uma seção, e quase todas têm uma figura, porque a forma da função de
+erro diz mais do que a conta.
+
+Vale dizer logo uma provocação: o que vamos fazer é \emph{aprendizado
+de máquina}. Há uma função de perda, há parâmetros, há dados e há um
+procedimento que ajusta os parâmetros aos dados. Hoje chamamos isso de
+treinar um modelo; Gauss, há mais de duzentos anos, chamava de mínimos
+quadrados. O princípio do ajuste é o mesmo, e foi rebatizado.
+
+No caminho aparece uma ideia que acompanha o livro inteiro. O
+coeficiente que minimiza o erro é também uma medida de
+\emph{semelhança} entre dois sinais, a sua \emph{correlação}. Saber
+que dois sinais se parecem não diz por que se parecem; esse cuidado
+vai voltar em cada parte do livro.
+
+% ---------------------------------------------------------------------
+\section{Medir um sinal}
+% ---------------------------------------------------------------------
+
+Para comparar dois sinais, precisamos primeiro de uma régua. Medir é
+transformar algo que varia no tempo em um número, e as duas medidas
+mais simples vêm da física.
+
+\begin{definicao}{Energia e potência de um sinal}{energia}
+A \emph{energia} de um sinal $g(t)$ é
+$E_g = \int_{-\infty}^{\infty} g^2(t)\dd t$. Se $g(t)$ é periódico de
+período $T_0$, a energia é infinita e medimos a \emph{potência}, a
+energia média por período:
+$P_g = \frac{1}{T_0}\int_{T_0} g^2(t)\dd t$.
+\end{definicao}
+
+Um sinal que acaba, como a corrente de um capacitor que descarrega, tem
+energia finita. Um sinal que se repete para sempre acumula energia sem
+parar, e faz mais sentido perguntar quanto ele entrega a cada
+período. Para $A\cos(\omega_0 t + \theta)$, a potência é $A^2/2$,
+qualquer que seja a fase.%
+\nota{O nome ``energia do sinal'' é uma convenção: se $g(t)$ é a
+corrente num resistor de $1\,\Omega$, $E_g$ é de fato a energia
+dissipada, em joules.}
+
+\begin{exemplo}[A descarga de um capacitor]
+\label{ex:descarga}
+Um capacitor $C$, carregado com tensão $V_0$, é ligado a um resistor
+$R$ no instante $t=0$. A corrente é
+$i(t) = (V_0/R)\,\ee^{-t/RC}$ para $t\geq 0$ e zero antes. Qual é a
+energia desse sinal?
+
+\solucao
+O sinal não é periódico, então medimos energia:
+\[
+  E_i = \int_0^{\infty}\frac{V_0^2}{R^2}\,\ee^{-2t/RC}\dd t
+      = \frac{V_0^2}{R^2}\cdot\frac{RC}{2}
+      = \frac{C V_0^2}{2R}.
+\]
+Multiplicando por $R$, aparece a energia que o resistor dissipa,
+$R\,E_i = C V_0^2/2$, que é exatamente a energia que estava guardada no
+capacitor. A medida do sinal e a física concordam.
+\end{exemplo}
+
+Para uma senoide $A\cos(\omega_0 t + \theta)$, a mesma conta num período
+dá $P = A^2/2$, qualquer que seja a fase $\theta$. É por isso que a
+tensão eficaz da tomada, 127\,V, vale $A/\sqrt2$: o valor de pico é
+cerca de 180\,V.
+
+
+A régua deste capítulo é a energia, aplicada a um sinal especial: o
+\emph{erro} entre o que queremos e o que conseguimos.
+
+% ---------------------------------------------------------------------
+\section{O problema: qual seno se parece mais?}
+% ---------------------------------------------------------------------
+
+Tome a onda quadrada $g(t)$ de período $2\pi$, que vale $+1$ em
+$|t|<\pi/2$ e $-1$ no resto do período. Queremos o cosseno $c_1\cos t$
+que mais se parece com ela. O único botão é a amplitude $c_1$: é a
+\emph{variável de decisão}.
+
+Para cada $c_1$ sobra uma diferença, o \emph{erro}
+\[
+  e_1(t) = g(t) - c_1\cos t ,
+\]
+e precisamos de um único número que diga se ele é grande ou pequeno.
+Somar o erro não serve, porque partes positivas e negativas se
+cancelam. Usamos a área sob o seu quadrado, que é a energia do erro
+num período:
+\[
+  \mathit{Area}_1(c_1) = \int_{-\pi}^{\pi}\bigl[g(t) - c_1\cos t\bigr]^2\dd t .
+\]
+Essa é a \emph{função objetivo}. O problema inteiro cabe numa linha:
+\[
+  \min_{c_1}\ \mathit{Area}_1(c_1).
+\]
+O quadrado tem três vantagens: não deixa sinais se cancelarem, pune
+mais os erros grandes que os pequenos e, como veremos, transforma o
+problema numa parábola, que sabemos minimizar.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, xmin=-pi-0.3, xmax=pi+0.6, ymin=-1.5, ymax=1.55,
+  xtick={-pi,-pi/2,pi/2,pi}, xticklabels={$-\pi$,$-\frac{\pi}{2}$,$\frac{\pi}{2}$,$\pi$},
+  ytick={-1,1}, xlabel={$t$}]
+  \addplot[cinza, line width=0.9pt, domain=-pi:pi, samples=800, name path=Q] {abs(x)<pi/2 ? 1 : -1};
+  \addplot[sinal, domain=-pi:pi, name path=C] {4/pi*cos(deg(x))};
+  \addplot[ambar!25] fill between[of=Q and C];
+  \node[font=\sffamily\scriptsize, destaque, anchor=west] at (axis cs:0.15,1.42) {$\frac{4}{\pi}\cos t$};
+\end{axis}
+\end{tikzpicture}
+\caption{A onda quadrada (cinza) e a sua melhor aproximação por um
+cosseno (azul). A área em âmbar entre as curvas é o que o erro
+quadrático mede.}
+\label{fig:quadrada-cos}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{A paisagem do erro}
+\label{sec:c4-3}
+% ---------------------------------------------------------------------
+
+Antes de calcular, vale olhar. Um computador pode simplesmente testar
+valores: $c_1 = 0$, $0{,}01$, $0{,}02$, \dots, até 2,5, calcular a área
+para cada um e ficar com o menor. Essa \emph{busca na grade} é o
+algoritmo mais simples que existe, e funciona: o código do capítulo
+encontra $c_1 = 1{,}27$. O desenho da área em função de $c_1$ é uma
+curva em forma de U, com um único fundo
+(Figura~\ref{fig:area1}).
+
+Agora a conta. Expandindo o quadrado,
+\[
+  \mathit{Area}_1(c_1) = \int g^2\dd t - 2c_1\int g\cos t\dd t
+                       + c_1^2\int\cos^2 t\dd t .
+\]
+As três integrais são números. A primeira é a energia da onda,
+$2\pi$. A terceira é $\pi$. Na do meio, $g(t)\cos t = |\cos t|$, porque
+a onda troca de sinal junto com o cosseno, e a integral vale 4. Logo
+\[
+  \mathit{Area}_1(c_1) = \pi c_1^2 - 8c_1 + 2\pi ,
+\]
+uma parábola com a concavidade para cima. O fundo está onde a derivada
+se anula:
+\begin{gather*}
+  \frac{\dd\,\mathit{Area}_1}{\dd c_1} = 2\pi c_1 - 8 = 0
+  \quad\Longrightarrow\quad
+  c_1 = \frac{4}{\pi} = 1{,}2732 ,\\
+  \mathit{Area}_1 = 2\pi - \frac{16}{\pi} = 1{,}1902 .
+\end{gather*}
+A busca e a conta concordam. A busca é geral e lenta; a conta é rápida,
+mas só existe porque o erro é uma parábola. O melhor cosseno é um pouco
+\emph{mais alto} que a onda: ele compensa os trechos perto dos zeros,
+onde fica abaixo dela. E deixa de fora $1{,}19/2\pi = 18{,}9\,\%$ da
+energia.%
+\nota{Aqui o raciocínio virou uma equação, e a equação virou um
+algoritmo: não é qualquer $c$, é o $c$ que minimiza a função.}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.8\linewidth, height=0.42\linewidth,
+  xmin=0, xmax=2.6, ymin=0, ymax=7.2,
+  xtick={0.5,1,1.2732,2}, xticklabels={{0,5},1,$\frac{4}{\pi}$,2},
+  ytick={1.19,6.28}, yticklabels={{1,19},$2\pi$},
+  xlabel={$c_1$}, ylabel={$\mathit{Area}_1$}]
+  \addplot[sinal, domain=0:2.5] {2*pi - 8*x + pi*x^2};
+  \addplot[ambar, dashed, line width=0.8pt, domain=0.75:1.8] {1.1902 + 0*(x-1.2732)};
+  \addplot[cinza, dashed, domain=0.35:1.05] {2*pi - 8*0.7 + pi*0.49 + (2*pi*0.7-8)*(x-0.7)};
+  \addplot[only marks, mark=*, mark size=1.8pt, ambar] coordinates {(1.2732,1.1902)};
+  \addplot[only marks, mark=*, mark size=1.3pt, cinza] coordinates {(0.7,2.2654)};
+  \node[font=\sffamily\scriptsize, cinza, anchor=west] at (axis cs:0.75,3.2) {derivada $<0$: aumente $c_1$};
+  \node[font=\sffamily\scriptsize, ambar, anchor=south] at (axis cs:1.2732,1.3) {derivada $=0$};
+\end{axis}
+\end{tikzpicture}
+\caption{A paisagem do erro com uma variável: $\mathit{Area}_1(c_1) =
+\pi c_1^2 - 8c_1 + 2\pi$. A inclinação aponta para onde andar; no
+fundo, ela é zero.}
+\label{fig:area1}
+\end{figure}
+
+O mesmo raciocínio vale para qualquer par de sinais. Trocando a onda
+quadrada por $g(t)$ e o cosseno por $x(t)$, a parábola é
+$E_g - 2c\int g\,x\dd t + c^2 E_x$, e o fundo está em:
+
+\begin{teorema}[unbreakable]{O melhor coeficiente}{coef}
+A aproximação $g(t)\approx c\,x(t)$ em $[t_1, t_2]$ tem o menor erro
+quadrático quando
+\[
+  c = \frac{\displaystyle\int_{t_1}^{t_2} g(t)\,x(t)\dd t}
+           {\displaystyle\int_{t_1}^{t_2} x^2(t)\dd t}.
+\]
+\end{teorema}
+
+A fórmula tem uma leitura geométrica que vem da física do colégio. Para
+aproximar um vetor $\vec g$ por um múltiplo de $\vec x$, a melhor
+escolha é a projeção perpendicular, e
+$c = \vec g\cdot\vec x / \lVert\vec x\rVert^2$
+(Figura~\ref{fig:projecao}). O denominador $\int x^2\dd t$ faz o papel
+de $\lVert\vec x\rVert^2$, e o numerador, o do produto escalar:
+multiplica os dois sinais instante por instante e soma.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.15, >={Stealth[length=2.4mm]}]
+  \coordinate (O) at (0,0);
+  \coordinate (X) at (5.2,0);
+  \coordinate (G) at (3.4,2.3);
+  \coordinate (P) at (3.4,0);
+  \draw[cinza!60, line width=0.6pt] (-0.3,0) -- (6.0,0);
+  \draw[->, tinta, line width=1.1pt] (O) -- (G) node[above left, font=\sffamily\small] {$\vec g$};
+  \draw[->, cinza, line width=0.9pt] (O) -- (1.6,0) node[below, font=\sffamily\small] {$\vec x$};
+  \draw[->, destaque, line width=1.4pt] (O) -- (P) node[below, font=\sffamily\small, xshift=6pt] {$c\,\vec x$};
+  \draw[->, ambar, line width=1pt] (P) -- (G) node[midway, right, font=\sffamily\small] {$\vec e$};
+  \draw[ambar!50, dashed] (G) -- (2.2,0);
+  \draw[ambar!50, dashed] (G) -- (4.6,0);
+  \draw[cinza] (3.4,0.22) -- (3.18,0.22) -- (3.18,0);
+  \draw[cinza] (0.7,0) arc (0:34:0.7);
+  \node[font=\sffamily\scriptsize, cinza] at (0.95,0.25) {$\theta$};
+\end{tikzpicture}
+\caption{A melhor aproximação de $\vec g$ na direção de $\vec x$ é a
+projeção perpendicular. Qualquer outro ponto da reta (tracejados) deixa
+um erro maior.}
+\label{fig:projecao}
+\end{figure}
+
+\begin{destaque}
+\sffamily
+$\vec g\cdot\vec x = \sum_k g_k x_k$
+\quad$\longleftrightarrow$\quad
+$\displaystyle\int g(t)\,x(t)\dd t$
+\end{destaque}
+
+\begin{correlacao}[O primeiro coeficiente]
+O numerador do Teorema~\ref{teo:coef} é a \emph{correlação} entre
+$g(t)$ e $x(t)$: grande quando os dois sobem e descem juntos, zero
+quando não têm nada em comum. O coeficiente $4/\pi$ diz que a onda
+quadrada se parece muito com $\cos t$, e só isso. Ninguém construiu a
+onda somando cossenos; a base é uma escolha nossa para descrevê-la.
+
+Compare dois pares de sinais igualmente correlacionados. A tensão na
+entrada de um circuito RC e a tensão no capacitor se parecem porque uma
+\emph{causa} a outra: mude a entrada e a saída muda. Duas gravações do
+mesmo Lá, feitas por dois músicos em cidades diferentes, se parecem
+tanto quanto, e nenhuma causa a outra. A correlação é igual nos dois
+casos; o que distingue causa de coincidência é um modelo do sistema,
+que começa no Capítulo~\ref{cap:sistemas}.
+\end{correlacao}
+
+% ---------------------------------------------------------------------
+\section{Um termo de cada vez}
+\label{sec:c4-4}
+% ---------------------------------------------------------------------
+
+O cosseno sozinho deixou 18,9\,\% da energia de fora, e nenhum outro
+$c_1$ melhora isso: ele já está no fundo da parábola. Se o botão está
+no ótimo, o que falta é \emph{outro botão}. A estratégia mais simples
+é gulosa: congelar $c_1$, olhar o erro que sobrou e tentar aproximá-lo
+por um segundo cosseno,
+\[
+  e_1(t) = c_2\cos 2t + e_2(t),
+  \qquad
+  \mathit{Area}_2(c_2) = \int_{-\pi}^{\pi}\bigl[e_1(t) - c_2\cos 2t\bigr]^2\dd t .
+\]
+A conta é a mesma, e o resultado surpreende:
+$\mathit{Area}_2(c_2) = \pi c_2^2 + 1{,}1902$. A parábola tem o fundo
+em $c_2 = 0$: qualquer valor de $c_2$ \emph{aumenta} o erro. Não há
+nada de $\cos 2t$ no que sobrou.
+
+Tentamos então $\cos 3t$. Agora
+$\mathit{Area}_3(c_3) = \pi c_3^2 + \tfrac{8}{3}c_3 + 1{,}1902$,
+com fundo em
+\[
+  c_3 = -\frac{4}{3\pi} = -0{,}4244 = -\frac{c_1}{3},
+  \qquad
+  \mathit{Area}_3 = 0{,}6243 .
+\]
+O erro caiu para 9,9\,\% da energia. E $c_3$ é exatamente $-c_1/3$:
+coincidência? Calculando mais termos, o padrão continua
+(Tabela~\ref{tab:coef-quadrada}): os pares são zero e os ímpares
+caem como $1/n$, com sinais alternados.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+$n$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\
+\midrule
+$c_n$ & 1,2732 & 0 & $-0{,}4244$ & 0 & 0,2546 & 0 & $-0{,}1819$ & 0 & 0,1415\\
+$\frac{4}{n\pi}$ & 1,2732 & & 0,4244 & & 0,2546 & & 0,1819 & & 0,1415\\
+\bottomrule
+\end{tabular}
+\caption{Os coeficientes da onda quadrada, calculados um de cada vez
+sobre o erro que sobrou. Os ímpares seguem $\pm 4/(n\pi)$.}
+\label{tab:coef-quadrada}
+\end{table}
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=-pi, xmax=pi+0.5, ymin=-0.75, ymax=0.75,
+  xtick={-pi,pi}, xticklabels={$-\pi$,$\pi$}, ytick={-0.5,0.5},
+  yticklabels={$-0{,}5$,$0{,}5$}, xlabel={$t$}]
+  \addplot[cinza, line width=0.6pt, domain=-pi:pi, samples=600]
+    {(abs(x)<pi/2 ? 1 : -1) - 1.2732*cos(deg(x))};
+  \addplot[destaque, line width=0.8pt, domain=-pi:pi, samples=600]
+    {(abs(x)<pi/2 ? 1 : -1) - 1.2732*cos(deg(x)) + 0.4244*cos(deg(3*x))};
+\end{axis}
+\end{tikzpicture}}{O erro com um termo (cinza) e com dois, $\cos t$ e
+$\cos 3t$ (azul). A cada termo o erro fica menor e mais rápido.}
+
+% ---------------------------------------------------------------------
+\section{Por que só frequências inteiras?}
+% ---------------------------------------------------------------------
+
+Escolhemos $\cos 2t$ e $\cos 3t$ sem dizer por quê. Por que não
+$\cos 1{,}5t$? A resposta aparece quando escrevemos o coeficiente do
+segundo termo, calculado sobre o erro que o primeiro deixou:
+\[
+  c_n = \frac{\int\bigl[g(t) - c_1\cos t\bigr]\cos nt\dd t}{\int\cos^2 nt\dd t}
+      = \frac{\int g(t)\cos nt\dd t \;-\; c_1\displaystyle\int\cos t\,\cos nt\dd t}
+             {\int\cos^2 nt\dd t}.
+\]
+O primeiro pedaço do numerador tem a mesma estrutura do cálculo de
+$c_1$. O segundo amarra $c_n$ a $c_1$: se ele não for zero, mudar o
+primeiro coeficiente muda o segundo, e os botões deixam de ser
+independentes. Queremos, portanto, os valores de $n$ que anulam
+\[
+  f(n) = \int_{-\pi}^{\pi}\cos t\,\cos nt\dd t = \frac{2n\sin n\pi}{1-n^2}.
+\]
+A Figura~\ref{fig:fn} mostra a resposta: $f(n)$ se anula em todo
+inteiro $n \ne 1$, e só neles. É por isso que a série usa $\cos t$,
+$\cos 2t$, $\cos 3t$, \dots{} e não frequências quaisquer.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.85\linewidth, height=0.36\linewidth,
+  xmin=0, xmax=6.3, ymin=-1.5, ymax=3.6,
+  xtick={1,2,3,4,5,6}, ytick={pi}, yticklabels={$\pi$},
+  xlabel={$n$}, ylabel={$f(n)$}]
+  \addplot[sinal] table[x=n, y=f] {capitulos/06-fourier-otimizacao/figuras/fn.dat};
+  \addplot[only marks, mark=*, mark size=1.6pt, ambar] coordinates {(2,0) (3,0) (4,0) (5,0) (6,0)};
+  \addplot[only marks, mark=o, mark size=1.6pt, cinza] coordinates {(1.5,2.4)};
+  \node[font=\sffamily\scriptsize, cinza, anchor=west] at (axis cs:1.6,2.5) {$f(1{,}5) = 2{,}4$};
+\end{axis}
+\end{tikzpicture}
+\caption{$f(n) = \int_{-\pi}^{\pi}\cos t\cos nt\dd t$ em função de $n$
+contínuo. Ela vale $\pi$ em $n=1$ e se anula em todo inteiro maior
+(pontos âmbar). Com $n = 1{,}5$, os dois cossenos não são
+independentes.}
+\label{fig:fn}
+\end{figure}
+
+Quando a integral do produto é zero, dizemos que os sinais são
+\emph{ortogonais} no intervalo, como dois vetores perpendiculares. Não
+existe nada de um dentro do outro.%
+\nota{Ortogonalidade depende do intervalo. $\sin t$ e $\cos t$ são
+ortogonais em qualquer período completo, mas não em $[0,\pi/4]$.}
+
+\begin{definicao}{Sinais ortogonais}{ortogonais}
+$g(t)$ e $x(t)$ são ortogonais em $[t_1,t_2]$ quando
+$\int_{t_1}^{t_2} g(t)\,x(t)\dd t = 0$.
+\end{definicao}
+
+\begin{exemplo}[Quanto de $\sin t$ existe em $\sin(t+\varphi)$?]
+\label{ex:fase}
+\solucao
+Num período, com $\int_0^{2\pi}\sin^2 t\dd t = \pi$,
+\[
+  \begin{aligned}
+  c &= \frac{1}{\pi}\int_0^{2\pi}\sin(t+\varphi)\sin t\dd t\\
+    &= \frac{1}{\pi}\int_0^{2\pi}\bigl(\cos\varphi\,\sin^2 t
+      + \sin\varphi\,\sin t\cos t\bigr)\dd t
+    = \cos\varphi .
+  \end{aligned}
+\]
+Com $\varphi = 0$, os sinais são iguais e $c=1$. Com $\varphi=\pi/2$,
+$\sin(t+\pi/2)=\cos t$ e $c=0$: seno e cosseno são ortogonais. Com
+$\varphi=\pi$, $c=-1$: um é o oposto do outro. O coeficiente se
+comporta exatamente como o cosseno do ângulo entre dois vetores.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Duas variáveis: a tigela}
+\label{sec:c4-6}
+% ---------------------------------------------------------------------
+
+Com dois botões, o erro é uma superfície sobre o plano
+$(c_1, c_2)$, e a busca pelo mínimo vira a busca pelo fundo de uma
+tigela. Para a base $\cos t$ e $\cos 3t$,
+\[
+  \mathit{Area}(c_1, c_3) = \pi c_1^2 - 8c_1 + \pi c_3^2 + \tfrac{8}{3}c_3 + 2\pi ,
+\]
+e as curvas de nível são \emph{círculos} centrados em
+$(4/\pi,\ -4/(3\pi))$ (Figura~\ref{fig:tigela}, à esquerda). Não há
+termo cruzado $c_1c_3$, porque os cossenos são ortogonais. Por isso a
+estratégia gulosa da Seção~\ref{sec:c4-4} acerta: otimizar $c_1$ com $c_3$
+parado leva direto à coluna certa, e otimizar $c_3$ em seguida leva ao
+fundo. Dois passos, e acabou.
+
+Com uma base não ortogonal, $\cos t$ e $\cos 1{,}5t$, aparece o termo
+cruzado $2\,c_1c_2\,f(1{,}5)$, e as curvas de nível viram elipses
+inclinadas (Figura~\ref{fig:tigela}, à direita). A mesma estratégia,
+um botão de cada vez, agora anda em zigue-zague: cada passo acerta um
+coeficiente e desarruma o outro. Depois de seis passos ainda está em
+$(1{,}21;\ 0{,}10)$, longe do fundo em $(1{,}18;\ 0{,}12)$, que só a
+solução do sistema completo encontra.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, axis lines=box, axis line style={cinza}, width=0.5\linewidth,
+  height=0.48\linewidth, xmin=0, xmax=2, ymin=-1.1, ymax=0.5,
+  xtick={0,1,2}, ytick={-1,-0.5,0}, yticklabels={$-1$,$-0{,}5$,0},
+  every axis x label/.style={at={(axis description cs:0.5,-0.12)},anchor=north},
+  every axis y label/.style={at={(axis description cs:-0.16,0.5)},rotate=90,anchor=south},
+  xlabel={$c_1$}, ylabel={$c_3$}, title={\sffamily\small base ortogonal},
+  title style={yshift=-4pt}]
+  \foreach \k in {0,1,2,3} {
+    \addplot[cinza!70, line width=0.5pt] table[x=x\k, y=y\k] {capitulos/06-fourier-otimizacao/figuras/nivel_ort.dat};
+  }
+  \addplot[ambar, line width=1pt, mark=*, mark size=1.3pt] table[x=c1, y=c2] {capitulos/06-fourier-otimizacao/figuras/caminho_ort.dat};
+  \addplot[only marks, mark=x, mark size=3pt, destaque, line width=1pt] coordinates {(1.2732,-0.4244)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[livro, axis lines=box, axis line style={cinza}, width=0.5\linewidth,
+  height=0.48\linewidth, xmin=0, xmax=2, ymin=-0.3, ymax=1.3,
+  xtick={0,1,2}, ytick={0,0.5,1}, yticklabels={0,{0,5},1},
+  every axis x label/.style={at={(axis description cs:0.5,-0.12)},anchor=north},
+  every axis y label/.style={at={(axis description cs:-0.16,0.5)},rotate=90,anchor=south},
+  xlabel={$c_1$}, ylabel={$c_2$}, title={\sffamily\small base não ortogonal},
+  title style={yshift=-4pt}]
+  \foreach \k in {0,1,2,3} {
+    \addplot[cinza!70, line width=0.5pt] table[x=x\k, y=y\k] {capitulos/06-fourier-otimizacao/figuras/nivel_nao.dat};
+  }
+  \addplot[ambar, line width=1pt, mark=*, mark size=1.3pt] table[x=c1, y=c2] {capitulos/06-fourier-otimizacao/figuras/caminho_nao.dat};
+  \addplot[only marks, mark=x, mark size=3pt, destaque, line width=1pt] coordinates {(1.1779,0.1247)};
+\end{axis}
+\end{tikzpicture}
+\caption{Curvas de nível do erro e o caminho de quem ajusta um
+coeficiente de cada vez, partindo de $(0,0)$. À esquerda,
+$\cos t$ e $\cos 3t$: círculos, e o fundo ($\times$) em dois passos. À
+direita, $\cos t$ e $\cos 1{,}5t$: elipses inclinadas, e um
+zigue-zague que nunca chega exatamente.}
+\label{fig:tigela}
+\end{figure}
+
+A lição vale muito além de Fourier. Uma boa escolha de base transforma
+um problema acoplado, em que tudo depende de tudo, em vários problemas
+pequenos e independentes. Os seis passos que usamos formam um roteiro
+para montar qualquer algoritmo de ajuste:
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.6em]
+  \item \textbf{Objetivo.} Dizer o que é uma boa resposta: aqui, a
+        menor energia do erro.
+  \item \textbf{Variáveis de decisão.} Os botões: os coeficientes.
+  \item \textbf{Paisagem.} Olhar como o objetivo varia: parábola,
+        tigela.
+  \item \textbf{Solução.} Derivar e igualar a zero, ou buscar
+        numericamente.
+  \item \textbf{Verificação.} Conferir a solução por outro caminho e
+        medir o erro que sobra.
+  \item \textbf{Generalização.} Perguntar o que fez o método funcionar;
+        aqui, a ortogonalidade.
+\end{enumerate}
+O mesmo roteiro volta no ajuste da exponencial da vogal, na predição
+linear e no projeto de filtros.
+
+% ---------------------------------------------------------------------
+\section{Fourier já era aprendizado de máquina}
+% ---------------------------------------------------------------------
+
+Leia de novo os seis passos com o vocabulário de hoje. Escolhemos um
+modelo, uma soma ponderada de funções fixas. Definimos uma função de
+perda, o erro quadrático. Ajustamos os pesos aos dados até a perda
+parar de cair. Medimos o erro que sobrou. Se a Seção~\ref{sec:c4-6} aparecesse
+num curso de ciência de dados, ninguém estranharia o título
+``treinando um modelo linear''. A Tabela~\ref{tab:fourier-ml} faz a
+tradução, termo a termo.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.46\linewidth}p{0.46\linewidth}@{}}
+\toprule
+\textbf{Neste capítulo} & \textbf{Em aprendizado de máquina}\\
+\midrule
+sinal $g(t)$ amostrado & dados de treino\\
+base $\cos t, \cos 2t, \dots$ & atributos (\emph{features})\\
+coeficientes $c_n$ & pesos, parâmetros do modelo\\
+energia do erro $\int[g-\sum c_n x_n]^2\dd t$ & função de perda (erro quadrático)\\
+busca na grade & busca em grade (\emph{grid search})\\
+derivada igual a zero & equações normais, gradiente nulo\\
+um coeficiente de cada vez & descida por coordenadas\\
+erro que sobra, 9,9\,\% & perda de treino, resíduo\\
+base ortogonal & atributos descorrelacionados\\
+\bottomrule
+\end{tabular}
+\caption{O mesmo algoritmo com dois vocabulários.}
+\label{tab:fourier-ml}
+\end{table}
+
+A tradução tem uma consequência prática. Quem entendeu por que a base
+ortogonal resolve o problema em dois passos e a não ortogonal anda em
+zigue-zague entendeu por que, em aprendizado de máquina, atributos
+muito correlacionados atrapalham o treino e tornam os pesos instáveis.
+É a mesma tigela inclinada da Figura~\ref{fig:tigela}. O que muda de
+uma área para outra é o nome, a escala dos dados e o poder de
+computação; a geometria é a mesma.
+
+\begin{quote}\itshape
+Olhando para a IA, ela aprende por métricas, e uma das bases dessas
+métricas é exatamente a aplicação dos mínimos quadrados [\dots]. Será
+que Gauss tinha a percepção de que estava treinando uma máquina? Ou será
+que a máquina é apenas uma curva complexa a ser ajustada?
+\par\raggedleft\upshape\small V.\,C. Parro, LinkedIn, 2026, depois de
+um seminário em Göttingen
+\end{quote}
+
+Há também uma diferença que não pode ser esquecida. Em Fourier, a base
+foi escolhida por nós, por razões físicas: senos e cossenos são os
+modos naturais de vibração de uma corda. Num modelo
+treinado com milhões de pesos, a escolha dos atributos fica escondida,
+e o modelo pode se ajustar muito bem a uma correlação sem qualquer
+relação de causa. O classificador de vogais do Capítulo~\ref{cap:classificacao} retoma
+essa discussão: lá, a arquitetura é desenhada à mão, atributo por
+atributo, justamente para que cada número tenha um significado
+físico.
+
+\begin{correlacao}[Um ajuste bom não basta]
+Um estudo do nosso grupo, feito com a Faculdade de Saúde Pública da USP,
+encontrou um risco de acidente grave nas rodovias cerca de 3,5 vezes
+maior entre 2\,h e 4\,h da manhã do que durante o dia. Um colega
+objetou: não seria menos fiscalização, mais álcool, mais velocidade? A
+resposta seguiu três passos que valem para qualquer modelo. Primeiro,
+\emph{normalizar} o que se sabe que interfere: os acidentes foram
+divididos pelo fluxo de veículos de cada hora, para medir risco por
+veículo e não contagem bruta. Segundo, olhar a \emph{forma} da curva:
+fiscalização e velocidade produziriam um platô ao longo de toda a
+madrugada, e o que aparece é um pico estreito, coerente com o vale do
+ritmo circadiano. Terceiro, repetir com um dado mais objetivo:
+capotamentos de veículo único mostram o mesmo pico. Ainda assim, o
+texto do estudo registra o que não foi medido. Correlação forte
+sustenta uma hipótese de causa; não a prova.
+\end{correlacao}
+
+\begin{historia}[Gauss, Legendre e os mínimos quadrados]
+Em 1\textordmasculine{} de janeiro de 1801, Giuseppe Piazzi descobriu
+Ceres e conseguiu acompanhá-lo por poucas semanas antes que se perdesse
+no brilho do Sol. Com aquelas poucas observações, o jovem Carl Friedrich
+Gauss (1777--1855) calculou a órbita, e no fim daquele ano Ceres foi
+reencontrado perto de onde ele previu. O método por trás do cálculo,
+escolher os parâmetros que minimizam a soma dos quadrados dos erros, foi
+publicado primeiro por Adrien-Marie Legendre, em 1805; Gauss o
+publicou em 1809 e afirmou usá-lo desde 1795, o que gerou uma disputa de
+prioridade famosa. Fourier apresentou sua memória sobre o calor em 1807,
+em Paris, no mesmo ambiente. O ajuste de modelos por mínimos quadrados
+tem, portanto, mais de dois séculos.
+\end{historia}
+
+% ---------------------------------------------------------------------
+\section{Base, análise e síntese}
+% ---------------------------------------------------------------------
+
+Juntando tudo, o procedimento tem três passos, que valem para
+qualquer família de sinais ortogonais.%
+\nota{Em sala, o MATLAB simbólico confirmou a ortogonalidade
+calculando $\int\cos t\cos nt\dd t$ para $n=2,\dots,10$: todos os
+resultados deram zero, a menos de erros numéricos da ordem de
+$10^{-6}$.}
+
+\begin{teorema}{Os três passos}{tres-passos}
+\textbf{Base.} Escolha sinais $x_1(t), x_2(t), \dots$ ortogonais dois a
+dois no intervalo.\par
+\textbf{Análise.} Projete o sinal em cada um:
+$c_n = \int g\,x_n\dd t \big/ \int x_n^2\dd t$.\par
+\textbf{Síntese.} Some de volta:
+$g(t) \approx \sum_{n} c_n\,x_n(t)$, e o erro tende a zero quando o
+número de termos cresce.
+\end{teorema}
+
+Se a base for de senos e cossenos de frequências inteiras, os três
+passos são a série de Fourier do Capítulo~\ref{cap:serie-fourier}. Se for de códigos de $\pm1$,
+como os da próxima seção, temos outra série, com outras aplicações. A
+receita é a mesma.
+
+\begin{historia}[Fourier e o calor]
+Joseph Fourier (1768--1830) não estudava som. Estudava como o calor se
+espalha numa barra de metal, um problema descrito por uma equação
+diferencial. Em 1807 apresentou à Academia de Ciências de Paris a ideia
+de escrever a temperatura como uma soma de senos e cossenos, e a
+recepção foi desconfiada: Lagrange duvidava de que uma soma de curvas
+suaves pudesse representar funções com quinas, como a onda quadrada
+deste capítulo. A teoria saiu em livro em 1822, a \emph{Théorie
+analytique de la chaleur}. A série que ouvimos em todo instrumento
+nasceu, portanto, de uma equação diferencial do calor.
+\end{historia}
+
+% ---------------------------------------------------------------------
+\section{Ortogonalidade na tecnologia}
+% ---------------------------------------------------------------------
+
+Sinais ortogonais são o mais diferentes possível, e isso é exatamente o
+que a comunicação digital precisa: símbolos que o receptor não confunda
+e usuários que não se atrapalhem.
+
+A ideia de transmitir com dois símbolos opostos é antiga. Em 1833,
+Gauss e Wilhelm Weber ligaram o observatório de Göttingen ao Instituto
+de Física da cidade por um telégrafo que mandava pulsos positivos e
+negativos. A placa do aparelho, ainda exposta lá, mostra que as letras
+mais frequentes recebiam os símbolos mais curtos, como $\mathrm{A}\to+$
+e $\mathrm{E}\to-$: um princípio que só seria formalizado mais de um
+século depois, nos códigos de Huffman que comprimem áudio e vídeo.
+
+\subsection{O modem}
+
+Um modem precisa mandar bits por um meio que só aceita sinais
+analógicos, como a linha telefônica. A solução mais simples é usar dois
+sinais \emph{opostos}: para cada ``1'', envia-se $\sin t$ durante um
+período, e para cada ``0'', $-\sin t$. Do outro lado, o receptor calcula
+$c$ contra $\sin t$ e obtém $+1$ ou $-1$. Mesmo que o ruído deforme o
+sinal, basta olhar o \emph{sinal} de $c$. Usar sinais opostos, com
+$c=\pm1$, é a escolha que deixa os dois símbolos o mais longe possível
+um do outro.
+
+\subsection{Vários usuários no mesmo canal}
+
+Numa rede sem fio, vários aparelhos falam ao mesmo tempo, na mesma
+frequência. Para que o receptor não confunda os usuários, cada um recebe
+um \emph{código}, e os códigos são escolhidos \emph{ortogonais} entre
+si. O usuário 1 manda cada bit multiplicado pelo seu código $w_1$, o
+usuário 2 pelo código $w_2$, e os dois sinais se somam no ar. O
+receptor projeta o que chegou em $w_1$: a parte do usuário 2 dá zero,
+porque os códigos são ortogonais, e sobra só a mensagem do usuário 1.
+Com 20 usuários, precisaríamos de 20 códigos ortogonais, e por isso o
+número de aparelhos numa rede tem limite.
+
+\begin{papelcodigo}[Dois usuários, um canal]
+Códigos de 8 \emph{chips}, ruído forte, e o receptor separando os dois
+usuários só com projeções.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+w1 = [1 -1  1 -1  1 -1  1 -1];          % w1*w2' = 0
+w2 = [1  1 -1 -1  1  1 -1 -1];
+s1 = 2*[1 0 1 1] - 1;   s2 = 2*[0 0 1 0] - 1;
+rx = kron(s1,w1) + kron(s2,w2) + 0.8*randn(1,32);
+R  = reshape(rx, 8, []);                % um bit por coluna
+c1 = (w1*R)/(w1*w1')    % ex.: 1.2 -0.9 0.8 1.0 -> 1 0 1 1
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+w1 = np.array([1,-1, 1,-1, 1,-1, 1,-1])
+w2 = np.array([1, 1,-1,-1, 1, 1,-1,-1])
+s1, s2 = 2*np.array([1,0,1,1])-1, 2*np.array([0,0,1,0])-1
+rx = np.kron(s1,w1) + np.kron(s2,w2)
+rx = rx + 0.8*np.random.randn(32)
+c1 = rx.reshape(-1, 8) @ w1 / (w1 @ w1)
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap06-fourier-otimizacao/\allowbreak cdma\_dois\_usuarios.m\\[2pt]
+codigo/python/\allowbreak cap06-fourier-otimizacao/\allowbreak cdma\_dois\_usuarios.py}
+
+
+\begin{papelcodigo}[Fourier como otimização]
+Busca na grade, solução analítica e um termo de cada vez.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+N = 200000;  dt = 2*pi/N;  t = -pi + ((0:N-1) + 0.5)*dt;
+g = 2*(abs(t) < pi/2) - 1;           % onda quadrada
+integ = @(y) sum(y)*dt;
+cs = 0:0.01:2.5;  A1 = zeros(size(cs));
+for k = 1:numel(cs)
+  A1(k) = integ((g - cs(k)*cos(t)).^2);   % paisagem
+end
+[~, i] = min(A1);   cs(i)            % busca: 1.27
+c1 = integ(g.*cos(t))/integ(cos(t).^2)    % 4/pi
+e1 = g - c1*cos(t);                  % o que sobrou
+c3 = integ(e1.*cos(3*t))/integ(cos(3*t).^2)  % -c1/3
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+c1 = integ(g*np.cos(t))/integ(np.cos(t)**2)
+e1 = g - c1*np.cos(t)
+c3 = integ(e1*np.cos(3*t))/integ(np.cos(3*t)**2)
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap06-fourier-otimizacao/\allowbreak fourier\_otimizacao.m\\[2pt]
+codigo/python/\allowbreak cap06-fourier-otimizacao/\allowbreak fourier\_otimizacao.py}
+
+\begin{arte}[Gaita em Lá]
+Grave uma gaita de boca tocando Lá. Projete a gravação em
+$\cos(2\pi\,440\,t)$, $\cos(2\pi\,880\,t)$, $\cos(2\pi\,1320\,t)$ e nos
+senos correspondentes: são os passos de análise. Depois, some de volta
+só esses seis termos, a síntese, e toque o resultado. O que se ouve é
+uma gaita um pouco ``eletrônica'', reconhecível, feita de três
+harmônicas.
+\end{arte}
+
+
+\begin{noestudio}[Amplitude e fase de uma nota]
+Grave no estúdio um Lá (440\,Hz) sustentado, no piano ou numa flauta,
+e corte um trecho com um número inteiro de períodos.
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Desenhe a paisagem do erro para $c\cos(2\pi\,440\,t)$ por busca
+        na grade e ache o fundo. Confira com o Teorema~\ref{teo:coef}.
+  \item Calcule também a projeção em $\sin(2\pi\,440\,t)$ e mostre, com
+        o Exemplo~\ref{ex:fase}, que a amplitude da nota é
+        $\sqrt{c_s^2 + c_c^2}$.
+  \item Acrescente 880 e 1320\,Hz, um termo de cada vez, e meça a
+        fração da energia que fica no erro a cada passo.
+\end{enumerate}
+\rubrica{Crédito completo: paisagem desenhada, coeficientes conferidos
+pela busca e pela fórmula, modelo sobreposto à gravação e a
+discrepância explicada (harmônicas, ruído, desafinação). Crédito
+parcial: coeficientes certos, sem a comparação com a gravação, ou com
+análise superficial. Incorreto: coeficientes errados ou sem dados
+reais. Em branco: não respondeu.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item Um algoritmo de ajuste começa por um objetivo: aqui, a energia
+        do erro, $\int [g - c\,x]^2\dd t$.
+  \item Fourier é um ajuste por mínimos quadrados, e mínimos quadrados
+        é o princípio de boa parte do aprendizado de máquina: função de
+        perda, pesos, dados.
+  \item Com uma variável, o erro é uma parábola; o fundo está em
+        $c = \int g\,x\dd t/\int x^2\dd t$, a projeção.
+  \item O numerador é a correlação entre os sinais: mede semelhança,
+        não causa.
+  \item Só as frequências inteiras tornam os cossenos ortogonais; com
+        elas, cada coeficiente é calculado sozinho.
+  \item Base ortogonal: curvas de nível circulares e otimização um
+        termo de cada vez. Base não ortogonal: elipses e zigue-zague.
+  \item Base, análise e síntese: com senos e cossenos, a série de
+        Fourier.
+\end{itemize}
+
+\begin{exercicios}
+\item Calcule a energia do pulso $g(t)=A$ para $0<t<\tau$ (e zero fora)
+      e a potência da onda quadrada que repete esse pulso com período
+      $T_0 = 2\tau$.
+\item Refaça a Seção~\ref{sec:c4-3} com $c\sin t$ no lugar de $c\cos t$. Desenhe
+      a parábola e interprete o resultado pela ortogonalidade.
+\item Encontre o valor de $c$ que melhor aproxima $g(t)=t$ por
+      $c\sin t$ em $[-\pi,\pi]$, primeiro por busca na grade e depois
+      pela fórmula.
+\item Mostre que $f(n) = \int_{-\pi}^{\pi}\cos t\cos nt\dd t =
+      2n\sin(n\pi)/(1-n^2)$ e que o limite em $n=1$ vale $\pi$.
+\item Escreva $\mathit{Area}(c_1,c_2)$ para a base $\cos t$ e
+      $\cos 1{,}5t$ e encontre o fundo resolvendo o sistema de duas
+      equações. Compare com $(1{,}18;\ 0{,}12)$.
+\item Com a base $\cos t$, $\cos 3t$, $\cos 5t$, \dots, quantos termos
+      são precisos para deixar menos de 2\,\% da energia da onda
+      quadrada no erro?
+\item No código dos dois usuários, aumente o ruído até que apareçam
+      erros de bit. Depois troque $w_2$ por um código que \emph{não} seja
+      ortogonal a $w_1$ e repita. O que muda, e por quê?
+      \rubrica{Crédito completo exige o experimento, o número de erros
+      em cada caso e a explicação pela projeção, com as curvas de nível
+      da Figura~\ref{fig:tigela} como argumento.}
+\end{exercicios}

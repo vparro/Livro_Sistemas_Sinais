@@ -1,0 +1,436 @@
+% =====================================================================
+%  Capitulo 4 -- Sistemas: o que modifica a musica
+%  Base: aula01.tex (latex antigo), manuscritos Aula 01, Aula01 (outra
+%  turma: suspensao, caixa preta/cinza/branca, tanque), ECM307 Laplace L1
+%  (memoria, presa-predador), ECM307 aula 05 e Sistemas lineares.
+% =====================================================================
+\chapter{Sistemas: o que modifica a música}
+\label{cap:sistemas}
+
+\epigrafe{O próprio meio de transmissão é um sistema.}{V.\,C. Parro,
+notas de aula}
+
+\nestecapitulo{%
+4.1\enspace Entrada, sistema, saída\\
+4.2\enspace Linearidade\\
+4.3\enspace Invariância, memória e causalidade\\
+4.4\enspace Caixa preta, cinza e branca\\
+4.5\enspace O primeiro sistema: o circuito RC\\
+4.6\enspace O mesmo circuito em seis vistas\\
+4.7\enspace O computador como simulador\\[2pt]
+Exercícios}
+
+Entre a voz de quem canta e o ouvido de quem escuta, a música passa por
+muitas mãos. A sala a reflete nas paredes e devolve um eco. O
+microfone a converte em tensão, mas não responde igual a todas as
+frequências. O cabo arredonda as bordas do sinal. O equalizador da
+mesa de som reforça os graves e corta os agudos. O alto-falante, o ar
+e, por fim, o próprio ouvido fazem cada um a sua parte. Cada uma dessas
+etapas recebe um sinal e devolve outro: é um \emph{sistema}.
+
+Este capítulo apresenta a linguagem para falar de sistemas e as
+propriedades que decidem quais ferramentas valem para cada um. A
+propriedade mais importante, a linearidade, é a que faz todo o resto
+do livro funcionar.
+
+% ---------------------------------------------------------------------
+\section{Entrada, sistema, saída}
+% ---------------------------------------------------------------------
+
+Um sistema é uma regra que transforma um sinal de entrada $x(t)$ num
+sinal de saída $y(t)$. Desenhamos assim:
+\begin{center}
+\begin{tikzpicture}
+  \node[draw=destaque, line width=0.8pt, minimum width=2.8cm, minimum height=0.9cm,
+        font=\sffamily\small] (S) {sistema};
+  \draw[cinza,-{Stealth[length=2mm]}, line width=0.8pt] (-3,0) node[left,tinta]{$x(t)$} -- (S.west);
+  \draw[cinza,-{Stealth[length=2mm]}, line width=0.8pt] (S.east) -- (3,0) node[right,tinta]{$y(t)$};
+\end{tikzpicture}
+\end{center}
+A ``regra'' pode ser uma equação diferencial, uma tabela de valores
+medidos ou um programa de computador. O bloco não se importa com o que
+está dentro dele; ele só precisa saber, para cada entrada, qual é a
+saída.
+
+Para a música, o sistema ideal é o que não muda nada, a não ser o
+volume e o instante de chegada:
+\[
+  y(t) = K\,x(t - t_0).
+\]
+Um sinal que atravessa um meio assim chega \emph{sem distorção}. Nenhum
+meio real é desse jeito para todas as frequências, mas muitos se
+aproximam dele dentro de uma faixa. É por isso que cada meio tem uma
+\emph{banda passante}: o par de fios do telefone transmite bem de 300 a
+3400\,Hz, um cabo coaxial vai a centenas de megahertz, uma fibra
+óptica a dezenas de gigahertz.
+
+\begin{exemplo}[A fibra óptica e a taxa de bits]
+\label{ex:fibra}
+Numa fibra multimodo, a luz percorre caminhos diferentes: os raios que
+seguem pelo centro chegam antes dos que vão refletindo nas paredes.
+Um pulso de 1\,ns que entra na fibra sai com 2\,ns. Qual a taxa máxima
+de transmissão?
+
+\solucao
+A 1\,Gbit/s, cada bit dura 1\,ns. Se a fibra alarga cada pulso para
+2\,ns, um bit invade o vizinho e o receptor não distingue mais um do
+outro. Para que os pulsos não se sobreponham, cada bit precisa durar
+pelo menos 2\,ns:
+\[
+  R_b = \frac{1\ \text{bit}}{2\ \text{ns}} = 500\ \text{Mbit/s}.
+\]
+A fibra é um sistema que \emph{espalha} o sinal no tempo, e esse
+espalhamento limita a quantidade de informação que ela carrega.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Linearidade}
+% ---------------------------------------------------------------------
+
+\begin{definicao}{Sistema linear}{linear}
+Um sistema é \emph{linear} se, sempre que $x_1 \to y_1$ e
+$x_2 \to y_2$, vale
+\[
+  a\,x_1(t) + b\,x_2(t) \;\longrightarrow\; a\,y_1(t) + b\,y_2(t)
+\]
+para quaisquer constantes $a$ e $b$. É o \emph{princípio da
+superposição}.
+\end{definicao}
+
+A superposição tem duas partes. A \emph{homogeneidade}: dobrar a
+entrada dobra a saída. A \emph{aditividade}: a resposta à soma é a soma
+das respostas. Juntas, elas permitem a estratégia que atravessa todo o
+livro: decompor um sinal complicado numa soma de sinais simples,
+calcular a resposta a cada um e somar. O Capítulo~\ref{cap:otimizacao} decompõe em
+cossenos, o Capítulo~\ref{cap:convolucao} em impulsos; as duas estratégias só funcionam
+porque o sistema é linear.
+
+Resistores, capacitores, indutores, molas e massas, em faixas de
+operação moderadas, dão sistemas lineares. O mundo real, porém, é cheio
+de exceções. Um amplificador linear vira não linear quando o sinal é
+grande demais e a saída \emph{satura}, limitada pela tensão da fonte.
+
+\begin{arte}[O pedal de distorção]
+O som da guitarra no rock é, em boa parte, o som de um sistema não
+linear. O pedal de distorção amplifica o sinal até muito além do que a
+saída comporta, e os picos são cortados. Uma senoide cortada não é mais
+senoide: aparecem frequências que não estavam na entrada, múltiplos da
+nota tocada, as \emph{harmônicas} do Capítulo~\ref{cap:serie-fourier}. Um sistema linear
+nunca cria frequências novas; um sistema não linear cria. Quando o
+guitarrista toca um acorde no pedal, as notas também se misturam e
+geram somas e diferenças das suas frequências, por isso as guitarras
+distorcidas preferem acordes de duas notas.
+\end{arte}
+
+% ---------------------------------------------------------------------
+\section{Invariância, memória e causalidade}
+% ---------------------------------------------------------------------
+
+Três outras propriedades completam a descrição de um sistema.
+
+\textbf{Invariância no tempo.} Se $x(t) \to y(t)$, então
+$x(t-t_0) \to y(t-t_0)$: o sistema responde do mesmo jeito hoje e
+amanhã. Uma sala de concerto é invariante: a mesma nota tocada às oito
+ou às nove soa igual. Um sistema cujos componentes envelhecem, ou cujo
+ganho é ajustado durante a música, não é.
+
+\textbf{Memória.} Um resistor não tem memória: a corrente agora depende
+só da tensão agora, $i = v/R$. Um capacitor tem: a tensão agora depende
+de toda a corrente que entrou até aqui,
+$v(t) = \frac1C\int_{-\infty}^{t} i(\tau)\dd\tau$. Sistemas com memória
+são descritos por equações diferenciais, e a ordem da equação diz
+quantos elementos armazenam energia, quantos ``números'' o sistema
+precisa lembrar. A suspensão de um carro guarda a posição e a
+velocidade da roda; a sala guarda o som que ainda está ecoando; a série
+de casos de uma epidemia guarda quantas pessoas estavam infectadas
+ontem.
+
+\textbf{Causalidade.} Um sistema é \emph{causal} se a saída agora não
+depende de entradas futuras. Todo sistema físico que opera em tempo
+real é causal. Um programa que processa uma gravação já pronta pode não
+ser: para suavizar a amostra de hoje, ele pode usar a de amanhã. Essa
+liberdade reaparece quando projetarmos filtros, no Capítulo~\ref{cap:fir}.
+
+Os sistemas \emph{lineares e invariantes no tempo} (LIT) são os
+protagonistas do livro. Eles são inteiramente descritos por uma única
+função, a resposta ao impulso, que é o assunto do Capítulo~\ref{cap:convolucao}.
+
+% ---------------------------------------------------------------------
+\section{Caixa preta, cinza e branca}
+% ---------------------------------------------------------------------
+
+Para trabalhar com um sistema, precisamos de um \emph{modelo}. Há três
+caminhos, conforme o que se sabe sobre o que está dentro do bloco.
+
+\textbf{Caixa branca.} Conhecemos a física e escrevemos as equações a
+partir dela. Para um tanque de água com área $A$, alimentado por uma
+bomba com vazão proporcional à tensão $u$ e esvaziado por um furo no
+fundo, a conservação da massa e a lei de Torricelli dão
+\[
+  A\,\dot h = K_1\,u - K_2\sqrt{h},
+\]
+em que $h$ é o nível. A raiz quadrada torna o tanque \emph{não linear}:
+dobrar a tensão não dobra o nível de equilíbrio, quadruplica.
+
+\textbf{Caixa preta.} Não sabemos nada do interior. Aplicamos entradas
+conhecidas, medimos as saídas e ajustamos um modelo genérico que
+reproduza os dados. É o que se faz com o ouvido humano em testes de
+audição, e o que uma rede neural faz com qualquer coisa.
+
+\textbf{Caixa cinza.} O caso mais comum na engenharia: a física dá a
+forma do modelo, e os dados dão os números. O motor de corrente
+contínua do Capítulo~\ref{cap:laplace} e a vogal do Capítulo~\ref{cap:modelagem} são caixas cinza:
+sabemos que o modelo tem dois polos, e a gravação nos diz onde eles
+estão.
+
+\begin{ponte}[Dois termômetros]
+Uma sala tem dois termômetros: um preciso e lento, outro rápido e
+ruidoso. Qual temperatura usar? Com um modelo de como a temperatura
+da sala evolui, é possível combinar os dois, confiando mais em um ou
+no outro conforme a situação. Essa \emph{fusão de dados}, formalizada
+pelo filtro de Kalman nos anos 1960, guiou as naves Apollo e hoje
+estima a posição do seu celular combinando GPS, acelerômetro e
+bússola.
+\end{ponte}
+
+% ---------------------------------------------------------------------
+\section{O primeiro sistema: o circuito RC}
+% ---------------------------------------------------------------------
+
+O circuito RC é o sistema que vamos revisitar em quase todos os
+capítulos, porque é o mais simples que tem memória. Uma fonte $x(t)$
+alimenta um resistor $R$ em série com um capacitor $C$, e a saída é a
+tensão no capacitor, $y(t)$. A corrente no resistor é
+$(x - y)/R$, e é ela que carrega o capacitor, $C\dot y$. Igualando,
+\[
+  RC\,\dot y(t) + y(t) = x(t).
+\]
+Para uma entrada degrau de 1\,V, com o capacitor descarregado, a
+solução é
+\[
+  y(t) = 1 - \ee^{-t/RC}, \qquad t\ge0 .
+\]
+A saída não salta: ela sobe com a \emph{constante de tempo} $RC$ e, em
+$4RC$, está a 2\,\% do valor final. Esse intervalo em que a saída
+ainda está mudando é o \emph{regime transitório}; depois dele vem o
+\emph{regime permanente}.
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=-0.5, xmax=5.6, ymin=0, ymax=1.35,
+  xtick={0,1,4}, xticklabels={0,$RC$,$4RC$}, ytick={1}, xlabel={$t$}]
+  \addplot[cinza, const plot, line width=0.8pt] coordinates {(-0.5,0) (0,0) (0,1) (5.2,1)};
+  \addplot[sinal, domain=0:5.2, samples=100] {1-exp(-x)};
+\end{axis}
+\end{tikzpicture}}{Entrada degrau (cinza) e a resposta do RC: a borda
+reta vira uma curva.}
+
+O cabo coaxial é um RC disfarçado. A capacitância entre o condutor
+central e a malha, junto com a resistência do fio, arredonda as bordas
+de um sinal digital. Se os bits forem curtos demais, o cabo não tem
+tempo de chegar ao nível de um antes de começar o próximo: o mesmo
+problema da fibra, com outra física.
+
+O RC também é um \emph{filtro}. Uma variação rápida da entrada não dá
+tempo de o capacitor acompanhar; uma variação lenta, sim. O RC deixa
+passar as frequências baixas e atenua as altas: é um passa-baixas, com
+frequência de corte $\omega_c = 1/RC$. O Capítulo~\ref{cap:transformada-fourier} dá a forma exata
+dessa atenuação, e o Capítulo~\ref{cap:laplace} explica o transitório.
+
+% ---------------------------------------------------------------------
+\section{O mesmo circuito em seis vistas}
+\label{sec:seis-vistas}
+% ---------------------------------------------------------------------
+
+Acrescente ao RC um indutor $L$ em série. A corrente agora tem inércia:
+o indutor resiste a variações, o capacitor guarda carga, e a energia
+passa de um para o outro como numa corda que vibra. A lei das tensões
+de Kirchhoff dá
+\[
+  LC\,\ddot y(t) + RC\,\dot y(t) + y(t) = x(t),
+\]
+e com $R = 1\,\Omega$, $L = 1$\,H e $C = 1$\,F, valores escolhidos só
+para deixar as contas limpas,
+\[
+  \ddot y + \dot y + y = x .
+\]
+Este é o exemplo emblemático do livro. Se ele for bem entendido, quase
+tudo o que vem depois é variação sobre o mesmo tema: a vogal, a caixa
+de um violino e o filtro digital são, cada um à sua maneira, este
+circuito.
+
+A Figura~\ref{fig:painel-rlc} mostra o circuito de seis maneiras. Este
+painel vai voltar em vários capítulos, sempre na mesma ordem e sempre
+começando pelo \emph{tempo}, porque é o tempo que os sentidos
+percebem: um som que oscila e morre, um ponteiro que balança e para.
+Cada um dos outros quadros é um modelo matemático do mesmo
+comportamento, e cada um revela alguma coisa que os outros escondem.
+
+\begin{figure}[tbp]
+\painelassinatura{dados=capitulos/04-sistemas/figuras/painel-rlc,
+  tmax=14, hmin=-0.3, hmax=0.75, wmax=3, magmax=1.35, smin=-1.5, smax=1.5,
+  ht={h(t)=\tfrac{2}{\sqrt3}\,\ee^{-t/2}\sin\bigl(\tfrac{\sqrt3}{2}t\bigr)},
+  edo={\ddot y + \dot y + y = x},
+  hs={H(s) = \frac{1}{s^2 + s + 1}},
+  hjw={H(\jj\omega)=\frac{1}{1-\omega^2+\jj\omega}},
+  hz={H(z)=\frac{0{,}189\,z}{z^2-1{,}414\,z+0{,}607}},
+  polos s={(-0.5,0.866) (-0.5,-0.866)},
+  polos z={(0.7069,0.3268) (0.7069,-0.3268)}, zeros z={(0,0)},
+  r tempo={O que se percebe: oscila com período
+    $2\pi/0{,}866\approx7{,}3$\,s e morre com o envelope $\ee^{-t/2}$.},
+  r edo={A física: $\ddot y$ vem do indutor, $\dot y$ do resistor,
+    $y$ do capacitor. Cada termo é um componente.},
+  r laplace={Derivar vira multiplicar por $s$: a equação diferencial
+    vira uma fração de polinômios.},
+  r polos={$-0{,}5$ é o decaimento, $\pm0{,}866$ a oscilação. Polos
+    à esquerda (área azul): o sistema é estável.},
+  r fourier={Pico de 1,15 em $\omega=0{,}707$: o circuito prefere uma
+    frequência. É um filtro.},
+  r z={Amostrando $h(t)$ a cada $T=0{,}5$\,s (pontos cinza no
+    tempo), os polos vão para dentro do círculo: $|z|=\ee^{-0{,}25}$.}}
+\caption{O painel-assinatura do livro: o RLC com $R=L=C=1$ em seis
+vistas. O tempo vem primeiro; cada quadro seguinte é um modelo do mesmo
+comportamento e diz o que revela.}
+\label{fig:painel-rlc}
+\end{figure}
+
+Por enquanto, só o primeiro e o segundo quadros podem ser lidos por
+inteiro. Os outros são um mapa do livro. Laplace transforma a equação
+numa fração no Capítulo~\ref{cap:laplace}; os polos que saem dela explicam, no
+Capítulo~\ref{cap:modelagem}, por que a resposta oscila e por que morre. Fourier mostra o
+pico de ressonância no Capítulo~\ref{cap:transformada-fourier}, e a transformada Z leva o mesmo
+circuito para dentro do computador no Capítulo~\ref{cap:z}. Volte a esta figura
+ao fim de cada um desses capítulos: a cada volta, um quadro a mais
+fará sentido.
+
+Repare desde já em duas coincidências que não são coincidências. O
+$-0{,}5$ dos polos é o mesmo $-t/2$ do envelope em $h(t)$, e o
+$0{,}866$ dos polos é a frequência da oscilação. Os números se repetem
+de quadro em quadro porque são o mesmo sistema escrito em línguas
+diferentes.
+
+\begin{papelcodigo}[O painel]
+O mesmo script gera os dados de qualquer painel do livro a partir de
+$H(s)$: polos e resíduos, $h(t)$, $|H(\jj\omega)|$ e $H(z)$ por
+invariância ao impulso.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+num = 1;  den = [1 1 1];  T = 0.5;   % H(s) = 1/(s^2+s+1)
+p = roots(den)                       % -0.5 +- 0.866j
+r = polyval(num,p)./polyval(polyder(den),p);
+t = linspace(0, 14, 401);
+h = real(sum(r .* exp(p*t), 1));     % h(t)
+pz = exp(p*T)                        % |z| = 0.7788
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak painel/\allowbreak painel.m\\[2pt]
+codigo/python/\allowbreak painel/\allowbreak painel.py}
+
+% ---------------------------------------------------------------------
+\section{O computador como simulador}
+% ---------------------------------------------------------------------
+
+Equações como a do RC ou a do tanque podem ser resolvidas no
+computador mesmo quando não sabemos resolvê-las no papel. O método
+mais simples é o de \emph{Euler}: aproximar a derivada por uma
+diferença,
+\[
+  \dot y(t) \approx \frac{y(t+T) - y(t)}{T},
+\]
+e isolar o valor futuro. Para o RC,
+\[
+  y[k+1] = y[k] + \frac{T}{RC}\bigl(x[k] - y[k]\bigr).
+\]
+Começando de $y[0]$, cada passo calcula o próximo valor a partir do
+atual. A equação diferencial virou uma \emph{recorrência}, e o
+computador virou o sistema. Com $RC = 1$\,s, o erro máximo em relação à
+solução exata é de 12\,\% com $T = 0{,}5$\,s, 2\,\% com $T = 0{,}1$\,s e
+0,2\,\% com $T = 0{,}01$\,s: o erro cai na proporção do passo.
+
+O mesmo laço simula o tanque não linear. Com $A = K_1 = K_2 = 1$ e
+$u = 2{,}24$\,V, o nível sobe e se estabiliza em 5\,m. Dobrando a
+tensão, ele vai a 20\,m: a não linearidade em ação.
+
+\begin{papelcodigo}[Euler no RC e no tanque]
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+RC = 1;  T = 0.1;  n = 50;  y = zeros(1, n+1);
+for k = 1:n
+  y(k+1) = y(k) + T/RC*(1 - y(k));    % entrada degrau
+end
+h = 0;  u = 2.24;
+for k = 1:20000                       % tanque, T = 0.01 s
+  h = max(h + 0.01*(u - sqrt(h)), 0);
+end
+h                                     % 5.02 m
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+for k in range(n):
+    y[k+1] = y[k] + T/RC*(1.0 - y[k])
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap04-sistemas/\allowbreak rc\_euler\_tanque.m\\[2pt]
+codigo/python/\allowbreak cap04-sistemas/\allowbreak rc\_euler\_tanque.py}
+
+O Capítulo~\ref{cap:continuo-discreto} volta a esta ideia com cuidado: há maneiras melhores que
+Euler de transformar um sistema contínuo num programa, e a escolha
+muda a estabilidade e a precisão do resultado.
+
+\begin{noestudio}[O seu celular é linear?]
+Use uma caixa de som de celular como sistema e um microfone como
+medidor.
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Toque um Lá de 440\,Hz com amplitudes 0,1, 0,2, 0,4 e 0,8 e
+        grave cada um. A amplitude gravada é proporcional à tocada?
+  \item Toque, separadamente, um Lá e um Mi (659\,Hz), e depois os dois
+        juntos. A gravação da soma é a soma das gravações?
+  \item Repita com o volume máximo. O que muda?
+\end{enumerate}
+\rubrica{Crédito completo: gráfico de amplitude de saída contra
+entrada, identificação da faixa linear e, no volume máximo, a evidência
+de não linearidade (frequências que não estavam na entrada). Crédito
+parcial: medidas feitas, sem conclusão sobre a faixa linear.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item Um sistema transforma uma entrada numa saída. O meio de
+        transmissão é um sistema; o ideal é $y = K\,x(t-t_0)$.
+  \item Linear é obedecer à superposição. Sistemas lineares não criam
+        frequências; sistemas não lineares criam.
+  \item Invariância, memória e causalidade completam a descrição.
+        Sistemas LIT são os protagonistas do livro.
+  \item Modelos podem vir da física (caixa branca), dos dados (caixa
+        preta) ou dos dois (caixa cinza).
+  \item O RC tem memória, transitório e é um passa-baixas.
+  \item O método de Euler transforma uma equação diferencial numa
+        recorrência, e o computador num simulador.
+\end{itemize}
+
+\begin{exercicios}
+\item Verifique se são lineares, invariantes no tempo, causais e com
+      memória: $y(t) = 3x(t)$; $y(t) = x(t) + 1$; $y(t) = t\,x(t)$;
+      $y(t) = x(t+1)$; $y(t) = x^2(t)$; $y(t) = \int_{-\infty}^{t}x(\tau)\dd\tau$.
+\item Um cabo transmite sem distorção até 10\,MHz. Qual a menor
+      duração de pulso que ele transmite bem, e a taxa de bits
+      correspondente?
+\item Para o tanque, encontre o nível de equilíbrio em função de $u$.
+      Linearize a equação em torno de $h_0 = 5$\,m e compare o modelo
+      linear com a simulação não linear para $u = 2{,}0$ e $2{,}5$\,V.
+\item Simule o RC por Euler com $RC = 1$\,s e $T = 2{,}5$\,s. O que
+      acontece? Explique pela recorrência.
+\item Escreva a equação de um sistema massa-mola-amortecedor (a
+      suspensão de um carro) e diga quantos números ele precisa
+      lembrar.
+\item O modelo presa-predador de Lotka e Volterra é
+      $\dot x = ax - bxy$, $\dot y = -cy + dxy$, com $x$ as presas e
+      $y$ os predadores. Ele é linear? Simule-o por Euler com
+      $a=1$, $b=0{,}1$, $c=1{,}5$, $d=0{,}075$, partindo de $x=10$,
+      $y=5$, e descreva o resultado.
+      \rubrica{Crédito completo exige a justificativa da não
+      linearidade, a simulação e a interpretação das oscilações.}
+\end{exercicios}

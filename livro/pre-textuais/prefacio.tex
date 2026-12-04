@@ -1,85 +1,116 @@
 % =====================================================================
-%  Prefacio -- como usar o livro (primeira versao)
+%  Prefacio -- a proposta do livro (esqueleto v2)
 % =====================================================================
 \chapter*{Prefácio}
 \markboth{Prefácio}{Prefácio}
 
-Este livro nasceu das aulas de Sistemas e Sinais do Instituto Mauá de
-Tecnologia, nas disciplinas ECM307 e ETE204. Ele segue o caminho que a
-sala de aula foi encontrando ao longo dos anos: começar por um som que
-todo mundo conhece, a vogal \emph{a} cantada em Lá, e voltar a ele a
-cada ferramenta nova. A série de Fourier decompõe a vogal em
-harmônicas, a transformada de Laplace a resume em dois polos, a
-transformada $Z$ a transforma numa recorrência de três números, e o
-aprendizado de máquina, no fim, a reconhece numa música.
+Este livro se chama \emph{Ouvindo equações diferenciais}, e o título é
+a sua ambição. Existem ótimos livros de Sistemas e Sinais; este não
+tenta ser mais um. Ele nasceu das aulas do Instituto Mauá de
+Tecnologia, nas disciplinas ECM307 e ETE204, e do projeto
+\emph{Música e Modelagem Matemática} (MMM), em que cada modelo é
+comparado com um som gravado. A proposta é que o leitor consiga
+\emph{ouvir} o que uma equação diz: que um par de polos soe como uma
+corda, que um filtro soe como o corpo de um violoncelo, que uma
+recorrência de três números soe como uma vogal.
 
-Essa é a ideia do projeto \emph{Música e Modelagem Matemática} (MMM):
-todo modelo é comparado com uma medida real. Uma equação que não
-explica a gravação feita no estúdio é, no máximo, um bom exercício de
-álgebra.
+\section*{O roteiro de cada capítulo}
+
+Sempre que possível, cada assunto percorre o mesmo caminho, o do
+relatório do projeto MMM:
+\begin{center}\sffamily\small
+partitura $\rightarrow$ tempo $\rightarrow$ modelo matemático no tempo
+$\rightarrow$ modelo matemático em frequência $\rightarrow$ modelo físico
+\end{center}
+A partitura diz o que se quer ouvir; o tempo é o que os sentidos
+percebem; os dois modelos matemáticos são duas maneiras de escrever a
+mesma coisa; e o modelo físico diz de onde ela vem. Um primeiro
+exemplo, simples e emblemático, sustenta tudo: o circuito RLC, que
+reaparece como corda, como corpo de instrumento, como vogal e como
+filtro digital.
+
+\section*{O painel-assinatura}
+
+O RLC é apresentado na Figura~\ref{fig:painel-rlc} em seis vistas:
+resposta ao impulso, equação diferencial, transformada de Laplace,
+polos e zeros, transformada de Fourier e transformada $Z$. O mesmo
+painel volta ao longo do livro, sempre começando pelo tempo, a
+referência sensorial, e sempre dizendo o que cada vista revela.
 
 \section*{Como o livro está organizado}
 
-As cinco partes seguem a ordem do curso.
 \begin{description}[font=\sffamily\bfseries\color{destaque}]
-  \item[I. O que são sinais?] A música como sinal: harmônicas,
-        fasores, potência e a classificação dos sinais (Capítulo~\ref{cap:musica}).
-  \item[II. O que são sistemas?] Linearidade, invariância, modelos de
-        caixa branca, preta e cinza, e a convolução (Capítulos~\ref{cap:sistemas} e~\ref{cap:convolucao}).
-  \item[III. Ferramentas.] Vetores, Fourier, Laplace, polos e
-        estabilidade, amostragem, transformada $Z$ e DFT
-        (Capítulos~\ref{cap:otimizacao} a~\ref{cap:dft}).
-  \item[IV. Filtros digitais e controle.] Do contínuo ao discreto,
-        filtros FIR e IIR, osciladores e controle digital
-        (Capítulos~\ref{cap:continuo-discreto} a~\ref{cap:iir}).
-  \item[V. Machine learning e processamento de sinais.] Extração de
-        características e classificação de vogais, com o projeto final
-        do curso (Capítulos~\ref{cap:caracteristicas} e~\ref{cap:classificacao}).
+  \item[I. Ouvir.] A partitura como representação de tempo e
+        frequência, a música como sinal e um primeiro instrumento feito
+        de software, o algoritmo de Karplus-Strong (Capítulos~\ref{cap:partitura}
+        a~\ref{cap:instrumento}).
+  \item[II. O primeiro sistema.] O circuito RC e o RLC, o painel em
+        seis vistas e a convolução (Capítulos~\ref{cap:sistemas}
+        e~\ref{cap:convolucao}).
+  \item[III. Frequência.] Fourier como problema de otimização, a série
+        e a transformada, o instrumento como filtro, Laplace, polos e a
+        vogal (Capítulos~\ref{cap:otimizacao} a~\ref{cap:modelagem}).
+  \item[IV. Dentro do computador.] Amostragem, transformada $Z$, DFT,
+        do contínuo ao discreto e filtros FIR e IIR
+        (Capítulos~\ref{cap:amostragem} a~\ref{cap:iir}).
+  \item[V. Do Fourier ao aprendizado de máquina.] A arquitetura de um
+        reconhecedor de vogais e a classificação
+        (Capítulos~\ref{cap:caracteristicas} e~\ref{cap:classificacao}).
 \end{description}
-Os apêndices reúnem números complexos, tabelas de transformadas, o
-guia dos códigos, questões de prova resolvidas e uma introdução à
-modulação AM e FM.
+
+\section*{Dois fios que atravessam o livro}
+
+O primeiro é a diferença entre \emph{correlação} e \emph{causa}. O
+coeficiente de Fourier mede o quanto dois sinais se parecem; ele não
+diz por quê. Quadros \emph{Correlação ou causa?} retomam essa
+distinção em cada parte, até o classificador do fim do livro.
+
+O segundo é a história. As ferramentas deste livro têm autores, datas
+e disputas: Fourier e o calor, Gauss e Ceres, Laplace, Helmholtz e a
+percepção do som. Os quadros \emph{Quem pensou nisso} contam um pouco
+dessas histórias.
 
 \section*{Os quadros}
 
-Cada capítulo usa os mesmos tipos de quadro, para que o leitor saiba o
-que esperar de cada um.
 \begin{description}[font=\sffamily\bfseries\color{destaque}]
-  \item[Definição e Teorema] O núcleo formal do capítulo, numerado
-        para referência.
-  \item[Exemplo] Um problema com solução completa, com números que
-        podem ser conferidos no código.
+  \item[Definição e Teorema] O núcleo formal, numerado para
+        referência.
+  \item[Exemplo] Um problema com solução completa, conferível no
+        código.
   \item[Do papel ao código] O mesmo cálculo em Octave/MATLAB e em
-        Python. Na margem, o caminho do arquivo completo no
-        repositório.
-  \item[No estúdio] Uma atividade com gravações reais, com
-        \emph{rubrica}: o que se espera para crédito completo e
-        parcial.
-  \item[Arte e engenharia] Uma história em que a matemática do
-        capítulo encontra a música.
-  \item[Ponte] A ligação do capítulo com o aprendizado de máquina e
-        com a engenharia de hoje.
+        Python, com saídas idênticas.
+  \item[No estúdio] Uma atividade com gravações reais, com rubrica.
+  \item[Arte e engenharia] Onde a matemática encontra a música.
+  \item[Ponte] A ligação com o aprendizado de máquina e a engenharia
+        de hoje.
+  \item[Correlação ou causa?] Semelhança não é explicação.
+  \item[Quem pensou nisso] Um pouco de história.
 \end{description}
-Cada capítulo termina com uma lista curta, \emph{Para guardar}, e com
-exercícios; o último exercício pede, em geral, uma simulação e vem com
-rubrica.
 
 \section*{Software livre}
 
-Todos os códigos rodam em software livre: Octave (com funções básicas,
-sem pacotes adicionais) e Python (NumPy, SciPy e Matplotlib). Os
-arquivos têm o mesmo nome nas duas linguagens e dão os mesmos números.
-O Apêndice~\ref{ap:codigos} lista todos eles. Os códigos, as figuras e
-o texto estão no repositório público do livro, onde correções e
-sugestões são bem-vindas.
+Todos os códigos rodam em software livre: Octave, só com funções
+básicas, e Python com NumPy. Os arquivos têm o mesmo nome nas duas
+linguagens e imprimem os mesmos números. O
+Apêndice~\ref{ap:codigos} lista todos eles.
 
-\section*{Sobre esta versão}
+\section*{Declaração de uso de inteligência artificial}
 
-Esta é a primeira versão completa do texto. As epígrafes vêm das
-próprias aulas, transcritas das gravações. Alguns números do modelo
-da vogal vêm do material do projeto MMM e serão conferidos com as
-gravações do estúdio na próxima revisão; os dados de vogais do
-Capítulo~\ref{cap:classificacao} são simulados, e o conjunto real fica para o projeto.
+Este livro foi escrito com o auxílio de um assistente de inteligência
+artificial (Claude, da Anthropic). O material de partida é do autor:
+gravações e transcrições das aulas, slides, apostilas, o relatório do
+projeto MMM e textos publicados. O assistente organizou esse material,
+redigiu versões do texto, escreveu e testou os códigos e gerou as
+figuras; o autor definiu a proposta, a estrutura e o roteiro, revisou
+o texto e responde por ele. As epígrafes são falas reais do autor,
+transcritas das aulas. Números e datas históricas foram conferidos em
+fontes, e os resultados numéricos, nos próprios códigos do livro.
+
+O autor registrou assim essa experiência: \emph{``Nos últimos anos,
+com uma velocidade surpreendente, ganhei diversos programadores, quase
+gratuitos, sempre disponíveis, incansáveis, insensíveis. Programadores
+treinados com o que milhões de pessoas construíram ao longo da
+vida.''} O livro é também um exercício dessa nova forma de trabalhar.
 
 \bigskip
 \begin{flushright}
