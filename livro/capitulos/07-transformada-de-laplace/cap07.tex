@@ -1,0 +1,524 @@
+% =====================================================================
+%  Capitulo 7 -- Transformada de Laplace
+%  Base: aulas gravadas de 22/04, 29/04 e 06/05/2021 e de abril de 2022;
+%  slides ECM307_Transformada_De_Laplace_2026, ECM307LaplaceSistemasSinais,
+%  ETE204_Aula_01_2S (Laplace e Fourier, uma analise comparativa).
+% =====================================================================
+\chapter{Transformada de Laplace}
+\label{cap:laplace}
+
+\epigrafe{Quando eu saí do domínio de Fourier e fui para o domínio de
+Laplace, eu ganhei mais possibilidades de representação de
+sinal.}{V.\,C. Parro, em aula, 2021}
+
+\nestecapitulo{%
+7.1\enspace O que Fourier não alcança\\
+7.2\enspace A região de convergência\\
+7.3\enspace Pares e polos\\
+7.4\enspace Propriedades: derivar é multiplicar por $s$\\
+7.5\enspace Olhar o futuro e o passado\\
+7.6\enspace Fourier e Laplace no mesmo circuito\\[2pt]
+Exercícios}
+
+Quem já andou num elevador antigo conhece a sensação: ele chega ao
+andar, passa um pouco, volta, oscila duas ou três vezes e só então
+para. A estrutura tem a elasticidade de uma mola, e o sistema de
+controle também oscila um pouco. O sinal que descreve a posição da
+cabine é um \emph{transitório}: começa num instante, oscila, amortece e
+desaparece. Ele não se repete, então a série de Fourier não serve. E,
+como veremos, a transformada de Fourier também tem dificuldade com ele.
+
+Transitórios estão em todo lugar da engenharia. Uma suspensão firme
+demais transmite o buraco da rua para o passageiro; macia demais,
+deixa o carro balançando. A frequência da rede elétrica precisa se
+recuperar de cada perturbação sem oscilar. Um microfone perto demais
+da caixa de som entra em microfonia, e o apito cresce até saturar. Uma
+ponte pode entrar em ressonância com o vento. Um robô soldador precisa
+esperar a vibração do braço acabar antes de soldar, e cada segundo de
+espera custa dinheiro. Para todos esses problemas, a ferramenta é a
+transformada de Laplace.
+
+% ---------------------------------------------------------------------
+\section{O que Fourier não alcança}
+% ---------------------------------------------------------------------
+
+A transformada de Fourier projeta o sinal em exponenciais
+$\ee^{\jj\omega t}$, que oscilam para sempre com amplitude constante.
+Para que a integral $\int x(t)\,\ee^{-\jj\omega t}\dd t$ exista, o sinal
+precisa morrer depois de algum tempo: a condição suficiente é ser
+\emph{absolutamente integrável}, $\int|x(t)|\dd t<\infty$.
+
+Um cosseno ligado em $t=0$, $\cos(\omega_0 t)\,u(t)$, já não satisfaz
+essa condição. A sua transformada só existe com a ajuda de impulsos na
+frequência, e esconde o transitório do instante em que o sinal foi
+ligado. Uma exponencial crescente, $\ee^{t}u(t)$, é ainda pior: não tem
+transformada de Fourier de jeito nenhum. E é exatamente esse o sinal de
+um sistema instável, o apito da microfonia, que é o que mais precisamos
+analisar.
+
+A saída de Laplace é acrescentar à base de Fourier uma exponencial
+real. Em vez de projetar em $\ee^{\jj\omega t}$, projetamos em
+$\ee^{st}$, com
+\[
+  s = \sigma + \jj\omega .
+\]
+A parte imaginária $\omega$ continua sendo a frequência de oscilação. A
+parte real $\sigma$ diz se a oscilação cresce ($\sigma>0$), se mantém
+($\sigma=0$) ou amortece ($\sigma<0$). Com $\omega=0$, sobra uma
+exponencial pura. A Figura~\ref{fig:planos} mostra essa família de
+sinais, organizada no \emph{plano s}.%
+\nota{A variável $s$ é chamada de \emph{frequência complexa}. Em aula:
+``de complexa não tem muito, porque a interpretação é bem natural''.}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[verde!10] (-4.5,-0.5) rectangle (0,3.5);
+  \fill[ambar!12] (0,-0.5) rectangle (4.5,3.5);
+  \draw[cinza,-{Stealth[length=2mm]}] (-4.6,0) -- (4.8,0) node[right,font=\sffamily\small]{$\sigma$};
+  \draw[cinza,-{Stealth[length=2mm]}] (0,-0.6) -- (0,3.9) node[above,font=\sffamily\small]{$\jj\omega$};
+  \node[font=\sffamily\scriptsize,cinza] at (-2.6,3.25) {$\sigma<0$: amortece};
+  \node[font=\sffamily\scriptsize,cinza] at (2.6,3.25) {$\sigma>0$: cresce};
+  \foreach \cx/\cy/\sg/\om in {-2.6/2.1/-1/1, 0/2.1/0/1, 2.6/2.1/1/1, -2.6/0.75/-1/0, 0/0.75/0/0, 2.6/0.75/1/0}{
+    \begin{scope}[shift={(\cx-0.9,\cy-0.5)}]
+      \fill[white, rounded corners=2pt] (-0.05,0) rectangle (1.85,1);
+      \draw[cinza!50] (0,0.5) -- (1.8,0.5);
+      \draw[destaque, line width=0.9pt, domain=0:1.75, samples=150, smooth]
+        plot (\x, {0.5 + 0.22*exp(\sg*0.85*(\x-0.875))*(\om==1 ? cos(deg(12*\x)) : 1)});
+    \end{scope}
+  }
+  \node[font=\sffamily\scriptsize,cinza,anchor=west] at (4.55,2.1) {oscila};
+  \node[font=\sffamily\scriptsize,cinza,anchor=west] at (4.55,0.75) {$\omega=0$};
+\end{tikzpicture}
+\caption{Cada ponto do plano $s$ é um sinal $\ee^{st}$. À esquerda
+($\sigma<0$), os sinais amortecem; à direita, crescem; sobre o eixo
+vertical, oscilam com amplitude constante, e é ali que mora Fourier.
+Pontos sobre o eixo real ($\omega=0$) são exponenciais puras.}
+\label{fig:planos}
+\end{figure}
+
+\begin{definicao}{Transformada de Laplace}{laplace}
+A transformada de Laplace (unilateral) de um sinal $x(t)$ é
+\[
+  X(s) = \mathcal{L}\{x(t)\} = \int_{0^-}^{\infty} x(t)\,\ee^{-st}\dd t ,
+  \qquad s = \sigma + \jj\omega .
+\]
+\end{definicao}
+
+O limite inferior em $t=0$ traduz uma convenção de engenharia: o
+instante em que ligamos o equipamento é $t=0$, e só existe resposta
+depois disso. O $0^-$, um instante imediatamente antes de zero,
+garante que um impulso aplicado exatamente na origem seja contado.
+Escrevendo $\ee^{-st} = \ee^{-\sigma t}\ee^{-\jj\omega t}$, fica claro
+o que Laplace faz: é a transformada de Fourier do sinal
+\emph{multiplicado por} $\ee^{-\sigma t}$. Esse fator amortece o sinal
+o suficiente para a integral convergir.
+
+% ---------------------------------------------------------------------
+\section{A região de convergência}
+% ---------------------------------------------------------------------
+
+O fator $\ee^{-\sigma t}$ só ajuda se $\sigma$ for grande o bastante.
+O conjunto de valores de $s$ para os quais a integral converge é a
+\emph{região de convergência} (RDC) da transformada.
+
+\begin{exemplo}[A exponencial]
+\label{ex:exp}
+Calcule a transformada de $x(t) = \ee^{-at}u(t)$ e a sua região de
+convergência.
+
+\solucao
+\[
+  X(s) = \int_0^{\infty}\ee^{-at}\,\ee^{-st}\dd t
+       = \left[\frac{\ee^{-(s+a)t}}{-(s+a)}\right]_0^{\infty}.
+\]
+O termo em $t\to\infty$ só vai a zero se a parte real do expoente for
+positiva, $\sigma + a > 0$. Nesse caso,
+\[
+  X(s) = \frac{1}{s+a}, \qquad \text{RDC: } \operatorname{Re}\{s\} > -a .
+\]
+Repare que isso vale também para $a<0$, a exponencial crescente que
+Fourier não conseguia tratar: basta escolher $\sigma$ maior que a taxa
+de crescimento.
+\end{exemplo}
+
+\figuramargem{%
+\begin{tikzpicture}[scale=0.8]
+  \fill[destaque!12] (-1,-1.4) rectangle (2.2,1.4);
+  \draw[cinza,-{Stealth[length=1.6mm]}] (-2.4,0) -- (2.4,0) node[right,font=\sffamily\tiny]{$\sigma$};
+  \draw[cinza,-{Stealth[length=1.6mm]}] (0,-1.5) -- (0,1.6) node[above,font=\sffamily\tiny]{$\jj\omega$};
+  \draw[destaque,dashed] (-1,-1.4) -- (-1,1.4);
+  \node[ambar,font=\normalsize] at (-1,0) {$\times$};
+  \node[font=\sffamily\tiny,cinza,below] at (-1,-0.1) {$-a$};
+  \node[font=\sffamily\tiny,destaque] at (1.2,1.05) {RDC};
+\end{tikzpicture}}{A RDC de $1/(s+a)$ é o semiplano à direita do
+polo. Se ela contém o eixo $\jj\omega$, o sinal também tem
+transformada de Fourier.}
+
+\begin{exemplo}[Soma de dois sinais]
+\label{ex:rdc-soma}
+Encontre a transformada e a RDC de
+$x(t) = \bigl[\ee^{-2t} + \ee^{-t}\cos 3t\bigr]u(t)$.
+
+\solucao
+Escrevendo o cosseno com Euler,
+$\ee^{-t}\cos 3t = \tfrac12\ee^{-(1-\jj3)t} + \tfrac12\ee^{-(1+\jj3)t}$,
+o sinal vira a soma de três exponenciais. Pelo Exemplo~\ref{ex:exp},
+\[
+  X(s) = \frac{1}{s+2}
+       + \frac{1/2}{s+1-\jj3} + \frac{1/2}{s+1+\jj3}
+       = \frac{1}{s+2} + \frac{s+1}{s^2+2s+10}.
+\]
+A transformada existe só onde as três parcelas existem: a primeira
+pede $\sigma>-2$, as outras duas pedem $\sigma>-1$. A RDC é a
+interseção, $\operatorname{Re}\{s\}>-1$.
+\end{exemplo}
+
+A regra geral que o exemplo sugere é que, para sinais que começam em
+$t=0$, a RDC é sempre um semiplano à direita, limitado pelo
+\emph{polo} mais à direita, o valor de $s$ que faz o denominador se
+anular. Se a RDC contém o eixo imaginário, podemos fazer
+$s=\jj\omega$ e obter a transformada de Fourier diretamente.%
+\nota{Para sinais que existem também em $t<0$, como $\ee^{-a|t|}$,
+a RDC é uma faixa vertical, $-a<\sigma<a$. Se $a<0$, a faixa é vazia
+e a transformada não existe.}
+
+% ---------------------------------------------------------------------
+\section{Pares e polos}
+% ---------------------------------------------------------------------
+
+A Tabela~\ref{tab:pares-laplace} reúne os pares usados no resto do
+livro. Todos saem da definição, quase sempre com a ajuda do
+Exemplo~\ref{ex:exp} e de Euler.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{2.2}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\sffamily Sinal & \sffamily $x(t)$, $t\ge0$ & \sffamily $X(s)$ & \sffamily Polos\\
+\midrule
+Impulso & $\delta(t)$ & $1$ & nenhum\\
+Degrau & $u(t)$ & $\dfrac1s$ & $0$\\
+Rampa & $t$ & $\dfrac{1}{s^2}$ & $0$ (duplo)\\
+Exponencial & $\ee^{-at}$ & $\dfrac{1}{s+a}$ & $-a$\\
+Cosseno & $\cos\omega_0 t$ & $\dfrac{s}{s^2+\omega_0^2}$ & $\pm\jj\omega_0$\\
+Seno & $\sin\omega_0 t$ & $\dfrac{\omega_0}{s^2+\omega_0^2}$ & $\pm\jj\omega_0$\\
+Cosseno amortecido & $\ee^{-at}\cos bt$ & $\dfrac{s+a}{(s+a)^2+b^2}$ & $-a\pm\jj b$\\
+Seno amortecido & $\ee^{-at}\sin bt$ & $\dfrac{b}{(s+a)^2+b^2}$ & $-a\pm\jj b$\\
+\bottomrule
+\end{tabular}
+\caption{Pares de Laplace. Todo par com polos traz, na posição dos
+polos, a ``receita'' do sinal no tempo.}
+\label{tab:pares-laplace}
+\end{table}
+
+A última coluna é a mais importante da tabela. Os polos de $X(s)$, as
+raízes do denominador, ficam exatamente no ponto do plano $s$ que
+representa o sinal na Figura~\ref{fig:planos}. O polo do degrau está na
+origem, porque o degrau é uma constante: a componente DC. O polo da
+exponencial está em $-a$: quanto mais à esquerda, mais rápido ela
+decai. Os polos do cosseno estão sobre o eixo imaginário, porque ele
+oscila para sempre, sem perder energia. E o cosseno amortecido, o sinal
+do elevador, tem um par de polos em $-a\pm\jj b$: a parte real dá o
+amortecimento, a parte imaginária dá a oscilação.%
+\nota{Em aula, diante dos polos $-0{,}5\pm\jj0{,}866$: ``antes de ver
+o gráfico, olhando esses dois números, já daria para saber que ele
+seria oscilatório e que ia convergir em 10 segundos''.}
+
+\begin{arte}[Microfonia]
+A microfonia é um polo que atravessou para o lado direito do plano: o
+som da caixa volta ao microfone, é amplificado, volta de novo, e cada
+volta o deixa maior. O apito cresce como $\ee^{\sigma t}$ até o
+amplificador saturar. Guitarristas dos anos 1960 aprenderam a usar
+isso de propósito, aproximando a guitarra do amplificador para
+sustentar uma nota indefinidamente: um sistema instável, domado pelo
+ouvido do músico.
+\end{arte}
+
+% ---------------------------------------------------------------------
+\section{Propriedades: derivar é multiplicar por \texorpdfstring{$s$}{s}}
+% ---------------------------------------------------------------------
+
+As propriedades de Laplace são parentes próximas das de Fourier
+(Tabela~6.1), com uma diferença que muda tudo: a derivada carrega a
+\emph{condição inicial}.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\sffamily Propriedade & \sffamily Tempo & \sffamily Laplace\\
+\midrule
+Linearidade & $a\,x_1 + b\,x_2$ & $a\,X_1(s) + b\,X_2(s)$\\
+Atraso & $x(t-T)\,u(t-T)$ & $\ee^{-sT}X(s)$\\
+Deslocamento em $s$ & $\ee^{-at}x(t)$ & $X(s+a)$\\
+Derivada & $\dot x(t)$ & $sX(s) - x(0^-)$\\
+Segunda derivada & $\ddot x(t)$ & $s^2X(s) - s\,x(0^-) - \dot x(0^-)$\\
+Integral & $\int_{0^-}^{t} x(\tau)\dd\tau$ & $\dfrac{X(s)}{s}$\\
+Convolução & $x(t)*h(t)$ & $X(s)\,H(s)$\\
+\bottomrule
+\end{tabular}
+\caption{Propriedades da transformada de Laplace.}
+\label{tab:prop-laplace}
+\end{table}
+
+A propriedade da derivada sai de uma integração por partes, igual à
+de Fourier, mas agora o termo de fronteira em $t=0$ não some: sobra
+$x(0^-)$, o valor do sinal no instante em que começamos a observar. É
+a \emph{memória} do sistema: a carga que o capacitor já tinha, a
+velocidade que o elevador já tinha. Fourier, que olha o sinal de
+$-\infty$ a $+\infty$, não tem onde guardar essa informação.
+
+\begin{destaque}
+\sffamily derivar\enspace$\longrightarrow$\enspace multiplicar por $s$
+\qquad integrar\enspace$\longrightarrow$\enspace dividir por $s$
+\end{destaque}
+
+Com isso, uma equação diferencial vira uma equação \emph{algébrica}, e
+resolver um circuito passa a ser manipular polinômios. É o ``mundo dos
+polinômios'' de Laplace.
+
+\begin{exemplo}[O capacitor que já estava carregado]
+\label{ex:rc-ci}
+Um circuito RC é ligado a uma fonte de 1\,V em $t=0$ (entrada degrau).
+A tensão no capacitor obedece a $RC\,\dot y + y = x$, e ele já estava
+carregado com $y(0^-) = y_0$. Encontre $y(t)$.
+
+\solucao
+Transformando os dois lados, com $X(s) = 1/s$:
+\[
+  RC\bigl[sY(s) - y_0\bigr] + Y(s) = \frac1s
+  \quad\Longrightarrow\quad
+  Y(s) = \frac{1}{s\,(RCs+1)} + \frac{RC\,y_0}{RCs+1}.
+\]
+O primeiro termo é a resposta à entrada; o segundo, a resposta à
+memória. Separando o primeiro em frações parciais,
+$\frac{1}{s(RCs+1)} = \frac1s - \frac{RC}{RCs+1}$, e usando a
+Tabela~\ref{tab:pares-laplace},
+\[
+  y(t) = 1 - (1-y_0)\,\ee^{-t/RC}, \qquad t\ge0 .
+\]
+Se o capacitor estava descarregado ($y_0=0$), é a curva de carga
+conhecida. Se já estava em 1\,V, nada acontece. Se estava negativo,
+ele precisa ``subir mais'' e demora o mesmo tempo, $RC$, para isso.
+\end{exemplo}
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=0, xmax=5.6, ymin=-1.25, ymax=1.45,
+  xtick={1}, xticklabels={$RC$}, ytick={-1,1}, xlabel={$t$}]
+  \addplot[sinal, domain=0:5] {1-exp(-x)};
+  \addplot[ambar, domain=0:5] {1-2*exp(-x)};
+  \addplot[cinza, domain=0:5] {1-0.5*exp(-x)};
+\end{axis}
+\end{tikzpicture}}{Exemplo~\ref{ex:rc-ci} com $y_0 = 0$ (azul),
+$0{,}5$ (cinza) e $-1$\,V (âmbar): mesma constante de tempo, pontos de
+partida diferentes.}
+
+O caminho de volta, de $Y(s)$ para $y(t)$, quase sempre passa por
+\emph{frações parciais}: quebrar uma razão de polinômios em parcelas
+simples, cada uma com um polo, e consultar a tabela. Para polos
+distintos, cada coeficiente sai pelo método de Heaviside: multiplique
+$Y(s)$ pelo fator do polo e avalie no polo. Por exemplo,
+\[
+  \frac{1}{(s+2)(s+5)} = \frac{A}{s+2} + \frac{B}{s+5},
+\]
+com
+\[
+  A = \left.\frac{1}{s+5}\right|_{s=-2} = \frac13,
+  \quad
+  B = \left.\frac{1}{s+2}\right|_{s=-5} = -\frac13 ,
+\]
+e a resposta no tempo é $\tfrac13\bigl(\ee^{-2t}-\ee^{-5t}\bigr)$. O
+Capítulo~8 trata os casos de polos complexos e repetidos.
+
+\begin{ponte}[Ajustar um modelo aos dados]
+Em laboratório, o modelo $K/(s+p)$ de um motor de corrente contínua
+não vem pronto: aplica-se uma onda quadrada, grava-se a velocidade a
+cada milissegundo, e procuram-se os valores de $K$ e $p$ que deixam a
+saída simulada mais perto da medida, minimizando a soma dos quadrados
+das diferenças. É o mesmo critério do Capítulo~4, agora aplicado a
+parâmetros de um modelo, e é o ponto de partida da otimização e do
+aprendizado de máquina. No Capítulo~8 faremos isso com a vogal ``a''.
+\end{ponte}
+
+% ---------------------------------------------------------------------
+\section{Olhar o futuro e o passado}
+% ---------------------------------------------------------------------
+
+Muitas vezes não precisamos do sinal inteiro, só de onde ele começa e
+de onde ele termina. Dois teoremas dão essas respostas direto de
+$X(s)$, sem voltar para o tempo.
+
+\begin{teorema}{Valor inicial e valor final}{tvi-tvf}
+\[
+  x(0^+) = \lim_{s\to\infty} sX(s),
+  \qquad
+  x(\infty) = \lim_{s\to 0} sX(s).
+\]
+O teorema do valor final só vale se o sinal de fato se estabiliza, isto
+é, se todos os polos de $sX(s)$ estão no semiplano esquerdo.
+\end{teorema}
+
+O valor final olha para o futuro: para onde o transitório vai
+convergir. O valor inicial olha para o passado: de onde ele partiu.
+Em aula, simulamos as respostas ao degrau de $1/(s+1)$ e de $1/(s+2)$:
+a primeira converge para 1, a segunda para $1/2$. Pelo teorema, com
+$X(s) = \frac{1}{s(s+a)}$,
+$x(\infty) = \lim_{s\to0}\frac{1}{s+a} = \frac1a$, e
+$x(0^+) = \lim_{s\to\infty}\frac{1}{s+a} = 0$: as duas partem de zero e
+param em $1/a$, sem nenhuma integral.%
+\nota{Cuidado com o teorema do valor final em sinais que não se
+estabilizam. Para $\cos\omega_0 t$, $\lim_{s\to0} sX(s) = 0$, mas o
+cosseno nunca converge para zero: os polos estão sobre o eixo
+imaginário.}
+
+% ---------------------------------------------------------------------
+\section{Fourier e Laplace no mesmo circuito}
+% ---------------------------------------------------------------------
+
+Para fechar, uma comparação direta, com um circuito RLC série projetado
+para ressoar em $f_0 = 1$\,Hz, com banda de $0{,}1$\,Hz: $L = 10$\,H,
+$R = 6{,}28\,\Omega$ e $C = 2{,}53$\,mF. A lei das tensões de Kirchhoff
+dá $LC\,\ddot v_C + RC\,\dot v_C + v_C = v_i$, e com condições iniciais
+nulas a propriedade da derivada leva à \emph{função de transferência}
+\[
+  H(s) = \frac{V_C(s)}{V_i(s)} = \frac{1}{LCs^2 + RCs + 1}
+       \approx \frac{39{,}5}{s^2 + 0{,}628\,s + 39{,}5}.
+\]
+Os polos são $s\approx -0{,}314\pm\jj6{,}277$. Com eles, sabemos tudo
+o que o circuito faz.
+
+\textbf{Pelo lado de Laplace}, a resposta ao impulso ($V_i(s)=1$) é a
+própria $H(s)$, um seno amortecido da Tabela~\ref{tab:pares-laplace}:
+\[
+  h(t) \approx 6{,}29\,\ee^{-0{,}314\,t}\sin(6{,}277\,t).
+\]
+Oscila a quase 1\,Hz, a parte imaginária dos polos, e o envelope cai a
+um terço a cada $1/0{,}314\approx 3{,}2$\,s, a parte real.
+
+\textbf{Pelo lado de Fourier}, como os polos estão à esquerda, a RDC
+contém o eixo imaginário, e podemos fazer $s=\jj\omega$:
+\[
+  H(\jj\omega) = \frac{39{,}5}{(39{,}5-\omega^2) + \jj\,0{,}628\,\omega}.
+\]
+Em $\omega = \sqrt{39{,}5}\approx 6{,}28$\,rad/s (1\,Hz), a parte real
+do denominador se anula e o ganho atinge o pico,
+$|H| = 39{,}5/(0{,}628\cdot 6{,}28) \approx 10$. É a ressonância.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.47\linewidth, height=0.36\linewidth, xmin=0, xmax=2.15, ymin=0, ymax=11.5,
+  xtick={0.5,1,1.5,2}, xticklabels={{0,5},1,{1,5},2}, ytick={1,10},
+  xlabel={$f$ (Hz)}, ylabel={$|H(\jj\omega)|$}]
+  \addplot[sinal, domain=0:2, samples=600]
+    {39.5/sqrt((39.5-(2*pi*x)^2)^2 + (0.628*2*pi*x)^2)};
+  \draw[cinza, dashed] (axis cs:1,0) -- (axis cs:1,10);
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.47\linewidth, height=0.36\linewidth, xmin=0, xmax=12.8, ymin=-7, ymax=7.5,
+  xtick={4,8,12}, ytick={-6,6}, xlabel={$t$ (s)}, ylabel={$h(t)$}]
+  \addplot[cinza!60, dashed, domain=0:12, samples=200] {6.29*exp(-0.314*x)};
+  \addplot[cinza!60, dashed, domain=0:12, samples=200] {-6.29*exp(-0.314*x)};
+  \addplot[sinal, domain=0:12, samples=900] {6.29*exp(-0.314*x)*sin(deg(6.277*x))};
+\end{axis}
+\end{tikzpicture}
+\caption{O mesmo RLC em Fourier (esquerda, o pico de ressonância em
+1\,Hz) e em Laplace (direita, a resposta ao impulso que oscila a 1\,Hz
+e amortece com o envelope $\ee^{-0{,}314t}$).}
+\label{fig:rlc-dois-lados}
+\end{figure}
+
+As duas descrições contam a mesma história. Um pico estreito em
+frequência corresponde a uma oscilação que demora a morrer no tempo:
+dobrar a banda, de 0,1 para 0,2\,Hz, dobra a parte real dos polos, e a
+oscilação morre duas vezes mais rápido. Fourier mostra o regime
+permanente; Laplace mostra também o transitório. Quando os polos estão
+à esquerda, temos as duas visões ao mesmo tempo.
+
+\begin{papelcodigo}[O RLC pelos dois lados]
+Polos e resposta ao impulso por frações parciais, e o pico de
+ressonância com $s=\jj\omega$. Só funções básicas, sem pacotes.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+num = 39.5;  den = [1 0.628 39.5];
+[r, p] = residue(num, den)     % p = -0.314 +/- 6.277j
+t = linspace(0, 15, 3000);
+h = real(r(1)*exp(p(1)*t) + r(2)*exp(p(2)*t));
+w = 2*pi*linspace(0.1, 4, 2000);
+H = polyval(num, 1j*w)./polyval(den, 1j*w);
+max(abs(H))                    % 10.02, em f = 0.997 Hz
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+from scipy.signal import residue
+r, p, _ = residue([39.5], [1, 0.628, 39.5])
+h = np.real(sum(ri*np.exp(pi*t) for ri, pi in zip(r, p)))
+H = 39.5/np.polyval([1, 0.628, 39.5], 1j*w)
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap07-transformada-de-laplace/\allowbreak rlc\_fourier\_laplace.m\\[2pt]
+codigo/python/\allowbreak cap07-transformada-de-laplace/\allowbreak rlc\_fourier\_laplace.py}
+
+\begin{noestudio}[Onde está o polo de uma corda]
+Grave no estúdio uma única nota de violão, deixando-a soar até
+desaparecer.
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Meça a frequência da nota, pelo período ou pelo espectro.
+  \item Marque os picos da forma de onda e ajuste a eles uma
+        exponencial $A\,\ee^{-\sigma t}$. Isso dá a parte real do polo.
+  \item Desenhe o par de polos $-\sigma\pm\jj2\pi f$ no plano $s$ e
+        sintetize $A\,\ee^{-\sigma t}\sin(2\pi f t)$. Ouça e compare
+        com a gravação.
+\end{enumerate}
+\rubrica{Crédito completo: polos estimados a partir dos dados, a
+síntese sobreposta à gravação e uma explicação do que o modelo de dois
+polos não captura (outras harmônicas, ataque da nota). Crédito
+parcial: polos corretos, sem comparação com o som real.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item Laplace é Fourier com um fator $\ee^{-\sigma t}$: a variável
+        $s=\sigma+\jj\omega$ representa oscilações que crescem,
+        mantêm-se ou amortecem.
+  \item A região de convergência é o semiplano à direita do polo mais à
+        direita. Se ela contém o eixo $\jj\omega$, Fourier sai de
+        $s=\jj\omega$.
+  \item Os polos de $X(s)$ são a receita do sinal: parte real é
+        amortecimento, parte imaginária é oscilação.
+  \item Derivar é multiplicar por $s$, e a condição inicial é a memória
+        do sistema. Equações diferenciais viram equações algébricas.
+  \item Valor inicial e final saem direto de $sX(s)$, desde que o
+        sinal se estabilize.
+\end{itemize}
+
+\begin{exercicios}
+\item Calcule pela definição a transformada de $u(t)$ e de $t\,u(t)$ e
+      diga a região de convergência de cada uma.
+\item Use o deslocamento em $s$ para obter
+      $\mathcal{L}\{\ee^{-at}\cos bt\}$ a partir de
+      $\mathcal{L}\{\cos bt\}$.
+\item Encontre $y(t)$ para $\ddot y - 6\dot y + 5y = 0$, com
+      $y(0^-)=1$ e $\dot y(0^-) = 0$. O sistema é estável? Onde estão os
+      polos?
+\item No circuito RC, determine o produto $RC$ para que a resposta ao
+      impulso chegue a 2\,\% do valor inicial em 4\,s. A resposta ao
+      degrau leva o mesmo tempo para se acomodar? Justifique.
+\item Para o mesmo RC, aplique $x(t) = \cos(20\pi t)$ e calcule a
+      saída em regime permanente usando Laplace e usando Fourier.
+      Compare os dois caminhos.
+\item No RLC da Seção~7.6, que valores de $R$, $L$ e $C$ produzem uma
+      oscilação livre de 1\,Hz que nunca acaba? E uma resposta que fica
+      na iminência de oscilar, sem oscilar?
+      \rubrica{Exercício de prova (ECM307). Crédito completo exige os
+      polos de cada caso no plano $s$ e a relação com a resposta no
+      tempo.}
+\end{exercicios}
