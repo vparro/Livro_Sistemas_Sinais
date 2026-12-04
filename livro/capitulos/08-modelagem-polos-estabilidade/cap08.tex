@@ -102,7 +102,7 @@ pensar no $-3$, eu estou pensando em atenuação''.}
 
 Voltar de $Y(s)$ para $y(t)$ é sempre o mesmo roteiro: fatorar o
 denominador, quebrar a razão em parcelas de um polo só e consultar a
-tabela. O método de Heaviside do Capítulo~7 resolve os polos distintos,
+tabela. O método de Heaviside do Capítulo~\ref{cap:laplace} resolve os polos distintos,
 reais ou complexos. Falta o caso em que um polo se repete.
 
 \begin{exemplo}[Polo duplo]
@@ -181,7 +181,7 @@ instante dos 63\,\%.}
 
 \begin{ponte}[Identificar é otimizar]
 Ler $K$ e $\tau$ no gráfico funciona quando a medida é limpa. Com
-ruído, faz-se como no motor do Capítulo~7: simula-se o modelo para
+ruído, faz-se como no motor do Capítulo~\ref{cap:laplace}: simula-se o modelo para
 muitos pares $(K,\tau)$ e escolhe-se o par que minimiza a soma dos
 quadrados das diferenças em relação aos dados. Esse problema de
 \emph{identificação de sistemas} é o mesmo ``ajuste de pesos'' que uma
@@ -277,7 +277,7 @@ grande demais a deixa preguiçosa, e o passageiro espera.
 \begin{exemplo}[O RLC visto como segunda ordem]
 \label{ex:rlc-segunda}
 Relacione $R$, $L$ e $C$ com $\omega_n$ e $\zeta$ e calcule $M_p$ e
-$t_s$ para o RLC da Seção~7.6.
+$t_s$ para o RLC da Seção~\ref{sec:c7-6}.
 
 \solucao
 Dividindo $H(s) = 1/(LCs^2 + RCs + 1)$ por $LC$ e comparando com a
@@ -362,7 +362,7 @@ com a temperatura, é o som de polos que passeiam pelo plano.
 Voltamos à gravação da abertura. A voz é produzida por uma
 \emph{fonte} e um \emph{filtro}. A fonte são as pregas vocais, que se
 abrem e fecham cerca de 130 vezes por segundo numa voz masculina e
-mandam pulsos de ar para cima: o pitch do Capítulo~5. O filtro é o
+mandam pulsos de ar para cima: o pitch do Capítulo~\ref{cap:serie-fourier}. O filtro é o
 trato vocal, a garganta, a boca e a língua, uma cavidade que ressoa
 como um instrumento de sopro. Cada pulso é um ``impulso'', e o que
 ouvimos entre dois pulsos é a \emph{resposta ao impulso} da cavidade.
@@ -435,7 +435,7 @@ soa como um ``a''. O circuito elétrico e a garganta humana obedecem à
 mesma equação diferencial: são o mesmo sistema.%
 \nota{Um modelo de dois polos captura só a primeira formante. O ``a''
 ganha naturalidade com um segundo par de polos para $F_2$, por volta de
-1,1\,kHz. A DFT do Capítulo~11 mostra as duas; o Capítulo~15 as usa
+1,1\,kHz. A DFT do Capítulo~\ref{cap:dft} mostra as duas; o Capítulo~\ref{cap:caracteristicas} as usa
 para reconhecer vogais.}
 
 \begin{papelcodigo}[A vogal sintetizada]
@@ -472,7 +472,7 @@ Grave a sua vogal ``a'' sustentada por dois segundos, em
         procedimento desta seção.
   \item Sintetize a vogal com o seu $G(s)$ e com o seu pitch, e
         sobreponha síntese e gravação no mesmo gráfico.
-  \item Ouça as duas. Compare também os espectros (Capítulo~6).
+  \item Ouça as duas. Compare também os espectros (Capítulo~\ref{cap:transformada-fourier}).
   \item Calcule $R$ e $C$ para $L = 10$\,mH. O circuito é
         realizável com componentes comerciais?
 \end{enumerate}

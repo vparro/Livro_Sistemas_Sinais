@@ -21,7 +21,7 @@ aula, 2021}
 6.5\enspace Filtros ideais\\[2pt]
 Exercícios}
 
-A série de Fourier do Capítulo~5 tem uma exigência: o sinal precisa se
+A série de Fourier do Capítulo~\ref{cap:serie-fourier} tem uma exigência: o sinal precisa se
 repetir. Uma nota sustentada se repete, a tensão da tomada se repete, o
 trem de pulsos de um relógio digital se repete. Mas a maior parte do que
 interessa na engenharia \emph{não} se repete: uma palma, um bit isolado
@@ -97,7 +97,7 @@ Escrevemos $x(t)\Longleftrightarrow X(\omega)$.
 \end{definicao}
 
 A primeira integral é a \emph{análise}: ela projeta $x(t)$ em cada
-exponencial $\ee^{\jj\omega t}$, como no Capítulo~4. A segunda é a
+exponencial $\ee^{\jj\omega t}$, como no Capítulo~\ref{cap:otimizacao}. A segunda é a
 \emph{síntese}: ela soma as exponenciais de volta, agora com uma
 integral, porque há uma infinidade contínua delas. O fator $1/(2\pi)$
 compensa a troca de $f$ por $\omega$; na ida o expoente é negativo, na
@@ -125,11 +125,12 @@ $n$ semitons do Lá tem frequência $f_n = 440\cdot 2^{n/12}$: o Dó
 central, 9 semitons abaixo, fica em 261,6\,Hz. Uma nota longa tem raias
 finas nessas frequências. Uma nota curta, em \emph{staccato}, tem raias
 alargadas: quanto menos dura a nota, menos definida é a sua altura.
-A Seção~6.2 explica por quê.
+A Seção~\ref{sec:c6-2} explica por quê.
 \end{arte}
 
 % ---------------------------------------------------------------------
 \section{O pulso e a função sinc}
+\label{sec:c6-2}
 % ---------------------------------------------------------------------
 
 \begin{exemplo}[O pulso retangular]
@@ -216,7 +217,7 @@ uma constante,
 O impulso contém \emph{todas} as frequências, com a mesma amplitude.%
 \nota{A definição rigorosa do impulso é pela integral:
 $\int x(t)\,\delta(t-t_0)\dd t = x(t_0)$ para qualquer $x$ contínuo em
-$t_0$. É a propriedade de ``amostragem'', que volta no Capítulo~9.}
+$t_0$. É a propriedade de ``amostragem'', que volta no Capítulo~\ref{cap:amostragem}.}
 
 Essa é a razão de um teste que engenheiros de acústica fazem em
 qualquer sala de concerto, e que foi discutido em aula com o exemplo de
@@ -224,7 +225,7 @@ uma catedral. Um estalo, ou um tiro de pistola de partida, é uma boa
 aproximação de um impulso: excita a sala em todas as frequências ao
 mesmo tempo. O que o microfone grava depois do estalo, o eco que vai
 morrendo, é a resposta da sala a um impulso. Ela é a \emph{assinatura}
-da sala, e no Capítulo~3 vimos que ela basta para prever o que a sala
+da sala, e no Capítulo~\ref{cap:convolucao} vimos que ela basta para prever o que a sala
 faz com qualquer som. Agora sabemos também o que ela mostra em
 frequência: como a entrada tinha todas as frequências com a mesma
 amplitude, o espectro do eco mostra quais frequências a sala reforça e
@@ -277,7 +278,7 @@ Se $g(t) = x(t-t_0)$, a troca $u = t - t_0$ dá
             = \ee^{-\jj\omega t_0}X(\omega).
 \]
 O módulo não muda; só a fase gira, e gira proporcionalmente a $\omega$.
-É a mesma conclusão da Seção~5.5, agora para sinais isolados.
+É a mesma conclusão da Seção~\ref{sec:c5-5}, agora para sinais isolados.
 
 \begin{table}[ht]
 \centering\small
@@ -299,7 +300,7 @@ Convolução & $x(t) * h(t)$ & $X(\omega)\,H(\omega)$\\
 \end{table}
 
 Cada linha da Tabela~\ref{tab:propriedades} tem uma leitura física. O
-\emph{escalonamento} é o elástico da Seção~6.2: tocar uma gravação no
+\emph{escalonamento} é o elástico da Seção~\ref{sec:c6-2}: tocar uma gravação no
 dobro da velocidade ($a=2$) dobra todas as frequências, e a voz fica
 aguda. A \emph{modulação} desloca o espectro inteiro para perto de
 $\omega_0$, e é assim que uma rádio leva a voz para 1\,MHz (Apêndice~E).
@@ -365,7 +366,7 @@ sua resposta ao impulso é uma sinc no tempo:
 Repare que $h(t)$ não é zero para $t<0$. O filtro responderia ao
 impulso \emph{antes} de recebê-lo: ele não é causal, e por isso não
 pode ser construído. Todo filtro real é uma aproximação desse ideal,
-e o Capítulo~13 mostra como fazer essa aproximação no computador.%
+e o Capítulo~\ref{cap:fir} mostra como fazer essa aproximação no computador.%
 \nota{Atrasar a resposta, $H(\omega) = \ee^{-\jj\omega t_0}$ na
 faixa, desloca a sinc para $t_0$ mas não a torna causal: as caudas da
 sinc vão até $-\infty$.}

@@ -332,16 +332,16 @@ com
   B = \left.\frac{1}{s+2}\right|_{s=-5} = -\frac13 ,
 \]
 e a resposta no tempo é $\tfrac13\bigl(\ee^{-2t}-\ee^{-5t}\bigr)$. O
-Capítulo~8 trata os casos de polos complexos e repetidos.
+Capítulo~\ref{cap:modelagem} trata os casos de polos complexos e repetidos.
 
 \begin{ponte}[Ajustar um modelo aos dados]
 Em laboratório, o modelo $K/(s+p)$ de um motor de corrente contínua
 não vem pronto: aplica-se uma onda quadrada, grava-se a velocidade a
 cada milissegundo, e procuram-se os valores de $K$ e $p$ que deixam a
 saída simulada mais perto da medida, minimizando a soma dos quadrados
-das diferenças. É o mesmo critério do Capítulo~4, agora aplicado a
+das diferenças. É o mesmo critério do Capítulo~\ref{cap:otimizacao}, agora aplicado a
 parâmetros de um modelo, e é o ponto de partida da otimização e do
-aprendizado de máquina. No Capítulo~8 faremos isso com a vogal ``a''.
+aprendizado de máquina. No Capítulo~\ref{cap:modelagem} faremos isso com a vogal ``a''.
 \end{ponte}
 
 % ---------------------------------------------------------------------
@@ -377,6 +377,7 @@ imaginário.}
 
 % ---------------------------------------------------------------------
 \section{Fourier e Laplace no mesmo circuito}
+\label{sec:c7-6}
 % ---------------------------------------------------------------------
 
 Para fechar, uma comparação direta, com um circuito RLC série projetado
@@ -547,7 +548,7 @@ parcial: polos corretos, sem comparação com o som real.}
 \item Para o mesmo RC, aplique $x(t) = \cos(20\pi t)$ e calcule a
       saída em regime permanente usando Laplace e usando Fourier.
       Compare os dois caminhos.
-\item No RLC da Seção~7.6, que valores de $R$, $L$ e $C$ produzem uma
+\item No RLC da Seção~\ref{sec:c7-6}, que valores de $R$, $L$ e $C$ produzem uma
       oscilação livre de 1\,Hz que nunca acaba? E uma resposta que fica
       na iminência de oscilar, sem oscilar?
       \rubrica{Exercício de prova (ECM307). Crédito completo exige os

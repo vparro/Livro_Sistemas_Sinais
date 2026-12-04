@@ -147,6 +147,7 @@ quadrático mede.}
 
 % ---------------------------------------------------------------------
 \section{A paisagem do erro}
+\label{sec:c4-3}
 % ---------------------------------------------------------------------
 
 Antes de calcular, vale olhar. Um computador pode simplesmente testar
@@ -272,11 +273,12 @@ entrada de um circuito RC e a tensão no capacitor se parecem porque uma
 mesmo Lá, feitas por dois músicos em cidades diferentes, se parecem
 tanto quanto, e nenhuma causa a outra. A correlação é igual nos dois
 casos; o que distingue causa de coincidência é um modelo do sistema,
-que começa no Capítulo~2.
+que começa no Capítulo~\ref{cap:sistemas}.
 \end{correlacao}
 
 % ---------------------------------------------------------------------
 \section{Um termo de cada vez}
+\label{sec:c4-4}
 % ---------------------------------------------------------------------
 
 O cosseno sozinho deixou 18,9\,\% da energia de fora, e nenhum outro
@@ -410,6 +412,7 @@ comporta exatamente como o cosseno do ângulo entre dois vetores.
 
 % ---------------------------------------------------------------------
 \section{Duas variáveis: a tigela}
+\label{sec:c4-6}
 % ---------------------------------------------------------------------
 
 Com dois botões, o erro é uma superfície sobre o plano
@@ -421,7 +424,7 @@ tigela. Para a base $\cos t$ e $\cos 3t$,
 e as curvas de nível são \emph{círculos} centrados em
 $(4/\pi,\ -4/(3\pi))$ (Figura~\ref{fig:tigela}, à esquerda). Não há
 termo cruzado $c_1c_3$, porque os cossenos são ortogonais. Por isso a
-estratégia gulosa da Seção~4.4 acerta: otimizar $c_1$ com $c_3$
+estratégia gulosa da Seção~\ref{sec:c4-4} acerta: otimizar $c_1$ com $c_3$
 parado leva direto à coluna certa, e otimizar $c_3$ em seguida leva ao
 fundo. Dois passos, e acabou.
 
@@ -501,7 +504,7 @@ linear e no projeto de filtros.
 Leia de novo os seis passos com o vocabulário de hoje. Escolhemos um
 modelo, uma soma ponderada de funções fixas. Definimos uma função de
 perda, o erro quadrático. Ajustamos os pesos aos dados até a perda
-parar de cair. Medimos o erro que sobrou. Se a Seção~4.6 aparecesse
+parar de cair. Medimos o erro que sobrou. Se a Seção~\ref{sec:c4-6} aparecesse
 num curso de ciência de dados, ninguém estranharia o título
 ``treinando um modelo linear''. A Tabela~\ref{tab:fourier-ml} faz a
 tradução, termo a termo.
@@ -550,7 +553,7 @@ foi escolhida por nós, por razões físicas: senos e cossenos são os
 modos naturais de vibração de uma corda. Num modelo
 treinado com milhões de pesos, a escolha dos atributos fica escondida,
 e o modelo pode se ajustar muito bem a uma correlação sem qualquer
-relação de causa. O classificador de vogais do Capítulo~16 retoma
+relação de causa. O classificador de vogais do Capítulo~\ref{cap:classificacao} retoma
 essa discussão: lá, a arquitetura é desenhada à mão, atributo por
 atributo, justamente para que cada número tenha um significado
 físico.
@@ -608,7 +611,7 @@ número de termos cresce.
 \end{teorema}
 
 Se a base for de senos e cossenos de frequências inteiras, os três
-passos são a série de Fourier do Capítulo~5. Se for de códigos de $\pm1$,
+passos são a série de Fourier do Capítulo~\ref{cap:serie-fourier}. Se for de códigos de $\pm1$,
 como os da próxima seção, temos outra série, com outras aplicações. A
 receita é a mesma.
 
@@ -772,7 +775,7 @@ reais. Em branco: não respondeu.}
 \item Calcule a energia do pulso $g(t)=A$ para $0<t<\tau$ (e zero fora)
       e a potência da onda quadrada que repete esse pulso com período
       $T_0 = 2\tau$.
-\item Refaça a Seção~4.3 com $c\sin t$ no lugar de $c\cos t$. Desenhe
+\item Refaça a Seção~\ref{sec:c4-3} com $c\sin t$ no lugar de $c\cos t$. Desenhe
       a parábola e interprete o resultado pela ortogonalidade.
 \item Encontre o valor de $c$ que melhor aproxima $g(t)=t$ por
       $c\sin t$ em $[-\pi,\pi]$, primeiro por busca na grade e depois

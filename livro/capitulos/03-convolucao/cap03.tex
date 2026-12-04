@@ -63,13 +63,13 @@ tempo discreto, $h[n]$ é a saída para o delta de Kronecker $\delta[n]$,
 que vale 1 em $n=0$ e zero nos outros instantes.
 \end{definicao}
 
-Para o RC do Capítulo~2, o impulso carrega o capacitor
+Para o RC do Capítulo~\ref{cap:sistemas}, o impulso carrega o capacitor
 instantaneamente e ele se descarrega pelo resistor:
 \[
   h(t) = \frac{1}{RC}\,\ee^{-t/RC}, \qquad t\ge0 .
 \]
 Para a catedral, $h(t)$ é uma gravação de vários segundos. Para a vogal
-do Capítulo~8, é um seno amortecido de 730\,Hz. Em todos os casos, como
+do Capítulo~\ref{cap:modelagem}, é um seno amortecido de 730\,Hz. Em todos os casos, como
 veremos, $h$ é a assinatura completa do sistema.
 
 % ---------------------------------------------------------------------
@@ -84,10 +84,10 @@ deslocados, cada um pesado pelo valor da sequência naquele instante:
   + \cdots = \sum_{k} x[k]\,\delta[n-k].
 \]
 É a mesma ideia de escrever um vetor como combinação dos vetores de
-uma base, que o Capítulo~4 desenvolve: aqui, a base são os deltas, e
+uma base, que o Capítulo~\ref{cap:otimizacao} desenvolve: aqui, a base são os deltas, e
 os coeficientes são as próprias amostras.
 
-Agora usamos as duas propriedades do Capítulo~2. Se o sistema é
+Agora usamos as duas propriedades do Capítulo~\ref{cap:sistemas}. Se o sistema é
 \emph{invariante no tempo}, a resposta a $\delta[n-k]$ é $h[n-k]$, a
 assinatura atrasada. Se é \emph{linear}, a resposta a
 $x[k]\,\delta[n-k]$ é $x[k]\,h[n-k]$, e a resposta à soma é a soma das
@@ -186,7 +186,7 @@ integrando só é diferente de zero para $0\le\tau\le t$:
        = \ee^{-t}\bigl[\ee^{\tau}\bigr]_0^{t}
        = 1 - \ee^{-t}, \qquad t\ge0 .
 \]
-É a curva de carga do Capítulo~2, obtida sem resolver a equação
+É a curva de carga do Capítulo~\ref{cap:sistemas}, obtida sem resolver a equação
 diferencial: bastou conhecer a assinatura $h(t)$.
 \end{exemplo}
 
@@ -199,7 +199,7 @@ entre $t=0$ e $t=1$.
 Fixe um pulso e deslize o outro, invertido, até $t$. Para $t<0$ ou
 $t>2$, eles não se tocam e $y=0$. Entre 0 e 1, a sobreposição cresce
 linearmente, $y(t) = t$. Entre 1 e 2, diminui, $y(t) = 2 - t$. O
-resultado é um triângulo de base 2 e altura 1. O Capítulo~6 usa esse
+resultado é um triângulo de base 2 e altura 1. O Capítulo~\ref{cap:transformada-fourier} usa esse
 fato para obter a transformada de Fourier do triângulo a partir da
 do pulso.
 \end{exemplo}
@@ -298,7 +298,7 @@ Recuperar a voz original é um problema de deconvolução: conhecer a
 resposta do fonautógrafo e desfazer o seu efeito.
 
 No tempo, desfazer uma convolução é difícil. Na frequência, como
-mostra o Capítulo~6, a convolução vira uma multiplicação,
+mostra o Capítulo~\ref{cap:transformada-fourier}, a convolução vira uma multiplicação,
 $Y(\omega) = X(\omega)H(\omega)$, e desfazer vira dividir,
 $X(\omega) = Y(\omega)/H(\omega)$. O problema é o ruído: onde
 $H(\omega)$ é quase zero, a divisão amplifica o ruído sem limite. Toda
@@ -359,5 +359,5 @@ convolução feita sem comparação com a gravação real.}
       levaria?
       \rubrica{Crédito completo exige a contagem correta e um comentário
       sobre a necessidade de algoritmos rápidos (a FFT do
-      Capítulo~11).}
+      Capítulo~\ref{cap:dft}).}
 \end{exercicios}

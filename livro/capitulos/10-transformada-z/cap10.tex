@@ -23,8 +23,8 @@ Depois de amostrado, o sinal não é mais uma curva: é uma fileira de
 números guardados em posições de memória. Um processador não deriva
 nem integra; ele lê um endereço, multiplica, soma e escreve em outro
 endereço. Se quisermos que o computador \emph{seja} um filtro, um
-oscilador ou o trato vocal do Capítulo~8, precisamos de uma linguagem
-que fale de endereços. O Capítulo~9 terminou mostrando que essa
+oscilador ou o trato vocal do Capítulo~\ref{cap:modelagem}, precisamos de uma linguagem
+que fale de endereços. O Capítulo~\ref{cap:amostragem} terminou mostrando que essa
 linguagem já estava escondida na transformada de Laplace do sinal
 amostrado: basta chamar $\ee^{sT}$ de $z$.
 
@@ -59,7 +59,7 @@ pelo valor guardado naquele endereço:
        = \sum_{k} x[k]\,\delta[n-k].
 \]
 É a mesma decomposição em uma base que fizemos com vetores no
-Capítulo~4, e com impulsos na convolução do Capítulo~3. Para não
+Capítulo~\ref{cap:otimizacao}, e com impulsos na convolução do Capítulo~\ref{cap:convolucao}. Para não
 carregar $T$ em todas as fórmulas, passamos a escrever $x[n]$ em vez de
 $x(nT)$: o argumento entre colchetes é um endereço, um número inteiro.
 
@@ -243,7 +243,7 @@ A parte real de $s$ virou distância à origem, a parte imaginária virou
 ângulo. O eixo imaginário de $s$ ($\sigma=0$) vira o \emph{círculo
 unitário} $|z|=1$; o semiplano esquerdo, estável, vira o interior do
 círculo. O ângulo $\Omega = \pi$, o ponto $z=-1$, corresponde a
-$f_s/2$, a frequência de Nyquist do Capítulo~9: frequências acima dela
+$f_s/2$, a frequência de Nyquist do Capítulo~\ref{cap:amostragem}: frequências acima dela
 dão mais de meia volta e caem em cima de frequências mais baixas.
 
 \begin{teorema}{Estabilidade em Z}{estab-z}
@@ -296,7 +296,7 @@ $\ln 0{,}02/\ln 0{,}96 \approx 96$ amostras.
 \section{A vogal no sistema embarcado}
 % ---------------------------------------------------------------------
 
-Vamos levar o modelo da vogal ``a'' do Capítulo~8 para um
+Vamos levar o modelo da vogal ``a'' do Capítulo~\ref{cap:modelagem} para um
 microcontrolador que amostra a cada $T = 68{,}5\,\mu$s, isto é, com
 $f_s \approx 14{,}6$\,kHz. Os polos de $G(s)$ eram
 $s = -575 \pm \jj4587$. Pelo mapeamento,
@@ -308,7 +308,7 @@ $s = -575 \pm \jj4587$. Pelo mapeamento,
 A oscilação de 730\,Hz cabe 20 vezes em $f_s$: 20 amostras por ciclo,
 como a senoide da Tabela~\ref{tab:memoria}. Exigindo que as amostras
 de $g[n]$ sejam as da resposta ao impulso contínua, $g[n] = T\,h(nT)$
-(a \emph{invariância ao impulso}, que o Capítulo~12 compara com outros
+(a \emph{invariância ao impulso}, que o Capítulo~\ref{cap:continuo-discreto} compara com outros
 métodos), a Tabela~\ref{tab:pares-z} dá
 \[
   G(z) = \frac{b_1 z^{-1}}{1 - 2r\cos\Omega\,z^{-1} + r^2 z^{-2}},
@@ -366,7 +366,7 @@ neurais que geram áudio amostra por amostra.
         com $\Omega$ dobrado. Desenhe os polos de cada caso no plano $z$
         e descreva o som.
   \item Repita com os polos da \emph{sua} vogal, medidos no
-        Capítulo~8.
+        Capítulo~\ref{cap:modelagem}.
   \item Opcional: faça o mesmo em Pure Data com o objeto
         \texttt{biquad\textasciitilde}, que implementa uma recorrência
         de segunda ordem.
@@ -409,7 +409,7 @@ análise dos polos.}
 \item Um sistema contínuo $G(s) = \dfrac{1}{s^2+3s+2}$ é amostrado com
       $T = 0{,}1$\,s. Onde ficam os polos no plano $z$?
 \item O que acontece com os polos da vogal se o microcontrolador
-      amostrar a 1\,kHz? Use o Capítulo~9 para explicar o som obtido.
+      amostrar a 1\,kHz? Use o Capítulo~\ref{cap:amostragem} para explicar o som obtido.
       \rubrica{Crédito completo exige $r$ e $\Omega$ para a nova taxa, a
       identificação de que $\Omega > \pi$ e a interpretação como
       aliasing.}

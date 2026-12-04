@@ -26,7 +26,7 @@ e o segundo formantes, $F_1$ e $F_2$, a frequência fundamental $f_0$ e
 a distância dela até a nota pretendida. Este capítulo trata de como
 chegar a esses quatro números. Chamamos esse passo de \emph{extração de
 características}, e ele é a ponte entre tudo o que o livro construiu e
-o aprendizado de máquina do Capítulo~16.
+o aprendizado de máquina do Capítulo~\ref{cap:classificacao}.
 
 Nenhuma ferramenta nova aparece aqui. O que muda é o modo de usar as
 antigas: a DFT, a autocorrelação e os polos de um filtro IIR passam a
@@ -38,7 +38,7 @@ resultado deixa de ser uma figura e vira um vetor de números.
 % ---------------------------------------------------------------------
 
 O modelo que guia o capítulo é o \emph{modelo fonte-filtro} da voz,
-que já usamos nos Capítulos~8 e~10. As pregas vocais produzem um trem
+que já usamos nos Capítulos~\ref{cap:modelagem} e~\ref{cap:z}. As pregas vocais produzem um trem
 de pulsos com período $T_0 = 1/f_0$: é a \emph{fonte}, e ela define a
 altura da nota. O trato vocal, da garganta aos lábios, é um
 \emph{filtro} com algumas ressonâncias: os formantes, que definem a
@@ -51,7 +51,7 @@ vogal. Em termos de sistemas,
 \]
 No espectro, a fonte aparece como harmônicas espaçadas de $f_0$, e o
 filtro como a \emph{envoltória} que dá a altura de cada harmônica, como
-na Figura~\ref{fig:espectro-vogal} do Capítulo~11. As duas
+na Figura~\ref{fig:espectro-vogal} do Capítulo~\ref{cap:dft}. As duas
 características que queremos estão, portanto, em lugares diferentes:
 $f_0$ no espaçamento fino, os formantes na forma larga.
 
@@ -74,7 +74,7 @@ diz pouco sobre a vogal.
 \section{Janelas: olhar um pedaço de cada vez}
 % ---------------------------------------------------------------------
 
-A série de Fourier do Capítulo~5 supõe um sinal periódico para sempre.
+A série de Fourier do Capítulo~\ref{cap:serie-fourier} supõe um sinal periódico para sempre.
 A voz não é assim: a vogal muda, a nota muda, e mesmo uma vogal
 sustentada varia de um ciclo para o outro, como lembra a epígrafe. A
 saída é olhar um pedaço curto de cada vez, curto o bastante para que o
@@ -87,7 +87,7 @@ capítulo usamos 30\,ms: a 8\,kHz são $N = 240$ amostras, e uma nota de
 comprimento a cada passo (\emph{50\,\% de sobreposição}), de modo que
 uma mudança no meio de uma janela aparece inteira na janela seguinte.
 Cada pedaço é multiplicado por uma janela de Hann antes da análise,
-pelo mesmo motivo do Capítulo~11: reduzir o vazamento espectral causado
+pelo mesmo motivo do Capítulo~\ref{cap:dft}: reduzir o vazamento espectral causado
 pelos cortes nas bordas.
 
 \begin{exemplo}[Quantas janelas]
@@ -101,10 +101,10 @@ $\lfloor(16\,000 - 240)/120\rfloor + 1 = 132$ janelas, uma
 característica nova a cada 15\,ms. A resolução da DFT é $f_s/N =
 33{,}3$\,Hz: suficiente para localizar um formante, que tem largura de
 dezenas a centenas de hertz, mas não para medir $f_0$ com precisão de
-afinação. Para isso, usaremos outra ferramenta na Seção~15.4.
+afinação. Para isso, usaremos outra ferramenta na Seção~\ref{sec:c15-4}.
 \end{exemplo}
 
-A escolha da janela é um compromisso que já apareceu no Capítulo~11: em
+A escolha da janela é um compromisso que já apareceu no Capítulo~\ref{cap:dft}: em
 tempo e em frequência não se pode ter, ao mesmo tempo, resolução
 arbitrariamente fina. Uma janela de 100\,ms separa harmônicas de 10\,Hz,
 mas borra a passagem de uma vogal para a outra. Uma de 5\,ms acompanha
@@ -142,7 +142,7 @@ ordem, um para cada formante. Cada vogal tem a sua assinatura: no
 \emph{i} os dois formantes estão longe um do outro (270 e 2290\,Hz),
 no \emph{o} e no \emph{u} eles quase se encostam abaixo de 1\,kHz. É
 esse desenho que o ouvido reconhece, e que o classificador do
-Capítulo~16 vai aprender.
+Capítulo~\ref{cap:classificacao} vai aprender.
 
 \nota{O sinal sintético é um ponto de partida honesto: sabemos os formantes
 verdadeiros e podemos medir o erro de cada método. Na voz real, os
@@ -152,6 +152,7 @@ a sua gravação.}
 
 % ---------------------------------------------------------------------
 \section{A altura da nota: autocorrelação}
+\label{sec:c15-4}
 % ---------------------------------------------------------------------
 
 Um sinal periódico se parece consigo mesmo deslocado de um período.
@@ -161,7 +162,7 @@ $\ell$,
   r[\ell] = \sum_{n} x[n]\,x[n+\ell],
 \]
 e é a convolução do sinal com ele mesmo invertido no tempo, a mesma
-operação do Capítulo~3. Em $\ell = 0$ ela é a energia, o máximo
+operação do Capítulo~\ref{cap:convolucao}. Em $\ell = 0$ ela é a energia, o máximo
 absoluto. O próximo pico importante aparece em $\ell = T_0 f_s$, o
 período em amostras, e daí sai $f_0 = f_s/\ell$.
 
@@ -210,13 +211,13 @@ máximo.
 
 Os formantes estão na envoltória do espectro, e achar picos numa
 envoltória borrada pelas harmônicas é difícil, como os alunos
-descobrem no projeto. O Capítulo~8 propôs outro caminho: modelar a
+descobrem no projeto. O Capítulo~\ref{cap:modelagem} propôs outro caminho: modelar a
 vogal como a resposta ao impulso de um sistema de segunda ordem e ler o
 formante no polo. A \emph{predição linear} (LPC, de \emph{linear
 predictive coding}) faz isso automaticamente, com quantos polos se
 queira.
 
-A ideia é a recorrência do Capítulo~10 lida ao contrário. Lá, dados os
+A ideia é a recorrência do Capítulo~\ref{cap:z} lida ao contrário. Lá, dados os
 coeficientes, calculávamos a saída. Aqui, dada a saída, procuramos os
 coeficientes que melhor a preveem a partir das amostras anteriores,
 \[
@@ -225,7 +226,7 @@ coeficientes que melhor a preveem a partir das amostras anteriores,
   e[n] = x[n] - \hat{x}[n].
 \]
 Minimizar a energia do erro $\sum e[n]^2$ é o problema de mínimos
-quadrados do Capítulo~4. Derivando em relação a cada $a_k$ e igualando
+quadrados do Capítulo~\ref{cap:otimizacao}. Derivando em relação a cada $a_k$ e igualando
 a zero, chega-se às \emph{equações de Yule--Walker},
 \[
   \begin{bmatrix}
@@ -258,8 +259,8 @@ círculo unitário é um formante, com
 \]
 \end{teorema}
 
-\begin{exemplo}[De volta à vogal do Capítulo 10]
-No Capítulo~10, a vogal \emph{a} discretizada com $T = 68{,}5\,\mu$s
+\begin{exemplo}[De volta à vogal do Capítulo~\ref{cap:z}]
+No Capítulo~\ref{cap:z}, a vogal \emph{a} discretizada com $T = 68{,}5\,\mu$s
 virou $y[n] = 1{,}8286\,y[n-1] - 0{,}9242\,y[n-2] + \cdots$. Se a
 predição linear de ordem 2 achar esses coeficientes, que formante ela
 indica?
@@ -273,7 +274,7 @@ $f_s = 1/T = 14{,}6$\,kHz,
   \qquad
   B = -\frac{14\,600}{\pi}\ln 0{,}9614 = 183\ \text{Hz}.
 \]
-É o $F_1 = 730$\,Hz do Capítulo~8, e a largura de banda é
+É o $F_1 = 730$\,Hz do Capítulo~\ref{cap:modelagem}, e a largura de banda é
 $2\sigma/(2\pi) = 2 \times 575/(2\pi)$, a parte real do polo em
 $s$. A predição linear não inventa nada: ela acha o modelo que nós
 montamos à mão.
@@ -348,13 +349,14 @@ codigo/python/\allowbreak cap15-caracteristicas/\allowbreak formantes\_lpc.py}
 
 % ---------------------------------------------------------------------
 \section{Afinação em cents}
+\label{sec:c15-6}
 % ---------------------------------------------------------------------
 
 O ouvido percebe a altura em escala logarítmica: de 110 para 220\,Hz
 e de 220 para 440\,Hz ouvimos o mesmo salto, uma oitava. Por isso a
 distância entre duas frequências se mede pela razão, não pela
 diferença. A unidade usual é o \emph{cent}, um centésimo do semitom
-temperado do Capítulo~1,
+temperado do Capítulo~\ref{cap:musica},
 \[
   c = 1200\,\log_2\frac{f}{f_\text{ref}} ,
 \]

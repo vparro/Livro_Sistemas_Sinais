@@ -42,7 +42,7 @@ resposta em frequência, generalizando o Exemplo~11.1, é
   H(\ee^{\jj\Omega}) = \frac1M\,\frac{\sin(M\Omega/2)}{\sin(\Omega/2)}\,
   \ee^{-\jj\Omega(M-1)/2}.
 \]
-O módulo é a versão discreta da sinc do Capítulo~6: vale 1 em
+O módulo é a versão discreta da sinc do Capítulo~\ref{cap:transformada-fourier}: vale 1 em
 $\Omega = 0$, cai, e tem zeros em $\Omega = 2\pi k/M$.
 
 Esses zeros explicam a escolha dos sete dias. A série de casos tinha um
@@ -87,7 +87,7 @@ coeficientes são a resposta ao impulso, e escolher $h[n]$ é escolher
 o filtro. E ele pode ter \emph{fase linear}, o assunto da próxima
 seção. O preço é o custo: para uma transição estreita entre a faixa
 que passa e a que é cortada, um FIR precisa de muitos coeficientes,
-centenas às vezes, enquanto o IIR do Capítulo~14 consegue o mesmo com
+centenas às vezes, enquanto o IIR do Capítulo~\ref{cap:iir} consegue o mesmo com
 poucos.
 
 % ---------------------------------------------------------------------
@@ -127,7 +127,7 @@ retângulo, e a resposta ao impulso sai da DTFT inversa:
 É a sinc de novo, agora amostrada. E ela tem dois defeitos fatais: é
 \emph{infinita}, para os dois lados, e é \emph{não causal}, porque
 $h_d[n]\neq0$ para $n<0$. Para responder agora, o filtro ideal
-precisaria conhecer a entrada de todo o futuro. O Capítulo~6 chegou à
+precisaria conhecer a entrada de todo o futuro. O Capítulo~\ref{cap:transformada-fourier} chegou à
 mesma conclusão no tempo contínuo: o filtro ideal não pode ser
 construído.
 
@@ -142,9 +142,9 @@ do ideal, e mais atraso.
 % ---------------------------------------------------------------------
 
 Cortar a sinc é multiplicá-la por uma janela retangular, e o
-Capítulo~6 ensinou o que isso faz: produto no tempo é convolução na
+Capítulo~\ref{cap:transformada-fourier} ensinou o que isso faz: produto no tempo é convolução na
 frequência. O retângulo ideal é convoluído com a sinc da janela, e
-aparecem as ondulações do fenômeno de Gibbs (Capítulo~5). Na faixa de
+aparecem as ondulações do fenômeno de Gibbs (Capítulo~\ref{cap:serie-fourier}). Na faixa de
 rejeição, o melhor que a janela retangular consegue é cerca de
 $-21$\,dB, por maior que seja $M$: aumentar $M$ estreita a transição,
 mas não abaixa as ondulações.

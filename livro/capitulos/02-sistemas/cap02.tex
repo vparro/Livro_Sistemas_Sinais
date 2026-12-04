@@ -101,8 +101,8 @@ A superposição tem duas partes. A \emph{homogeneidade}: dobrar a
 entrada dobra a saída. A \emph{aditividade}: a resposta à soma é a soma
 das respostas. Juntas, elas permitem a estratégia que atravessa todo o
 livro: decompor um sinal complicado numa soma de sinais simples,
-calcular a resposta a cada um e somar. O Capítulo~4 decompõe em
-cossenos, o Capítulo~3 em impulsos; as duas estratégias só funcionam
+calcular a resposta a cada um e somar. O Capítulo~\ref{cap:otimizacao} decompõe em
+cossenos, o Capítulo~\ref{cap:convolucao} em impulsos; as duas estratégias só funcionam
 porque o sistema é linear.
 
 Resistores, capacitores, indutores, molas e massas, em faixas de
@@ -115,7 +115,7 @@ O som da guitarra no rock é, em boa parte, o som de um sistema não
 linear. O pedal de distorção amplifica o sinal até muito além do que a
 saída comporta, e os picos são cortados. Uma senoide cortada não é mais
 senoide: aparecem frequências que não estavam na entrada, múltiplos da
-nota tocada, as \emph{harmônicas} do Capítulo~5. Um sistema linear
+nota tocada, as \emph{harmônicas} do Capítulo~\ref{cap:serie-fourier}. Um sistema linear
 nunca cria frequências novas; um sistema não linear cria. Quando o
 guitarrista toca um acorde no pedal, as notas também se misturam e
 geram somas e diferenças das suas frequências, por isso as guitarras
@@ -149,11 +149,11 @@ ontem.
 depende de entradas futuras. Todo sistema físico que opera em tempo
 real é causal. Um programa que processa uma gravação já pronta pode não
 ser: para suavizar a amostra de hoje, ele pode usar a de amanhã. Essa
-liberdade reaparece quando projetarmos filtros, no Capítulo~13.
+liberdade reaparece quando projetarmos filtros, no Capítulo~\ref{cap:fir}.
 
 Os sistemas \emph{lineares e invariantes no tempo} (LIT) são os
 protagonistas do livro. Eles são inteiramente descritos por uma única
-função, a resposta ao impulso, que é o assunto do Capítulo~3.
+função, a resposta ao impulso, que é o assunto do Capítulo~\ref{cap:convolucao}.
 
 % ---------------------------------------------------------------------
 \section{Caixa preta, cinza e branca}
@@ -179,7 +179,7 @@ audição, e o que uma rede neural faz com qualquer coisa.
 
 \textbf{Caixa cinza.} O caso mais comum na engenharia: a física dá a
 forma do modelo, e os dados dão os números. O motor de corrente
-contínua do Capítulo~7 e a vogal do Capítulo~8 são caixas cinza:
+contínua do Capítulo~\ref{cap:laplace} e a vogal do Capítulo~\ref{cap:modelagem} são caixas cinza:
 sabemos que o modelo tem dois polos, e a gravação nos diz onde eles
 estão.
 
@@ -234,8 +234,8 @@ problema da fibra, com outra física.
 O RC também é um \emph{filtro}. Uma variação rápida da entrada não dá
 tempo de o capacitor acompanhar; uma variação lenta, sim. O RC deixa
 passar as frequências baixas e atenua as altas: é um passa-baixas, com
-frequência de corte $\omega_c = 1/RC$. O Capítulo~6 dá a forma exata
-dessa atenuação, e o Capítulo~7 explica o transitório.
+frequência de corte $\omega_c = 1/RC$. O Capítulo~\ref{cap:transformada-fourier} dá a forma exata
+dessa atenuação, e o Capítulo~\ref{cap:laplace} explica o transitório.
 
 % ---------------------------------------------------------------------
 \section{O mesmo circuito em seis vistas}
@@ -296,10 +296,10 @@ comportamento e diz o que revela.}
 
 Por enquanto, só o primeiro e o segundo quadros podem ser lidos por
 inteiro. Os outros são um mapa do livro. Laplace transforma a equação
-numa fração no Capítulo~7; os polos que saem dela explicam, no
-Capítulo~8, por que a resposta oscila e por que morre. Fourier mostra o
-pico de ressonância no Capítulo~6, e a transformada Z leva o mesmo
-circuito para dentro do computador no Capítulo~10. Volte a esta figura
+numa fração no Capítulo~\ref{cap:laplace}; os polos que saem dela explicam, no
+Capítulo~\ref{cap:modelagem}, por que a resposta oscila e por que morre. Fourier mostra o
+pico de ressonância no Capítulo~\ref{cap:transformada-fourier}, e a transformada Z leva o mesmo
+circuito para dentro do computador no Capítulo~\ref{cap:z}. Volte a esta figura
 ao fim de cada um desses capítulos: a cada volta, um quadro a mais
 fará sentido.
 
@@ -374,7 +374,7 @@ for k in range(n):
 \notacodigo{codigo/octave-matlab/\allowbreak cap02-sistemas/\allowbreak rc\_euler\_tanque.m\\[2pt]
 codigo/python/\allowbreak cap02-sistemas/\allowbreak rc\_euler\_tanque.py}
 
-O Capítulo~12 volta a esta ideia com cuidado: há maneiras melhores que
+O Capítulo~\ref{cap:continuo-discreto} volta a esta ideia com cuidado: há maneiras melhores que
 Euler de transformar um sistema contínuo num programa, e a escolha
 muda a estabilidade e a precisão do resultado.
 

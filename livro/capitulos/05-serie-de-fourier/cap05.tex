@@ -25,7 +25,7 @@ reconhece como timbre.
 
 Essa ideia, de que um sinal periódico qualquer pode ser montado com
 senoides, é a série de Fourier. Ela já apareceu, disfarçada, no
-Capítulo~4: quando aproximamos a onda quadrada por $c\cos t$ e
+Capítulo~\ref{cap:otimizacao}: quando aproximamos a onda quadrada por $c\cos t$ e
 descobrimos que o melhor valor era $c = 4/\pi$, estávamos calculando o
 primeiro coeficiente de uma série de Fourier. Agora vamos terminar a
 conta.
@@ -78,7 +78,7 @@ deslizante por harmônica bastam para ouvir isso ao vivo.
 \section{Da projeção aos coeficientes}
 % ---------------------------------------------------------------------
 
-No Capítulo~4 vimos que, para aproximar um sinal $x(t)$ por um múltiplo
+No Capítulo~\ref{cap:otimizacao} vimos que, para aproximar um sinal $x(t)$ por um múltiplo
 de outro sinal $\varphi(t)$, o melhor coeficiente é a projeção
 \[
   c = \frac{\displaystyle\int_{T_0} x(t)\,\varphi(t)\dd t}
@@ -89,7 +89,7 @@ direção de $\vec \varphi$ é $\vec x\cdot\vec\varphi/\lVert\vec\varphi\rVert^2
 Também vimos que a conta só pode ser feita \emph{uma direção de cada vez}
 quando as direções são perpendiculares. Para sinais, a palavra é
 \emph{ortogonais}: a integral do produto, num período, é zero.%
-\nota{Lembre a regra dos três passos do Capítulo~4:
+\nota{Lembre a regra dos três passos do Capítulo~\ref{cap:otimizacao}:
 \textbf{base}, \textbf{análise} (calcular os coeficientes) e
 \textbf{síntese} (somar de volta).}
 
@@ -151,7 +151,7 @@ Portanto
          + \frac{1}{5}\sin 5t + \cdots\right).
 \]
 O primeiro coeficiente, $b_1 = 4/\pi$, é o mesmo $c$ que encontramos no
-Capítulo~4. Não é coincidência: a série inteira é só aquela projeção
+Capítulo~\ref{cap:otimizacao}. Não é coincidência: a série inteira é só aquela projeção
 repetida para todas as direções da base.
 \end{exemplo}
 
@@ -185,7 +185,7 @@ certo.}
 
 A Figura~\ref{fig:sintese-quadrada} sugere que poucas harmônicas já
 contam quase toda a história. Para medir isso, usamos a \emph{potência}
-média, a mesma do Capítulo~1:
+média, a mesma do Capítulo~\ref{cap:musica}:
 $P_x = \frac{1}{T_0}\int_{T_0} x^2(t)\dd t$.
 Como as senoides da base são ortogonais, os termos cruzados da conta
 somem, e cada harmônica contribui com a própria potência.
@@ -406,6 +406,7 @@ codigo/python/\allowbreak cap05-serie-de-fourier/\allowbreak sintese\_onda\_quad
 
 % ---------------------------------------------------------------------
 \section{Deslocar no tempo, girar na frequência}
+\label{sec:c5-5}
 % ---------------------------------------------------------------------
 
 Se atrasarmos o sinal de $t_0$ segundos, o que acontece com os
@@ -421,14 +422,14 @@ harmônica ele tem, só onde cada uma começa. Um afinador, que só olha
 para $|D_n|$, não percebe se você tocou a nota agora ou um segundo
 depois.%
 \nota{A fase $-n\omega_0 t_0$ cresce linearmente com a frequência.
-Esse \emph{atraso de fase linear} volta no Capítulo~13, quando
+Esse \emph{atraso de fase linear} volta no Capítulo~\ref{cap:fir}, quando
 projetarmos filtros digitais que não deformam o sinal.}
 
 \begin{noestudio}[O tom da sua voz]
 Grave no estúdio a vogal ``a'' sustentada por dois segundos, numa nota
 confortável. Corte um trecho de 100\,ms do meio da gravação e
 calcule o espectro (os códigos do capítulo fazem isso com a FFT, que
-veremos no Capítulo~11).
+veremos no Capítulo~\ref{cap:dft}).
 \begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
   \item Meça o espaçamento entre os picos do espectro. Na gravação usada
         neste livro ele é de cerca de 130\,Hz: essa é a fundamental, o
@@ -437,7 +438,7 @@ veremos no Capítulo~11).
         Os dois números devem concordar.
   \item Identifique a região de picos mais altos, perto de 700\,Hz.
         Ela não é uma harmônica especial: é a ressonância da boca, que
-        o Capítulo~8 vai modelar como um circuito RLC.
+        o Capítulo~\ref{cap:modelagem} vai modelar como um circuito RLC.
 \end{enumerate}
 \rubrica{Crédito completo: os dois métodos dão o mesmo tom, com a
 discrepância explicada. Crédito parcial: o tom está certo, mas sem
@@ -451,7 +452,7 @@ comparação entre os métodos.}
   \item Um sinal periódico é uma soma de harmônicas, senoides de
         frequência $n f_0$. A receita dessa soma é o timbre.
   \item Os coeficientes são projeções sobre uma base ortogonal, como no
-        Capítulo~4: $a_0$ é o valor médio, $a_n$ e $b_n$ (ou $D_n$)
+        Capítulo~\ref{cap:otimizacao}: $a_0$ é o valor médio, $a_n$ e $b_n$ (ou $D_n$)
         medem cada harmônica.
   \item Parseval: a potência se reparte entre as harmônicas. Poucas
         delas costumam carregar quase tudo.

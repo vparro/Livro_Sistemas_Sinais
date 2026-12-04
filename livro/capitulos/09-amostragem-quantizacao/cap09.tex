@@ -36,6 +36,7 @@ amostragem para não ver água subindo nem ouvir sons que não existem.
 
 % ---------------------------------------------------------------------
 \section{Do som ao número}
+\label{sec:c9-1}
 % ---------------------------------------------------------------------
 
 O caminho entre o ar que vibra e o arquivo da sua vogal tem três
@@ -49,7 +50,7 @@ etapas, feitas por um \emph{conversor analógico-digital} (ADC):
         bits e guardar a sequência num arquivo.
 \end{enumerate}
 O resultado é uma lista de números, $x[k] = x(kT)$, o vetor $x[n]$ do
-Capítulo~1. Um arquivo de voz de telefone usa $f_s = 8$\,kHz e
+Capítulo~\ref{cap:musica}. Um arquivo de voz de telefone usa $f_s = 8$\,kHz e
 $b = 8$ bits: são 64\,kbit/s. Um CD usa 44,1\,kHz, 16 bits e dois
 canais: 1,41\,Mbit/s, vinte vezes mais. A pergunta deste capítulo é por
 que esses números, e não outros.
@@ -111,10 +112,10 @@ o sinal por um trem de impulsos espaçados de $T$:
          = \sum_{k} x(kT)\,\delta(t-kT).
 \]
 O trem de impulsos é periódico, então tem série de Fourier
-(Capítulo~5). Todos os seus coeficientes valem $D_n = 1/T$, e ele é
+(Capítulo~\ref{cap:serie-fourier}). Todos os seus coeficientes valem $D_n = 1/T$, e ele é
 uma soma de exponenciais $\tfrac1T\ee^{\jj n\omega_s t}$, com
 $\omega_s = 2\pi f_s$. Multiplicar $x(t)$ por uma exponencial desloca o
-espectro (Capítulo~6). Portanto,
+espectro (Capítulo~\ref{cap:transformada-fourier}). Portanto,
 \[
   X_s(\omega) = \frac{1}{T}\sum_{n=-\infty}^{\infty} X(\omega - n\omega_s):
 \]
@@ -163,10 +164,10 @@ cópia invade a vizinha, e as frequências sobrepostas se confundem.}
 \label{fig:replicas}
 \end{figure}
 
-O teorema explica os números da Seção~9.1. A voz ao telefone é
+O teorema explica os números da Seção~\ref{sec:c9-1}. A voz ao telefone é
 filtrada até cerca de 3,4\,kHz, e 8\,kHz é o dobro com folga. O ouvido
 humano escuta até uns 20\,kHz, e 44,1\,kHz é pouco mais que o dobro.
-A folga existe porque nenhum filtro é ideal (Capítulo~6): antes do ADC
+A folga existe porque nenhum filtro é ideal (Capítulo~\ref{cap:transformada-fourier}): antes do ADC
 sempre há um \emph{filtro anti-aliasing}, um passa-baixas analógico que
 remove o que está acima de $f_s/2$ \emph{antes} de amostrar. Depois de
 amostrado, não há como separar uma frequência verdadeira do seu alias.%
@@ -299,7 +300,7 @@ Um classificador de vogais não recebe as 44\,100 amostras de um
 segundo de voz: recebe poucos números que descrevem o que importa, como
 o pitch e as formantes. Escolher a base certa para representar um
 sinal com poucos coeficientes é o problema da \emph{extração de
-características}, o assunto do Capítulo~15.
+características}, o assunto do Capítulo~\ref{cap:caracteristicas}.
 \end{ponte}
 
 Por fim, uma observação que leva ao próximo capítulo. A transformada
@@ -359,8 +360,8 @@ parcial: os sinais são gerados e ouvidos, sem análise dos espectros.}
       sinal amostrado? Desenhe o espectro.
 \item Quantos bits são necessários para uma SNR de quantização de
       pelo menos 80\,dB?
-\item A vogal do Capítulo~8 tem $F_1 = 730$\,Hz e o projeto embarcado
-      do Capítulo~10 usa $T = 68{,}5\,\mu$s. Qual a frequência de
+\item A vogal do Capítulo~\ref{cap:modelagem} tem $F_1 = 730$\,Hz e o projeto embarcado
+      do Capítulo~\ref{cap:z} usa $T = 68{,}5\,\mu$s. Qual a frequência de
       Nyquist? A segunda formante, perto de 1,1\,kHz, é representada?
       \rubrica{Crédito completo exige $f_s$, a frequência de Nyquist e
       a justificativa pelo teorema da amostragem.}

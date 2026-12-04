@@ -19,7 +19,7 @@ aula, 2022}
 11.5\enspace O espectro da vogal\\[2pt]
 Exercícios}
 
-Os Capítulos 5 e 6 calcularam espectros com integrais, sobre sinais
+Os Capítulos~\ref{cap:serie-fourier} e~\ref{cap:transformada-fourier} calcularam espectros com integrais, sobre sinais
 descritos por fórmulas. A gravação da sua vogal não tem fórmula: é um
 vetor de 88\,200 números. Para ver o seu espectro, precisamos de uma
 versão de Fourier que trabalhe com uma lista finita de amostras e que
@@ -32,7 +32,7 @@ prático (FFT).
 \section{O espectro de um sinal discreto}
 % ---------------------------------------------------------------------
 
-No Capítulo~10, a transformada Z de uma sequência é
+No Capítulo~\ref{cap:z}, a transformada Z de uma sequência é
 $X(z) = \sum x[n]\,z^{-n}$, e o círculo unitário $z = \ee^{\jj\Omega}$
 corresponde ao eixo $\jj\omega$ de Laplace, onde mora Fourier. Basta
 então avaliar $X(z)$ sobre o círculo.
@@ -49,7 +49,7 @@ se relaciona com a frequência física por $\Omega = \omega T = 2\pi f/f_s$.
 Duas consequências aparecem logo. Primeiro, a DTFT é
 \emph{periódica} em $\Omega$, com período $2\pi$: dar uma volta
 completa no círculo unitário traz de volta ao mesmo ponto. É o
-espectro repetido a cada $f_s$ que o Capítulo~9 encontrou ao amostrar.
+espectro repetido a cada $f_s$ que o Capítulo~\ref{cap:amostragem} encontrou ao amostrar.
 Segundo, só a faixa $-\pi < \Omega \le \pi$ tem informação nova, e
 $\Omega = \pi$ é a frequência de Nyquist, $f_s/2$.
 
@@ -70,7 +70,7 @@ constante é a própria constante), cai com a frequência e se anula em
 $\Omega = 2\pi/3$: uma senoide com três amostras por período some
 inteira, porque a média de três pontos igualmente espaçados num ciclo é
 zero. A fase $-\Omega$ é um atraso de uma amostra. É um passa-baixas, e
-o Capítulo~13 o estuda com cuidado.
+o Capítulo~\ref{cap:fir} o estuda com cuidado.
 \end{exemplo}
 
 \figuramargem{%
@@ -91,7 +91,7 @@ A DTFT ainda tem dois problemas para o computador: soma infinitas
 amostras e produz uma função contínua de $\Omega$. Na prática, temos
 $N$ amostras e queremos $N$ números. A solução é tratar as $N$
 amostras como um período de um sinal periódico e calcular a sua série
-de Fourier, exatamente como no Capítulo~5. As frequências que cabem
+de Fourier, exatamente como no Capítulo~\ref{cap:serie-fourier}. As frequências que cabem
 num período de $N$ amostras são os $N$ pontos igualmente espaçados no
 círculo unitário, $\Omega_k = 2\pi k/N$.
 
@@ -108,7 +108,7 @@ e a inversa é $x[n] = \frac1N\sum_{k=0}^{N-1}X[k]\,W_N^{-kn}$.
 Os números $W_N^{k}$ são as $N$ raízes $N$-ésimas da unidade: os
 vértices de um polígono regular inscrito no círculo unitário. A DFT
 compara o sinal com cada uma das $N$ exponenciais que giram em passos
-de $2\pi k/N$: é a projeção do Capítulo~4, feita numa base de $N$
+de $2\pi k/N$: é a projeção do Capítulo~\ref{cap:otimizacao}, feita numa base de $N$
 vetores ortogonais.%
 \nota{Em aula usamos $X[k] = \frac1N\sum x[n]W_N^{kn}$, com o $\frac1N$
 na análise, para que $X[k]$ seja o coeficiente $D_k$ da série de
@@ -160,7 +160,7 @@ O espaçamento entre duas frequências vizinhas é a \emph{resolução},
 $\Delta f = f_s/N = 1/(NT)$: o inverso da duração do trecho analisado.
 Um segundo de gravação dá resolução de 1\,Hz; um décimo de segundo dá
 10\,Hz. Para distinguir duas notas próximas, é preciso ouvir por mais
-tempo, o mesmo compromisso entre tempo e frequência do Capítulo~6.
+tempo, o mesmo compromisso entre tempo e frequência do Capítulo~\ref{cap:transformada-fourier}.
 
 Para sinais reais, a DFT tem simetria conjugada, $X[N-k] = X[k]^*$. Os
 índices acima de $N/2$ não trazem informação nova: são as frequências
@@ -174,7 +174,7 @@ espalha energia por frequências vizinhas. É o \emph{vazamento
 espectral}. A solução é multiplicar o trecho por uma \emph{janela} que
 vai suavemente a zero nas bordas, como a de Hann,
 $w[n] = \tfrac12 - \tfrac12\cos(2\pi n/(N-1))$. As janelas voltam no
-Capítulo~13, no projeto de filtros.
+Capítulo~\ref{cap:fir}, no projeto de filtros.
 
 % ---------------------------------------------------------------------
 \section{A FFT}
@@ -214,10 +214,10 @@ segundos de resposta ao impulso, a uma música inteira.
 % ---------------------------------------------------------------------
 
 Aplicamos a DFT a um segundo da vogal ``a'' sintetizada no
-Capítulo~8, com janela de Hann (Figura~\ref{fig:espectro-vogal}).
+Capítulo~\ref{cap:modelagem}, com janela de Hann (Figura~\ref{fig:espectro-vogal}).
 Dois padrões aparecem. As linhas finas, a cada 130\,Hz, são as
 harmônicas do pitch: os pulsos das pregas vocais são periódicos, e o
-Capítulo~5 mostrou que um sinal periódico só tem energia nos múltiplos
+Capítulo~\ref{cap:serie-fourier} mostrou que um sinal periódico só tem energia nos múltiplos
 da fundamental. O \emph{envelope} que modula a altura das linhas é a
 resposta em frequência do trato vocal, $|G(\jj2\pi f)|$, com o pico em
 730\,Hz, a primeira formante. A harmônica mais forte é a de 780\,Hz,
@@ -282,7 +282,7 @@ A DFT de um segundo inteiro mistura tudo o que aconteceu naquele
 segundo. Numa música, as notas mudam; numa frase, as vogais mudam.
 Dividindo o sinal em trechos curtos e calculando uma DFT de cada um,
 obtém-se o \emph{espectrograma}: um mapa de frequência contra tempo,
-que é a partitura que a máquina lê. O Capítulo~15 constrói esse mapa e
+que é a partitura que a máquina lê. O Capítulo~\ref{cap:caracteristicas} constrói esse mapa e
 extrai dele as formantes.
 \end{ponte}
 
@@ -291,9 +291,9 @@ extrai dele as formantes.
   \item Calcule a DFT de um segundo da sua vogal ``a'', com e sem
         janela de Hann. Compare os gráficos.
   \item Meça o espaçamento entre as harmônicas e confira com o pitch
-        medido no Capítulo~5.
+        medido no Capítulo~\ref{cap:serie-fourier}.
   \item Encontre os dois primeiros picos do envelope, $F_1$ e $F_2$.
-        Compare $F_1$ com o polo que você estimou no Capítulo~8.
+        Compare $F_1$ com o polo que você estimou no Capítulo~\ref{cap:modelagem}.
   \item Repita com trechos de 0,1 e de 0,02\,s. O que acontece com as
         harmônicas e com o envelope?
 \end{enumerate}

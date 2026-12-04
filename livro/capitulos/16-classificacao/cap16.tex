@@ -20,10 +20,10 @@ distância, cálculo de formante.}{V.\,C. Parro, em aula, 2021}
 16.6\enspace O projeto: do microfone à vogal\\[2pt]
 Exercícios}
 
-O Capítulo~15 transformou cada janela de 30\,ms de voz em dois
+O Capítulo~\ref{cap:caracteristicas} transformou cada janela de 30\,ms de voz em dois
 números, $F_1$ e $F_2$. Este capítulo fecha o caminho: dado um ponto
 novo no plano $F_1 \times F_2$, qual vogal ele é? A resposta usa só o
-que já sabemos de vetores (Capítulo~4): distâncias, médias e uma
+que já sabemos de vetores (Capítulo~\ref{cap:otimizacao}): distâncias, médias e uma
 matriz. É aprendizado de máquina na sua forma mais transparente, em que
 cada passo pode ser feito à mão e cada erro tem uma explicação.
 
@@ -113,7 +113,7 @@ estiver mais perto,
   \qquad
   \lVert \mathbf{d} \rVert = \sqrt{d_1^2 + d_2^2}.
 \]
-É a distância euclidiana, a norma do Capítulo~4. A fronteira entre
+É a distância euclidiana, a norma do Capítulo~\ref{cap:otimizacao}. A fronteira entre
 duas vogais é a mediatriz do segmento que liga os seus centros, e o
 plano fica dividido em cinco regiões poligonais.
 
@@ -321,7 +321,7 @@ Ele é feito em quatro etapas, e cada uma usa a anterior.
         cantadas perto de 440\,Hz (ou uma ou duas oitavas abaixo). O
         pitch de cada gravação é medido por autocorrelação, e só entram
         no conjunto as que satisfazem $|f_0 - 440| < \text{limiar}$, ou
-        o mesmo critério em cents (Seção~15.6).
+        o mesmo critério em cents (Seção~\ref{sec:c15-6}).
   \item \textbf{Classificação.} Os formantes $F_1$ e $F_2$ das
         gravações aceitas formam o conjunto da turma, separado em
         treino e teste por falante. As vogais são classificadas pela
@@ -362,7 +362,7 @@ vogais, onde a votação mistura duas vogais verdadeiras. O preço da
 suavização é exatamente esse: as transições ficam menos nítidas, e
 uma vogal mais curta que três janelas (45\,ms) seria apagada. É o
 mesmo compromisso entre ruído e resolução da média móvel do
-Capítulo~13, agora aplicado a rótulos.
+Capítulo~\ref{cap:fir}, agora aplicado a rótulos.
 \end{exemplo}
 
 \begin{arte}[O computador que cantou]
@@ -389,7 +389,7 @@ matriz de confusão para saber onde se erra.
 
 \begin{noestudio}[O mapa das vogais da turma]
 \begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
-  \item Reúna as gravações da turma (Capítulo~15) e meça $F_1$ e
+  \item Reúna as gravações da turma (Capítulo~\ref{cap:caracteristicas}) e meça $F_1$ e
         $F_2$ de cada vogal de cada pessoa.
   \item Desenhe o mapa da turma como a Figura~\ref{fig:vogais}, com as
         elipses de dois desvios. Compare com o conjunto de Peterson e

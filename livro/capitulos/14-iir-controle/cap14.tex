@@ -19,7 +19,7 @@ instável.}{V.\,C. Parro, em aula, 2022}
 14.5\enspace O controlador digital\\[2pt]
 Exercícios}
 
-Os filtros FIR do Capítulo~13 olham só para a entrada. Os filtros
+Os filtros FIR do Capítulo~\ref{cap:fir} olham só para a entrada. Os filtros
 deste capítulo olham também para a própria saída: cada valor calculado
 volta para dentro do cálculo do próximo. Essa realimentação dá a eles
 memória longa com pouco custo, e é o que permite um ressonador, como o
@@ -54,7 +54,7 @@ Com $a = 0{,}9$, ela faz o trabalho de uma média móvel de umas dez
 amostras, mas com uma multiplicação e uma soma, em vez de dez. A
 resposta ao impulso é $(1-a)a^n$, uma exponencial que nunca termina:
 as amostras antigas nunca são esquecidas de todo, só pesam cada vez
-menos. É o RC discretizado do Capítulo~12, e é como muitos sensores
+menos. É o RC discretizado do Capítulo~\ref{cap:continuo-discreto}, e é como muitos sensores
 digitais suavizam as suas leituras.
 
 A comparação com o FIR resume a escolha de projeto:
@@ -127,12 +127,12 @@ estreito, e ganho perto de 1 no resto.}
 Retire os zeros do notch e deixe só os polos, em $r\,\ee^{\pm\jj\Omega_0}$.
 O filtro passa a \emph{reforçar} a frequência $\Omega_0$, em vez de
 cortá-la: é um \emph{ressonador}, e o seu ganho no pico é tanto maior
-quanto mais perto de 1 estiver $r$. A vogal do Capítulo~10 é
+quanto mais perto de 1 estiver $r$. A vogal do Capítulo~\ref{cap:z} é
 exatamente isso, com $r = 0{,}96$ e $\Omega_0 = \pi/10$.
 
 Levando $r$ a 1, os polos tocam o círculo e o ressonador vira um
 \emph{oscilador}: um único impulso o põe para tocar, e ele não para
-mais. O Capítulo~10 construiu assim o gerador de 60\,Hz. Os três
+mais. O Capítulo~\ref{cap:z} construiu assim o gerador de 60\,Hz. Os três
 regimes, com o mesmo ângulo e raios $0{,}96$, $1$ e $1{,}03$, são os da
 Figura~10.1: o som que morre, o que se sustenta e o que explode.
 
@@ -197,7 +197,7 @@ aparece quando o controlador é digital.
 Um microcontrolador mede $y$ a cada $T$ segundos, calcula $u$ e o
 segura até a próxima medida, com o segurador de ordem zero. A
 discretização que respeita o segurador é a equivalência ao degrau do
-Capítulo~12. Para $G(s) = 1/(s-1)$, ela dá
+Capítulo~\ref{cap:continuo-discreto}. Para $G(s) = 1/(s-1)$, ela dá
 \[
   G(z) = \frac{\ee^{T} - 1}{z - \ee^{T}},
 \]
@@ -214,7 +214,7 @@ No contínuo, qualquer $K>1$ servia. No digital, há também um
 \emph{limite superior}. Com $T = 0{,}1$\,s, ele vale 20: um ganho alto
 demais faz o controlador corrigir em excesso, a saída troca de sinal a
 cada amostra e a oscilação cresce (Figura~\ref{fig:controle}). O
-atraso de meio período do segurador, que o Capítulo~9 apontou, é o
+atraso de meio período do segurador, que o Capítulo~\ref{cap:amostragem} apontou, é o
 responsável. Amostrar mais rápido afasta o limite; amostrar devagar o
 aproxima.
 
