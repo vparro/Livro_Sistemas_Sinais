@@ -241,6 +241,40 @@ snr = 10*np.log10(np.mean(x**2)/np.mean((x - xq)**2))
 \notacodigo{codigo/octave-matlab/\allowbreak cap12-amostragem-quantizacao/\allowbreak aliasing\_quantizacao.m\\[2pt]
 codigo/python/\allowbreak cap12-amostragem-quantizacao/\allowbreak aliasing\_quantizacao.py}
 
+\begin{figure}[ht]
+\centering
+\fotomissao{ccd_plato.jpg}{0.6\linewidth}{um detector CCD}{}
+\caption{Um detector CCD sobre a mesa óptica do laboratório. Cada
+pixel acumula os elétrons liberados pelos fótons que o atingem, e um
+conversor transforma essa carga em número. {\color{cinza}\footnotesize
+Crédito: a confirmar.}}
+\label{fig:ccd}
+\end{figure}
+
+\begin{estudodecaso}[Quantos bits tem uma estrela?]
+\caso{O problema.} O PLATO vai observar centenas de milhares de estrelas
+com 26 câmeras, cada uma com quatro detectores CCD como o da
+Figura~\ref{fig:ccd}, procurando quedas de brilho de algumas partes em
+cem mil. Cada pixel acumula carga e, ao fim de cada exposição, um
+conversor transforma essa carga em número. Quantos bits são
+necessários?
+
+\caso{A equação escondida.} A luz já chega quantizada: o detector conta
+elétrons, um a um. E a contagem tem ruído próprio, o \emph{ruído de
+fóton}: se a média é $N$ elétrons, a flutuação típica é $\sqrt N$. Com
+$N = 10^{5}$, a flutuação é de cerca de 300 elétrons. Um degrau de
+quantização muito menor do que isso não melhora a medida; um degrau
+muito maior acrescenta um ruído que a estrela não tem.
+
+\caso{O que se ganha ao ouvi-lo.} A pergunta ``quantos bits?'' deixa de
+ser de catálogo e passa a ser de projeto: escolhe-se $\Delta$ para que
+o ruído de quantização, $\Delta/\sqrt{12}$, fique abaixo dos ruídos que
+não se podem evitar. É a mesma conta da SNR desta seção, com fótons no
+lugar de volts. O gêmeo digital das câmeras do PLATO
+(Capítulo~\ref{cap:instrumento}) reproduz essa cadeia, do fóton ao
+número, para testar o software antes do voo.
+\end{estudodecaso}
+
 % ---------------------------------------------------------------------
 \section{De volta ao contínuo}
 % ---------------------------------------------------------------------

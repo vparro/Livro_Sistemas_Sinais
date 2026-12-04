@@ -46,3 +46,15 @@ Ao colocar o arquivo aqui com o nome abaixo, o livro troca o quadro reservado pe
 | andes.jpg | 8 | https://eso.org/public/images/HIRES-1 (arquivo grande: https://cdn.eso.org/images/large/HIRES-1.jpg) |
 | plato_shaker.jpg | 11 | https://www.esa.int/ESA_Multimedia/Images/2023/06/Plato_on_the_QUAD_shaker |
 | corot.jpg | 14 | foto de integração do CoRoT enviada pelo autor; crédito e licença a confirmar (Wikimedia Commons) |
+
+## Segundo lote (enviado pelo autor)
+
+| arquivo | cap. | origem e licença |
+|---|---|---|
+| corot_saa.jpg | 2 | mapa de impactos de partículas a bordo do CoRoT (Anomalia do Atlântico Sul); original de baixa resolução, ampliado 4×; crédito a confirmar |
+| veritas.jpg | 4 | concepção artística da VERITAS, NASA/JPL-Caltech (domínio público) |
+| ccd_plato.jpg | 12 | detector CCD na mesa óptica; crédito a confirmar |
+| gmt_celula.jpg | 17 | espelho do GMT na célula de suporte; GMTO Corporation (uso educacional) |
+
+Os gráficos de PSF (cap. 5), cosinor (cap. 7) e trânsito (cap. 14) foram
+redesenhados com dados sintéticos: `codigo/python/figuras/casos.py`.

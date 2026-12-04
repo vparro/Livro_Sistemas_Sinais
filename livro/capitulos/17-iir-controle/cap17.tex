@@ -190,6 +190,40 @@ teorema do valor final, a saída para uma referência degrau tende a
 $K/(K-1)$, não a 1. Com $K=10$, sobra 11\,\% de erro. O segundo
 aparece quando o controlador é digital.
 
+\begin{figure}[ht]
+\centering
+\fotomissao{gmt_celula.jpg}{0.72\linewidth}{um espelho do GMT na célula de suporte}{https://giantmagellan.org}
+\caption{Um dos espelhos de 8,4\,m do Telescópio Gigante Magalhães
+(GMT) na célula de suporte, durante testes no laboratório de espelhos
+da Universidade do Arizona. Os cilindros amarelos sob a estrutura são
+atuadores que empurram e puxam o vidro por trás. {\color{cinza}\footnotesize
+Crédito: GMTO Corporation (uso educacional).}}
+\label{fig:gmt-celula}
+\end{figure}
+
+\begin{estudodecaso}[Um espelho que nunca para de ser corrigido]
+\caso{O problema.} Cada espelho primário do GMT pesa cerca de 17
+toneladas e precisa manter a forma com erro de uma fração do
+comprimento de onda da luz, enquanto o telescópio se inclina, o vento
+sopra e a temperatura muda ao longo da noite. Nenhuma estrutura é
+rígida o bastante para isso sozinha.
+
+\caso{A equação escondida.} A solução é a malha da
+Figura~\ref{fig:malha}. Um sensor mede a forma da frente de onda,
+o controlador compara com a forma desejada, e dezenas de atuadores,
+os cilindros amarelos da Figura~\ref{fig:gmt-celula}, corrigem o
+espelho. É a \emph{óptica ativa}. O espelho sem controle não é
+instável como o $G(s)$ desta seção, mas é sensível demais: a
+realimentação faz o papel da rigidez que o vidro não tem.
+
+\caso{O que se ganha ao ouvi-lo.} Os mesmos dois preços aparecem: o
+erro em regime e o atraso do controlador digital. E aparece uma
+terceira lição, de software: um telescópio desses deve operar por
+cinquenta anos, e o controlador será reescrito algumas vezes nesse
+tempo. O modelo do sistema, a $G(s)$, é o que sobrevive às trocas de
+linguagem e de computador.
+\end{estudodecaso}
+
 % ---------------------------------------------------------------------
 \section{O controlador digital}
 % ---------------------------------------------------------------------

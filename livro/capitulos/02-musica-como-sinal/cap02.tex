@@ -279,6 +279,38 @@ um sensor.
 passeios aleatórios de 1000 passos. As linhas tracejadas marcam
 $\pm\sqrt{n}$.}
 
+\begin{figure}[ht]
+\centering
+\fotomissao{corot_saa.jpg}{0.7\linewidth}{a Anomalia do Atlântico Sul}{}
+\caption{Taxa de impactos de partículas medida a bordo do CoRoT, em
+função da longitude e da latitude, com o traço das órbitas em amarelo.
+A mancha vermelha sobre a América do Sul é a Anomalia do Atlântico Sul.
+{\color{cinza}\footnotesize Crédito: a confirmar (equipe CoRoT/CNES).}}
+\label{fig:corot-saa}
+\end{figure}
+
+\begin{estudodecaso}[Ruído que vem do espaço]
+\caso{O problema.} Sobre o Brasil, o campo magnético da Terra é mais
+fraco do que em qualquer outro lugar, e os cinturões de radiação descem
+até a altitude dos satélites. É a \emph{Anomalia do Atlântico Sul}.
+Cada vez que o CoRoT a atravessava, prótons atingiam os detectores e
+deixavam picos espúrios na medida de brilho das estrelas
+(Figura~\ref{fig:corot-saa}).
+
+\caso{A equação escondida.} Esse ruído não se parece com o chiado
+térmico desta seção. Ele é \emph{impulsivo}: quase sempre zero, de vez
+em quando enorme, e concentrado em certos trechos de cada órbita. A
+média e a variância descrevem mal um ruído assim, e um filtro que só
+corta frequências também o remove mal.
+
+\caso{O que se ganha ao ouvi-lo.} Saber de onde vem o ruído é saber
+como tratá-lo. Como o satélite sabe onde está, os trechos dentro da
+anomalia podem ser marcados e descartados, ou tratados com filtros
+que ignoram valores extremos, como a mediana. Ruído, aqui, também é
+informação: o mapa da figura é uma medida do campo magnético da Terra
+feita por um telescópio que procurava planetas.
+\end{estudodecaso}
+
 % ---------------------------------------------------------------------
 \section{Uma família de sinais}
 % ---------------------------------------------------------------------

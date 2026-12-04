@@ -305,6 +305,37 @@ $H(\omega)$ é quase zero, a divisão amplifica o ruído sem limite. Toda
 deconvolução real é um compromisso entre recuperar o sinal e não
 amplificar o ruído.
 
+Um telescópio também convolui. A imagem de uma estrela deveria ser um
+ponto, mas sai espalhada: a imagem de um ponto é a \emph{função de
+espalhamento de ponto}, ou PSF, e ela é a resposta ao impulso do
+instrumento. No CoRoT, a imagem das estrelas era desfocada de propósito
+(Figura~\ref{fig:psf-corot}): espalhar a luz por muitos pixels evita
+saturar o detector e torna a medida menos sensível às pequenas
+diferenças entre um pixel e outro. Para medir o brilho, não é preciso
+desfazer a convolução, basta somar todos os pixels da mancha. Para
+saber se uma segunda estrela, vizinha, contamina a medida, é preciso
+conhecer $h$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.68\linewidth, height=0.4\linewidth, xmin=0, xmax=42, ymin=-0.05, ymax=1.25, xtick={10,20,30},
+  xlabel={linha do detector (pixels)}, ylabel={intensidade}, ytick={0,1},
+  legend style={font=\sffamily\scriptsize, draw=none, at={(1.0,0.97)}, anchor=north east}]
+  \addplot[cinza!70, const plot mark mid, line width=0.6pt, mark=*, mark size=1pt]
+    table[x=r,y=med] {capitulos/05-convolucao/figuras/psfmed.dat};
+  \addplot[sinal, line width=1pt] table[x=r,y=modelo] {capitulos/05-convolucao/figuras/psf.dat};
+  \legend{medida por pixel, retângulo $*$ gaussiana}
+\end{axis}
+\end{tikzpicture}
+\caption{Perfil de uma estrela desfocada ao longo de uma coluna do
+detector. A forma é um retângulo (a pupila desfocada) convoluído com
+uma gaussiana (o borrão da óptica e do detector): uma convolução que
+se vê a olho nu. Curvas sintéticas, redesenhadas a partir de um perfil
+medido no CoRoT.}
+\label{fig:psf-corot}
+\end{figure}
+
 \begin{noestudio}[A sua vogal numa catedral]
 \begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
   \item Grave uma palma num ambiente reverberante (uma escada, um

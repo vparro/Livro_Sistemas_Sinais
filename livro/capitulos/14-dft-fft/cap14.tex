@@ -183,6 +183,33 @@ Capítulo~\ref{cap:fir}, no projeto de filtros.
 \label{fig:corot}
 \end{figure}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=6mm, xticklabels at=edge bottom},
+  livro, axis lines=left, width=0.8\linewidth, xmin=-0.005, xmax=0.005,
+  scaled x ticks=false, xtick={-0.004,-0.002,0,0.002,0.004},
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3}]
+\nextgroupplot[height=0.42\linewidth, ymin=0.977, ymax=1.007, ylabel={fluxo normalizado},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3},
+  ytick={0.98,0.99,1.00}]
+  \addplot[only marks, mark=*, mark size=0.35pt, cinza!70] table[x=p,y=fluxo] {capitulos/14-dft-fft/figuras/transito.dat};
+  \addplot[sinal, line width=1.1pt] table[x=p,y=modelo] {capitulos/14-dft-fft/figuras/transito.dat};
+\nextgroupplot[height=0.22\linewidth, ymin=-0.007, ymax=0.007, ylabel={resíduo}, scaled y ticks=false,
+  xlabel={fase orbital}, ytick={-0.005,0,0.005},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=3}]
+  \addplot[only marks, mark=*, mark size=0.35pt, cinza!70] table[x=p,y=resid] {capitulos/14-dft-fft/figuras/transito.dat};
+  \draw[destaque, dashed] (axis cs:-0.005,0) -- (axis cs:0.005,0);
+\end{groupplot}
+\end{tikzpicture}
+\caption{Um trânsito planetário: muitas órbitas dobradas sobre a mesma
+fase. No alto, as medidas (cinza) e o modelo ajustado (azul), com a
+queda de 1,6\,\% e o fundo arredondado pelo escurecimento da borda da
+estrela. Embaixo, os resíduos: se o modelo é bom, sobra só ruído, sem
+forma. Dados sintéticos, no estilo das curvas publicadas da missão.}
+\label{fig:transito}
+\end{figure}
+
 \begin{estudodecaso}[A sombra de um planeta]
 \caso{O problema.} Quando um planeta passa na frente da sua estrela, o
 brilho dela cai um pouco, durante algumas horas, a cada órbita. O
