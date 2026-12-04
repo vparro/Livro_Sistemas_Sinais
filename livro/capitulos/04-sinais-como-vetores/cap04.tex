@@ -20,8 +20,9 @@ consigo pensar em algoritmo.}{V.\,C. Parro, em aula, 2021}
 4.4\enspace Um termo de cada vez\\
 4.5\enspace Por que só frequências inteiras?\\
 4.6\enspace Duas variáveis: a tigela\\
-4.7\enspace Base, análise e síntese\\
-4.8\enspace Ortogonalidade na tecnologia\\[2pt]
+4.7\enspace Fourier já era aprendizado de máquina\\
+4.8\enspace Base, análise e síntese\\
+4.9\enspace Ortogonalidade na tecnologia\\[2pt]
 Exercícios}
 
 Este capítulo começa com uma pergunta de desenho: \emph{qual sinal
@@ -32,6 +33,12 @@ resposta, escrever isso como um número a minimizar, olhar como esse
 número varia, achar o mínimo e conferir o resultado. Cada passo vira
 uma seção, e quase todas têm uma figura, porque a forma da função de
 erro diz mais do que a conta.
+
+Vale dizer logo uma provocação: o que vamos fazer é \emph{aprendizado
+de máquina}. Há uma função de perda, há parâmetros, há dados e há um
+procedimento que ajusta os parâmetros aos dados. Hoje chamamos isso de
+treinar um modelo; Gauss, há mais de duzentos anos, chamava de mínimos
+quadrados. O princípio do ajuste é o mesmo, e foi rebatizado.
 
 No caminho aparece uma ideia que acompanha o livro inteiro. O
 coeficiente que minimiza o erro é também uma medida de
@@ -488,6 +495,72 @@ O mesmo roteiro volta no ajuste da exponencial da vogal, na predição
 linear e no projeto de filtros.
 
 % ---------------------------------------------------------------------
+\section{Fourier já era aprendizado de máquina}
+% ---------------------------------------------------------------------
+
+Leia de novo os seis passos com o vocabulário de hoje. Escolhemos um
+modelo, uma soma ponderada de funções fixas. Definimos uma função de
+perda, o erro quadrático. Ajustamos os pesos aos dados até a perda
+parar de cair. Medimos o erro que sobrou. Se a Seção~4.6 aparecesse
+num curso de ciência de dados, ninguém estranharia o título
+``treinando um modelo linear''. A Tabela~\ref{tab:fourier-ml} faz a
+tradução, termo a termo.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.46\linewidth}p{0.46\linewidth}@{}}
+\toprule
+\textbf{Neste capítulo} & \textbf{Em aprendizado de máquina}\\
+\midrule
+sinal $g(t)$ amostrado & dados de treino\\
+base $\cos t, \cos 2t, \dots$ & atributos (\emph{features})\\
+coeficientes $c_n$ & pesos, parâmetros do modelo\\
+energia do erro $\int[g-\sum c_n x_n]^2\dd t$ & função de perda (erro quadrático)\\
+busca na grade & busca em grade (\emph{grid search})\\
+derivada igual a zero & equações normais, gradiente nulo\\
+um coeficiente de cada vez & descida por coordenadas\\
+erro que sobra, 9,9\,\% & perda de treino, resíduo\\
+base ortogonal & atributos descorrelacionados\\
+\bottomrule
+\end{tabular}
+\caption{O mesmo algoritmo com dois vocabulários.}
+\label{tab:fourier-ml}
+\end{table}
+
+A tradução tem uma consequência prática. Quem entendeu por que a base
+ortogonal resolve o problema em dois passos e a não ortogonal anda em
+zigue-zague entendeu por que, em aprendizado de máquina, atributos
+muito correlacionados atrapalham o treino e tornam os pesos instáveis.
+É a mesma tigela inclinada da Figura~\ref{fig:tigela}. O que muda de
+uma área para outra é o nome, a escala dos dados e o poder de
+computação; a geometria é a mesma.
+
+Há também uma diferença que não pode ser esquecida. Em Fourier, a base
+foi escolhida por nós, por razões físicas: senos e cossenos são os
+modos naturais de vibração de uma corda. Num modelo
+treinado com milhões de pesos, a escolha dos atributos fica escondida,
+e o modelo pode se ajustar muito bem a uma correlação sem qualquer
+relação de causa. O classificador de vogais do Capítulo~16 retoma
+essa discussão: lá, a arquitetura é desenhada à mão, atributo por
+atributo, justamente para que cada número tenha um significado
+físico.
+
+\begin{historia}[Gauss, Legendre e os mínimos quadrados]
+Em 1\textordmasculine{} de janeiro de 1801, Giuseppe Piazzi descobriu
+Ceres e conseguiu acompanhá-lo por poucas semanas antes que se perdesse
+no brilho do Sol. Com aquelas poucas observações, o jovem Carl Friedrich
+Gauss (1777--1855) calculou a órbita, e no fim daquele ano Ceres foi
+reencontrado perto de onde ele previu. O método por trás do cálculo,
+escolher os parâmetros que minimizam a soma dos quadrados dos erros, foi
+publicado primeiro por Adrien-Marie Legendre, em 1805; Gauss o
+publicou em 1809 e afirmou usá-lo desde 1795, o que gerou uma disputa de
+prioridade famosa. Fourier apresentou sua memória sobre o calor em 1807,
+em Paris, no mesmo ambiente. O ajuste de modelos por mínimos quadrados
+tem, portanto, mais de dois séculos.
+\end{historia}
+
+% ---------------------------------------------------------------------
 \section{Base, análise e síntese}
 % ---------------------------------------------------------------------
 
@@ -646,6 +719,9 @@ reais. Em branco: não respondeu.}
 \begin{itemize}
   \item Um algoritmo de ajuste começa por um objetivo: aqui, a energia
         do erro, $\int [g - c\,x]^2\dd t$.
+  \item Fourier é um ajuste por mínimos quadrados, e mínimos quadrados
+        é o princípio de boa parte do aprendizado de máquina: função de
+        perda, pesos, dados.
   \item Com uma variável, o erro é uma parábola; o fundo está em
         $c = \int g\,x\dd t/\int x^2\dd t$, a projeção.
   \item O numerador é a correlação entre os sinais: mede semelhança,
