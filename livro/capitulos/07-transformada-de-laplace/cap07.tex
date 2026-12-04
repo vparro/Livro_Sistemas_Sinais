@@ -440,6 +440,38 @@ oscilação morre duas vezes mais rápido. Fourier mostra o regime
 permanente; Laplace mostra também o transitório. Quando os polos estão
 à esquerda, temos as duas visões ao mesmo tempo.
 
+A Figura~\ref{fig:painel-rlc1hz} junta tudo no painel que apresentamos
+na Seção~\ref{sec:seis-vistas}. Compare com o RLC de $R=L=C=1$: os
+polos subiram para perto de $\pm\jj 6{,}28$ e se aproximaram do eixo, o
+pico ficou alto e estreito, e no plano $z$ os polos encostaram no
+círculo. Os seis quadros mudaram juntos, porque mudou o sistema.
+
+\begin{figure}[tbp]
+\painelassinatura{dados=capitulos/07-transformada-de-laplace/figuras/painel-rlc1hz,
+  amostras=0, tmax=12, hmin=-6.5, hmax=6.5, wmax=12, magmax=11, smin=-8, smax=8,
+  ht={h(t)\approx 6{,}29\,\ee^{-0{,}314t}\sin(6{,}28\,t)},
+  edo={LC\,\ddot v_C + RC\,\dot v_C + v_C = v_i},
+  hs={H(s)\approx\frac{39{,}5}{s^2+0{,}628\,s+39{,}5}},
+  hjw={|H|_{\max}\approx 10\ \text{em}\ 1\,\text{Hz}},
+  hz={H(z)=\frac{0{,}096\,z}{z^2-1{,}873\,z+0{,}969}},
+  polos s={(-0.3142,6.2755) (-0.3142,-6.2755)},
+  polos z={(0.9364,0.3038) (0.9364,-0.3038)}, zeros z={(0,0)},
+  r tempo={Oscila a 1\,Hz e demora a morrer: o envelope cai a um terço
+    a cada 3,2\,s.},
+  r edo={$L=10$\,H, $R=6{,}28\,\Omega$, $C=2{,}53$\,mF.},
+  r laplace={Os coeficientes do denominador são $2\sigma$ e
+    $\omega_0^2$: decaimento e frequência.},
+  r polos={Muito perto do eixo $\jj\omega$: pouco amortecimento,
+    ressonância forte.},
+  r fourier={Pico estreito em $\omega=6{,}28$\,rad/s, com banda de
+    0,1\,Hz.},
+  r z={Com $T=0{,}05$\,s, $|z|=0{,}984$: quase no círculo, a
+    oscilação persiste por muitas amostras.}}
+\caption{O RLC de 1\,Hz no painel-assinatura. Compare com a
+Figura~\ref{fig:painel-rlc}.}
+\label{fig:painel-rlc1hz}
+\end{figure}
+
 \begin{papelcodigo}[O RLC pelos dois lados]
 Polos e resposta ao impulso por frações parciais, e o pico de
 ressonância com $s=\jj\omega$. Só funções básicas, sem pacotes.\par\medskip

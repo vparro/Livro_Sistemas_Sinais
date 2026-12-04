@@ -16,7 +16,8 @@ notas de aula}
 2.3\enspace Invariância, memória e causalidade\\
 2.4\enspace Caixa preta, cinza e branca\\
 2.5\enspace O primeiro sistema: o circuito RC\\
-2.6\enspace O computador como simulador\\[2pt]
+2.6\enspace O mesmo circuito em seis vistas\\
+2.7\enspace O computador como simulador\\[2pt]
 Exercícios}
 
 Entre a voz de quem canta e o ouvido de quem escuta, a música passa por
@@ -235,6 +236,95 @@ tempo de o capacitor acompanhar; uma variação lenta, sim. O RC deixa
 passar as frequências baixas e atenua as altas: é um passa-baixas, com
 frequência de corte $\omega_c = 1/RC$. O Capítulo~6 dá a forma exata
 dessa atenuação, e o Capítulo~7 explica o transitório.
+
+% ---------------------------------------------------------------------
+\section{O mesmo circuito em seis vistas}
+\label{sec:seis-vistas}
+% ---------------------------------------------------------------------
+
+Acrescente ao RC um indutor $L$ em série. A corrente agora tem inércia:
+o indutor resiste a variações, o capacitor guarda carga, e a energia
+passa de um para o outro como numa corda que vibra. A lei das tensões
+de Kirchhoff dá
+\[
+  LC\,\ddot y(t) + RC\,\dot y(t) + y(t) = x(t),
+\]
+e com $R = 1\,\Omega$, $L = 1$\,H e $C = 1$\,F, valores escolhidos só
+para deixar as contas limpas,
+\[
+  \ddot y + \dot y + y = x .
+\]
+Este é o exemplo emblemático do livro. Se ele for bem entendido, quase
+tudo o que vem depois é variação sobre o mesmo tema: a vogal, a caixa
+de um violino e o filtro digital são, cada um à sua maneira, este
+circuito.
+
+A Figura~\ref{fig:painel-rlc} mostra o circuito de seis maneiras. Este
+painel vai voltar em vários capítulos, sempre na mesma ordem e sempre
+começando pelo \emph{tempo}, porque é o tempo que os sentidos
+percebem: um som que oscila e morre, um ponteiro que balança e para.
+Cada um dos outros quadros é um modelo matemático do mesmo
+comportamento, e cada um revela alguma coisa que os outros escondem.
+
+\begin{figure}[tbp]
+\painelassinatura{dados=capitulos/02-sistemas/figuras/painel-rlc,
+  tmax=14, hmin=-0.3, hmax=0.75, wmax=3, magmax=1.35, smin=-1.5, smax=1.5,
+  ht={h(t)=\tfrac{2}{\sqrt3}\,\ee^{-t/2}\sin\bigl(\tfrac{\sqrt3}{2}t\bigr)},
+  edo={\ddot y + \dot y + y = x},
+  hs={H(s) = \frac{1}{s^2 + s + 1}},
+  hjw={H(\jj\omega)=\frac{1}{1-\omega^2+\jj\omega}},
+  hz={H(z)=\frac{0{,}189\,z}{z^2-1{,}414\,z+0{,}607}},
+  polos s={(-0.5,0.866) (-0.5,-0.866)},
+  polos z={(0.7069,0.3268) (0.7069,-0.3268)}, zeros z={(0,0)},
+  r tempo={O que se percebe: oscila com período
+    $2\pi/0{,}866\approx7{,}3$\,s e morre com o envelope $\ee^{-t/2}$.},
+  r edo={A física: $\ddot y$ vem do indutor, $\dot y$ do resistor,
+    $y$ do capacitor. Cada termo é um componente.},
+  r laplace={Derivar vira multiplicar por $s$: a equação diferencial
+    vira uma fração de polinômios.},
+  r polos={$-0{,}5$ é o decaimento, $\pm0{,}866$ a oscilação. Polos
+    à esquerda (área azul): o sistema é estável.},
+  r fourier={Pico de 1,15 em $\omega=0{,}707$: o circuito prefere uma
+    frequência. É um filtro.},
+  r z={Amostrando $h(t)$ a cada $T=0{,}5$\,s (pontos cinza no
+    tempo), os polos vão para dentro do círculo: $|z|=\ee^{-0{,}25}$.}}
+\caption{O painel-assinatura do livro: o RLC com $R=L=C=1$ em seis
+vistas. O tempo vem primeiro; cada quadro seguinte é um modelo do mesmo
+comportamento e diz o que revela.}
+\label{fig:painel-rlc}
+\end{figure}
+
+Por enquanto, só o primeiro e o segundo quadros podem ser lidos por
+inteiro. Os outros são um mapa do livro. Laplace transforma a equação
+numa fração no Capítulo~7; os polos que saem dela explicam, no
+Capítulo~8, por que a resposta oscila e por que morre. Fourier mostra o
+pico de ressonância no Capítulo~6, e a transformada Z leva o mesmo
+circuito para dentro do computador no Capítulo~10. Volte a esta figura
+ao fim de cada um desses capítulos: a cada volta, um quadro a mais
+fará sentido.
+
+Repare desde já em duas coincidências que não são coincidências. O
+$-0{,}5$ dos polos é o mesmo $-t/2$ do envelope em $h(t)$, e o
+$0{,}866$ dos polos é a frequência da oscilação. Os números se repetem
+de quadro em quadro porque são o mesmo sistema escrito em línguas
+diferentes.
+
+\begin{papelcodigo}[O painel]
+O mesmo script gera os dados de qualquer painel do livro a partir de
+$H(s)$: polos e resíduos, $h(t)$, $|H(\jj\omega)|$ e $H(z)$ por
+invariância ao impulso.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+num = 1;  den = [1 1 1];  T = 0.5;   % H(s) = 1/(s^2+s+1)
+p = roots(den)                       % -0.5 +- 0.866j
+r = polyval(num,p)./polyval(polyder(den),p);
+t = linspace(0, 14, 401);
+h = real(sum(r .* exp(p*t), 1));     % h(t)
+pz = exp(p*T)                        % |z| = 0.7788
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak painel/\allowbreak painel.m\\[2pt]
+codigo/python/\allowbreak painel/\allowbreak painel.py}
 
 % ---------------------------------------------------------------------
 \section{O computador como simulador}
