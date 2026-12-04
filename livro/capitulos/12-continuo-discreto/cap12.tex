@@ -1,0 +1,327 @@
+% =====================================================================
+%  Capitulo 12 -- Do continuo ao discreto
+%  Base: slides ETE204_Aula_04_2026_2S (mapeamento s -> z) e
+%  ECM307_Transformada_Z_Aula_02 (trapezios, bilinear, distorcao);
+%  manuscritos Aula 12 (oscilador 100 Hz, fs = 4 kHz), ECM307 aula 13
+%  (mapeamento, ZOH) e ECM307 relacao discreto-continuo.
+% =====================================================================
+\chapter{Do contínuo ao discreto}
+\label{cap:continuo-discreto}
+
+\epigrafe{Por que as frequências são diferentes? A bilinear comprime o
+eixo de frequências contínuas.}{V.\,C. Parro, notas de aula, 2026}
+
+\nestecapitulo{%
+12.1\enspace O mapa $z = \ee^{sT}$\\
+12.2\enspace Três caminhos para discretizar\\
+12.3\enspace O RC vira filtro digital\\
+12.4\enspace Um oscilador, três resultados\\
+12.5\enspace O segurador e o controle\\[2pt]
+Exercícios}
+
+Quase todo projeto de engenharia começa no contínuo. O circuito, a
+suspensão, o trato vocal: a física é escrita com derivadas, e a
+intuição é treinada com Laplace. Mas o produto final roda num
+processador, que só conhece recorrências. Este capítulo é a ponte
+entre os dois mundos: como transformar um $G(s)$ projetado no papel num
+$G(z)$ que o computador executa, e o que se perde em cada caminho.
+
+O Capítulo~2 já deu um aviso. Simulando o RC por Euler com um passo
+grande demais, a simulação explode, embora o circuito real seja
+perfeitamente estável. Discretizar não é um detalhe de implementação: a
+escolha do método pode mudar a estabilidade, a frequência e o ganho do
+sistema.
+
+% ---------------------------------------------------------------------
+\section{O mapa \texorpdfstring{$z = \ee^{sT}$}{z = exp(sT)}}
+% ---------------------------------------------------------------------
+
+O Capítulo~10 mostrou que amostrar um sinal leva cada polo $p$ de
+Laplace ao polo $\ee^{pT}$ de Z. Com $s = \sigma + \jj\omega$,
+\[
+  z = \ee^{sT} = \ee^{\sigma T}\,\ee^{\jj\omega T},
+  \qquad |z| = \ee^{\sigma T}, \qquad \angle z = \omega T .
+\]
+Por exemplo, $G(s) = 1/(s^2+3s+2)$ tem polos em $-1$ e $-2$. Com
+$T = 0{,}1$\,s, eles vão para $\ee^{-0{,}1} = 0{,}905$ e
+$\ee^{-0{,}2} = 0{,}819$, dentro do círculo unitário, como deve ser.
+
+O mapa tem uma propriedade importante: ele \emph{não} é um a um. Os
+pontos $s$ e $s + \jj\,2\pi/T$ vão para o mesmo $z$, porque
+$\ee^{\jj2\pi} = 1$. O plano $s$ fica dividido em faixas horizontais de
+altura $2\pi/T = \omega_s$, e cada faixa é enrolada sobre o plano $z$
+inteiro (Figura~\ref{fig:faixas}). A faixa central,
+$-\omega_s/2 < \omega \le \omega_s/2$, é a \emph{faixa de Nyquist}. Um
+polo fora dela cai em cima de um polo de dentro: é o aliasing do
+Capítulo~9, agora visto pelos polos.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \fill[verde!10] (-2.6,-1) rectangle (0,1);
+  \fill[ambar!10] (-2.6,1) rectangle (0,3);
+  \fill[ambar!10] (-2.6,-3) rectangle (0,-1);
+  \draw[cinza,-{Stealth[length=1.8mm]}] (-2.8,0) -- (1.2,0) node[right,font=\sffamily\scriptsize]{$\sigma$};
+  \draw[cinza,-{Stealth[length=1.8mm]}] (0,-3.2) -- (0,3.4) node[above,font=\sffamily\scriptsize]{$\jj\omega$};
+  \foreach \y/\l in {1/{$\omega_s/2$},-1/{$-\omega_s/2$},3/{$3\omega_s/2$},-3/{$-3\omega_s/2$}}{
+    \draw[cinza, dashed] (-2.6,\y) -- (1,\y);
+    \node[font=\sffamily\tiny, cinza, anchor=west] at (1,\y) {\l};
+  }
+  \node[destaque, font=\large] at (-1.2,0.5) {$\times$};
+  \node[ambar, font=\large] at (-1.2,2.5) {$\times$};
+  \node[font=\sffamily\tiny, cinza] at (-1.3,-0.5) {faixa de Nyquist};
+  \draw[-{Stealth[length=2mm]}, cinza, line width=0.8pt] (2.3,0) -- (3.4,0)
+    node[midway, above, font=\sffamily\scriptsize] {$\ee^{sT}$};
+  \begin{scope}[xshift=5.4cm]
+    \fill[verde!10] (0,0) circle (1.6);
+    \draw[destaque] (0,0) circle (1.6);
+    \draw[cinza,-{Stealth[length=1.8mm]}] (-2,0) -- (2.1,0) node[right,font=\sffamily\scriptsize]{Re};
+    \draw[cinza,-{Stealth[length=1.8mm]}] (0,-2) -- (0,2.2) node[above,font=\sffamily\scriptsize]{Im};
+    \node[destaque, font=\large] at (40:1.0) {$\times$};
+    \node[ambar, font=\large] at (40:1.0) {$\circ$};
+    \node[font=\sffamily\tiny, cinza, anchor=west] at (1.6,-1.2) {$|z| = 1$};
+  \end{scope}
+\end{tikzpicture}
+\caption{O plano $s$ dividido em faixas de altura $\omega_s$. O polo
+azul, dentro da faixa de Nyquist, e o polo âmbar, uma faixa acima, vão
+para o mesmo ponto do plano $z$. O semiplano esquerdo inteiro vai para
+o interior do círculo unitário.}
+\label{fig:faixas}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Três caminhos para discretizar}
+% ---------------------------------------------------------------------
+
+Há várias maneiras de transformar $G(s)$ em $G(z)$. Todas são
+aproximações, e cada uma preserva uma coisa diferente.
+
+\textbf{Euler.} Aproxima a derivada pela diferença para a frente,
+$\dot y \approx (y[n+1]-y[n])/T$. Como derivar é multiplicar por $s$ e
+avançar uma amostra é multiplicar por $z$, isso equivale a trocar
+\[
+  s \;\longrightarrow\; \frac{z-1}{T}, \qquad z = 1 + sT .
+\]
+É o mais simples e o mais perigoso. O semiplano esquerdo de $s$ vai
+para o semiplano $\operatorname{Re}\{z\}<1$, que inclui pontos fora do
+círculo unitário. Um sistema estável pode virar instável se $T$ for
+grande. No RC do Capítulo~2, com $RC=1$ e $T=2{,}5$\,s, o polo
+$s=-1$ vai para $z = 1-2{,}5 = -1{,}5$: fora do círculo, e a simulação
+oscila e explode.
+
+\textbf{Tustin (bilinear).} Aproxima a integral pela regra dos
+trapézios. O integrador $1/s$ vira $\frac T2\frac{z+1}{z-1}$, e
+invertendo,
+\[
+  s \;\longrightarrow\; \frac{2}{T}\,\frac{z-1}{z+1}.
+\]
+Este mapa leva o semiplano esquerdo \emph{exatamente} para o interior
+do círculo, e o eixo $\jj\omega$ exatamente para o círculo: estável
+continua estável, oscilador continua oscilador. O preço é uma
+\emph{distorção} das frequências. O eixo $\jj\omega$ inteiro, de $0$ a
+$\infty$, é comprimido na meia volta de $\Omega=0$ a $\Omega=\pi$,
+segundo
+\[
+  \Omega = 2\arctan\frac{\omega T}{2}.
+\]
+Para frequências baixas em relação a $f_s$, $\Omega \approx \omega T$ e
+a distorção é pequena; perto de Nyquist, ela é grande.
+
+\textbf{Invariância ao impulso.} Exige que a resposta ao impulso
+discreta seja a contínua amostrada, $g[n] = T\,h(nT)$, como fizemos com
+a vogal no Capítulo~10. Os polos vão exatamente para $\ee^{pT}$, e a
+resposta no tempo é preservada nos instantes de amostragem. O preço é
+o aliasing: se $|G(\jj\omega)|$ não for desprezível acima de $f_s/2$, as
+réplicas do espectro se somam, e o ganho em frequência muda. Serve
+bem para sistemas passa-baixas e ressonadores, mal para passa-altas.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\sffamily Método & \sffamily Troca & \sffamily Preserva & \sffamily Cuidado\\
+\midrule
+Euler & $s = (z-1)/T$ & simplicidade & pode desestabilizar\\
+Tustin & $s = \frac2T\frac{z-1}{z+1}$ & estabilidade & distorce frequências\\
+Invariância & $z = \ee^{pT}$ nos polos & resposta no tempo & aliasing\\
+\bottomrule
+\end{tabular}
+\caption{Três caminhos do contínuo ao discreto.}
+\label{tab:metodos}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{O RC vira filtro digital}
+% ---------------------------------------------------------------------
+
+\begin{exemplo}[Um passa-baixas digital]
+\label{ex:rc-digital}
+Discretize o RC $H(s) = 1/(\tau s+1)$, com $\tau = 1$\,ms (corte em
+159\,Hz), para $f_s = 8$\,kHz, pelos três métodos.
+
+\solucao
+Com $T = 125\,\mu$s, $T/\tau = 0{,}125$. As três recorrências são:
+\[
+\begin{aligned}
+  \text{Euler:}\quad & y[n] = 0{,}8750\,y[n-1] + 0{,}1250\,x[n-1],\\
+  \text{Tustin:}\quad & y[n] = 0{,}8824\,y[n-1] + 0{,}0588\,\bigl(x[n] + x[n-1]\bigr),\\
+  \text{Invariância:}\quad & y[n] = 0{,}8825\,y[n-1] + 0{,}1250\,x[n].
+\end{aligned}
+\]
+Todas têm um polo perto de $\ee^{-0{,}125} = 0{,}8825$, e todas são
+passa-baixas. Em 1\,kHz, o ganho contínuo é $0{,}157$; Euler dá
+$0{,}172$, Tustin $0{,}149$ e a invariância $0{,}172$. As diferenças são
+de alguns por cento porque $f_s$ é cinquenta vezes a frequência de
+corte. A invariância tem ainda um ganho DC de $1{,}06$ em vez de 1, o
+efeito do aliasing da cauda do espectro do RC, que não é limitado em
+banda.
+\end{exemplo}
+
+O resultado vale como regra prática: com $f_s$ muito acima das
+frequências de interesse, qualquer método funciona. Os métodos só se
+diferenciam quando a amostragem é ``apertada'', e é exatamente aí que um
+sistema embarcado barato costuma operar.
+
+% ---------------------------------------------------------------------
+\section{Um oscilador, três resultados}
+% ---------------------------------------------------------------------
+
+O teste mais exigente é um oscilador, com polos exatamente sobre o eixo
+imaginário. Tome $G(s) = \omega_0/(s^2+\omega_0^2)$, com $f_0 = 100$\,Hz,
+e $f_s = 4$\,kHz, quarenta amostras por período.
+
+\textbf{Euler} leva o polo $\jj\omega_0$ para $z = 1 + \jj\omega_0T$, com
+módulo $\sqrt{1 + (\omega_0T)^2} = 1{,}0123$. Parece pouco, mas a
+amplitude é multiplicada por esse fator a cada amostra: em um segundo,
+por $1{,}0123^{4000}\approx 10^{21}$. O oscilador explode.
+
+\textbf{Tustin} mantém os polos sobre o círculo unitário, e o oscilador
+oscila para sempre, mas na frequência errada:
+$\Omega = 2\arctan(\omega_0T/2)$ dá $99{,}80$\,Hz em vez de 100\,Hz.
+Para um afinador, 0,2\,\% são 3 centésimos de semitom, inaudíveis. Num
+caso mais apertado, um oscilador de 1\,Hz com $T = 0{,}1$\,s, Tustin dá
+0,97\,Hz: 3\,\% de erro, meio semitom.
+
+\textbf{A equivalência de polos} põe os polos em $\ee^{\pm\jj\omega_0T}$,
+exatamente sobre o círculo e no ângulo certo. É o oscilador do
+Capítulo~10, e dá 100\,Hz exatos.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.95\linewidth, height=0.38\linewidth,
+  xmin=0, xmax=125, ymin=-6.5, ymax=6.5, xtick={40,80,120}, ytick={-1,1},
+  xlabel={$n$}]
+  \addplot[cinza!70, line width=0.6pt, domain=0:120, samples=400] {sin(deg(2*pi*x/40))};
+  \addplot[only marks, mark=*, mark size=0.8pt, destaque, samples at={0,...,120}]
+    {sin(deg(2*pi*x/40))};
+  \addplot[only marks, mark=*, mark size=0.8pt, ambar, samples at={0,...,120}]
+    {(1.0123^x)*sin(deg(x*atan(2*pi/40)))};
+\end{axis}
+\end{tikzpicture}
+\caption{O oscilador de 100\,Hz com $f_s = 4$\,kHz nos primeiros três
+períodos. A equivalência de polos (azul) acompanha o seno contínuo
+(cinza); Euler (âmbar) cresce cerca de 1,2\,\% por amostra.}
+\label{fig:oscilador-metodos}
+\end{figure}
+
+\begin{papelcodigo}[Os três métodos lado a lado]
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+f0 = 100;  fs = 4000;  T = 1/fs;  w0 = 2*pi*f0;
+abs(1 + 1j*w0*T)                   % Euler: 1.0123 > 1
+2*atan(w0*T/2)/(2*pi)*fs           % Tustin: 99.80 Hz
+tau = 1e-3;  fs = 8000;  T = 1/fs;  a = T/tau;
+b_euler = [0 a];      a_euler = [1 -(1-a)];
+b_inv   = a;          a_inv   = [1 -exp(-T/tau)];
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+Om_tustin = 2*np.arctan(w0*T/2)
+z_euler = 1 + 1j*w0*T
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap12-continuo-discreto/\allowbreak discretizacao.m\\[2pt]
+codigo/python/\allowbreak cap12-continuo-discreto/\allowbreak discretizacao.py}
+
+% ---------------------------------------------------------------------
+\section{O segurador e o controle}
+% ---------------------------------------------------------------------
+
+Quando o sistema discreto vai \emph{comandar} um sistema contínuo, como
+um controlador digital que aciona um motor, há um quarto caminho. O
+conversor digital-analógico segura cada valor por um período, o
+segurador de ordem zero do Capítulo~9. A planta contínua vê, portanto,
+uma entrada em degraus. A discretização que respeita isso é a
+\emph{equivalência ao degrau}:
+\[
+  G(z) = \bigl(1 - z^{-1}\bigr)\,\mathcal{Z}\left\{\frac{G(s)}{s}\right\},
+\]
+em que $\mathcal{Z}\{G(s)/s\}$ é a transformada Z da resposta ao degrau
+amostrada. Ela é exata nos instantes de amostragem para entradas em
+degraus, que é o que o DAC produz. O Capítulo~14 a usa para estabilizar
+uma planta instável com um controlador digital.
+
+\begin{arte}[Sintetizadores virtuais]
+Os sintetizadores analógicos dos anos 1970 tinham filtros com polos que
+se moviam conforme o músico girava um botão. Reproduzi-los em software
+é um problema de discretização: o filtro precisa soar igual ao original
+mesmo com a ressonância no limite da estabilidade e a frequência de
+corte perto de Nyquist. Euler explode, Tustin desafina os agudos. Os
+fabricantes de instrumentos virtuais combinam Tustin com uma
+\emph{pré-distorção} das frequências, que compensa o arco-tangente no
+ponto que mais importa, e superamostragem, que afasta Nyquist.
+\end{arte}
+
+\begin{noestudio}[A vogal em três versões]
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Discretize o $G(s)$ da sua vogal (Capítulo~8) por Euler, Tustin
+        e invariância ao impulso, com $f_s = 8$\,kHz e com
+        $f_s = 44{,}1$\,kHz.
+  \item Desenhe os polos de cada versão no plano $z$ e compare com
+        $\ee^{pT}$.
+  \item Sintetize a vogal com cada versão e ouça. Meça $F_1$ no
+        espectro de cada uma.
+\end{enumerate}
+\rubrica{Crédito completo: polos corretos nos três métodos, $F_1$
+medido e comparado com o contínuo, e uma explicação para as
+diferenças a partir das propriedades de cada método. Crédito parcial:
+as três versões implementadas, sem análise.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item $z = \ee^{sT}$ enrola faixas de altura $\omega_s$ do plano $s$
+        sobre o plano $z$; a faixa de Nyquist é a única sem
+        ambiguidade.
+  \item Euler, $s = (z-1)/T$: simples, mas pode tornar instável um
+        sistema estável.
+  \item Tustin, $s = \frac2T\frac{z-1}{z+1}$: preserva a estabilidade e
+        distorce as frequências segundo $\Omega = 2\arctan(\omega T/2)$.
+  \item Invariância ao impulso: preserva os polos e a resposta no
+        tempo, mas sofre aliasing.
+  \item Para comandar plantas contínuas, a equivalência ao degrau
+        respeita o segurador de ordem zero.
+\end{itemize}
+
+\begin{exercicios}
+\item Onde ficam os polos de $1/(s^2+1)$ amostrado com $T = 0{,}1$\,s?
+      E com $T = 7$\,s? Explique o segundo resultado pelo aliasing.
+\item Para que valores de $T$ o RC com $RC = 1$\,s, discretizado por
+      Euler, é estável? E por Tustin?
+\item Discretize $G(s) = 1/(s+2)$ por Tustin com $T = 0{,}1$\,s e
+      escreva a recorrência.
+\item Um filtro contínuo tem corte em 3\,kHz e será implementado com
+      $f_s = 8$\,kHz por Tustin. Em que frequência fica o corte do
+      filtro digital? Que frequência contínua você deve usar no projeto
+      para que o corte digital fique em 3\,kHz?
+\item Mostre que, por Tustin, $z = -1$ corresponde a $\omega\to\infty$.
+\item Implemente o oscilador de 100\,Hz pelos três métodos e meça,
+      depois de 1\,s, a amplitude e a frequência de cada um.
+      \rubrica{Crédito completo exige as três implementações, as
+      medidas e a comparação com os valores previstos neste capítulo.}
+\end{exercicios}
