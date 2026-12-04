@@ -1,0 +1,340 @@
+% =====================================================================
+%  Capitulo 11 -- Fourier no computador: DTFT, DFT e FFT
+%  Base: manuscritos ECM307 aula04, ETE204 aula05, ECM307 L1 aula 05
+%  (matriz W4, raizes da unidade), Aula 10 (media movel), Serie discreta
+%  de Fourier; slides ECM307_Serie_Discreta e ETE204_Filtro_Ideal.
+% =====================================================================
+\chapter{Fourier no computador: DTFT, DFT e FFT}
+\label{cap:dft}
+
+\epigrafe{Se você entender bem esse processo de que você está olhando
+numa partitura, no fundo é o domínio da frequência.}{V.\,C. Parro, em
+aula, 2022}
+
+\nestecapitulo{%
+11.1\enspace O espectro de um sinal discreto\\
+11.2\enspace A DFT: N amostras, N frequências\\
+11.3\enspace O que cada índice significa\\
+11.4\enspace A FFT\\
+11.5\enspace O espectro da vogal\\[2pt]
+Exercícios}
+
+Os Capítulos 5 e 6 calcularam espectros com integrais, sobre sinais
+descritos por fórmulas. A gravação da sua vogal não tem fórmula: é um
+vetor de 88\,200 números. Para ver o seu espectro, precisamos de uma
+versão de Fourier que trabalhe com uma lista finita de amostras e que
+um computador consiga calcular depressa. Este capítulo constrói essa
+versão em três passos: o espectro de uma sequência infinita (DTFT), o
+de uma sequência finita (DFT) e o algoritmo que tornou tudo isso
+prático (FFT).
+
+% ---------------------------------------------------------------------
+\section{O espectro de um sinal discreto}
+% ---------------------------------------------------------------------
+
+No Capítulo~10, a transformada Z de uma sequência é
+$X(z) = \sum x[n]\,z^{-n}$, e o círculo unitário $z = \ee^{\jj\Omega}$
+corresponde ao eixo $\jj\omega$ de Laplace, onde mora Fourier. Basta
+então avaliar $X(z)$ sobre o círculo.
+
+\begin{definicao}{Transformada de Fourier de tempo discreto}{dtft}
+A DTFT de uma sequência $x[n]$ é
+\[
+  X(\ee^{\jj\Omega}) = \sum_{n=-\infty}^{\infty} x[n]\,\ee^{-\jj\Omega n},
+\]
+em que $\Omega$, em radianos por amostra, é a frequência discreta. Ela
+se relaciona com a frequência física por $\Omega = \omega T = 2\pi f/f_s$.
+\end{definicao}
+
+Duas consequências aparecem logo. Primeiro, a DTFT é
+\emph{periódica} em $\Omega$, com período $2\pi$: dar uma volta
+completa no círculo unitário traz de volta ao mesmo ponto. É o
+espectro repetido a cada $f_s$ que o Capítulo~9 encontrou ao amostrar.
+Segundo, só a faixa $-\pi < \Omega \le \pi$ tem informação nova, e
+$\Omega = \pi$ é a frequência de Nyquist, $f_s/2$.
+
+\begin{exemplo}[A média móvel de três pontos]
+\label{ex:media-movel-dtft}
+O sistema $y[n] = \tfrac13\bigl(x[n] + x[n-1] + x[n-2]\bigr)$ suaviza
+um sinal. Qual a sua resposta em frequência?
+
+\solucao
+A resposta ao impulso é $h[n] = \tfrac13\{1;\,1;\,1\}$. Pela definição,
+\[
+  H(\ee^{\jj\Omega}) = \tfrac13\bigl(1 + \ee^{-\jj\Omega} + \ee^{-2\jj\Omega}\bigr)
+  = \tfrac13\,\ee^{-\jj\Omega}\bigl(\ee^{\jj\Omega} + 1 + \ee^{-\jj\Omega}\bigr)
+  = \tfrac13\,\ee^{-\jj\Omega}\,(1 + 2\cos\Omega).
+\]
+O módulo $|1 + 2\cos\Omega|/3$ vale 1 em $\Omega = 0$ (a média de uma
+constante é a própria constante), cai com a frequência e se anula em
+$\Omega = 2\pi/3$: uma senoide com três amostras por período some
+inteira, porque a média de três pontos igualmente espaçados num ciclo é
+zero. A fase $-\Omega$ é um atraso de uma amostra. É um passa-baixas, e
+o Capítulo~13 o estuda com cuidado.
+\end{exemplo}
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=0, xmax=3.4, ymin=0, ymax=1.25,
+  xtick={2.094,3.1416}, xticklabels={$\frac{2\pi}{3}$,$\pi$},
+  ytick={1}, xlabel={$\Omega$}]
+  \addplot[sinal, domain=0:3.1416, samples=150] {abs(1+2*cos(deg(x)))/3};
+\end{axis}
+\end{tikzpicture}}{Módulo da resposta da média móvel de três pontos.
+O zero em $2\pi/3$ elimina sinais com três amostras por período.}
+
+% ---------------------------------------------------------------------
+\section{A DFT: N amostras, N frequências}
+% ---------------------------------------------------------------------
+
+A DTFT ainda tem dois problemas para o computador: soma infinitas
+amostras e produz uma função contínua de $\Omega$. Na prática, temos
+$N$ amostras e queremos $N$ números. A solução é tratar as $N$
+amostras como um período de um sinal periódico e calcular a sua série
+de Fourier, exatamente como no Capítulo~5. As frequências que cabem
+num período de $N$ amostras são os $N$ pontos igualmente espaçados no
+círculo unitário, $\Omega_k = 2\pi k/N$.
+
+\begin{definicao}{Transformada discreta de Fourier}{dft}
+A DFT de $N$ amostras $x[0], \dots, x[N-1]$ é
+\[
+  X[k] = \sum_{n=0}^{N-1} x[n]\,W_N^{kn},
+  \qquad W_N = \ee^{-\jj 2\pi/N},
+  \qquad k = 0, 1, \dots, N-1,
+\]
+e a inversa é $x[n] = \frac1N\sum_{k=0}^{N-1}X[k]\,W_N^{-kn}$.
+\end{definicao}
+
+Os números $W_N^{k}$ são as $N$ raízes $N$-ésimas da unidade: os
+vértices de um polígono regular inscrito no círculo unitário. A DFT
+compara o sinal com cada uma das $N$ exponenciais que giram em passos
+de $2\pi k/N$: é a projeção do Capítulo~4, feita numa base de $N$
+vetores ortogonais.%
+\nota{Em aula usamos $X[k] = \frac1N\sum x[n]W_N^{kn}$, com o $\frac1N$
+na análise, para que $X[k]$ seja o coeficiente $D_k$ da série de
+Fourier. O Octave, o MATLAB e o NumPy põem o $\frac1N$ na síntese. As
+duas convenções diferem só por esse fator.}
+
+Como a DFT é uma soma de produtos, ela é um produto de matriz por
+vetor, $\mathbf X = \mathbf W\,\mathbf x$. Para $N = 4$, $W_4 = -\jj$, e
+\[
+  \mathbf W =
+  \begin{bmatrix}
+    1 & 1 & 1 & 1\\
+    1 & -\jj & -1 & \jj\\
+    1 & -1 & 1 & -1\\
+    1 & \jj & -1 & -\jj
+  \end{bmatrix}.
+\]
+Cada linha é uma exponencial amostrada: a linha 0 é a constante, a
+linha 1 dá um quarto de volta por amostra, a linha 2 meia volta (a
+frequência de Nyquist), a linha 3 três quartos, que é o mesmo que um
+quarto de volta para trás.
+
+\begin{exemplo}[Duas DFTs de quatro pontos]
+\label{ex:dft4}
+Calcule a DFT de $\mathbf x = [1\ 1\ 1\ 1]$ e de
+$\mathbf x = [1\ 0\ {-1}\ 0]$.
+
+\solucao
+Para a constante, cada linha de $\mathbf W$ é somada inteira. A linha
+0 dá 4; as outras somam zero, porque os vértices de um polígono regular
+se equilibram. Resultado: $[4\ 0\ 0\ 0]$, toda a energia na frequência
+zero.
+
+O segundo vetor é $\cos(\pi n/2)$, um cosseno com quatro amostras por
+período. O produto dá $[0\ 2\ 0\ 2]$: energia em $k=1$ e em $k=3$, que
+é $k=-1$. São as duas exponenciais, de frequências $\pm\Omega_1$, que
+somadas formam o cosseno, como na forma exponencial da série de Fourier.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{O que cada índice significa}
+% ---------------------------------------------------------------------
+
+O índice $k$ da DFT corresponde à frequência física
+\[
+  f_k = k\,\frac{f_s}{N} .
+\]
+O espaçamento entre duas frequências vizinhas é a \emph{resolução},
+$\Delta f = f_s/N = 1/(NT)$: o inverso da duração do trecho analisado.
+Um segundo de gravação dá resolução de 1\,Hz; um décimo de segundo dá
+10\,Hz. Para distinguir duas notas próximas, é preciso ouvir por mais
+tempo, o mesmo compromisso entre tempo e frequência do Capítulo~6.
+
+Para sinais reais, a DFT tem simetria conjugada, $X[N-k] = X[k]^*$. Os
+índices acima de $N/2$ não trazem informação nova: são as frequências
+negativas, e por isso o gráfico do espectro costuma mostrar só de $0$ a
+$f_s/2$.
+
+Um último cuidado. A DFT supõe que as $N$ amostras são um período de
+um sinal periódico. Se o trecho não contém um número inteiro de
+períodos, a emenda entre o fim e o começo cria um salto, e o salto
+espalha energia por frequências vizinhas. É o \emph{vazamento
+espectral}. A solução é multiplicar o trecho por uma \emph{janela} que
+vai suavemente a zero nas bordas, como a de Hann,
+$w[n] = \tfrac12 - \tfrac12\cos(2\pi n/(N-1))$. As janelas voltam no
+Capítulo~13, no projeto de filtros.
+
+% ---------------------------------------------------------------------
+\section{A FFT}
+% ---------------------------------------------------------------------
+
+O produto $\mathbf W\mathbf x$ custa $N^2$ multiplicações. Para um
+segundo de áudio, com $N = 2^{16} \approx 65\,000$ amostras, são 4
+bilhões de multiplicações. A \emph{transformada rápida de Fourier}
+(FFT) calcula exatamente o mesmo resultado com cerca de
+$\tfrac N2\log_2 N$ multiplicações: meio milhão, oito mil vezes menos.
+
+A ideia é dividir para conquistar. A soma da DFT se separa em amostras
+pares e ímpares, e cada metade é uma DFT de $N/2$ pontos. Como
+$W_N^{2} = W_{N/2}$, as duas metades compartilham quase todas as
+contas. Repetindo a divisão até chegar a DFTs de dois pontos, o custo
+cai de $N^2$ para $N\log_2 N$. A estrutura também aparece na matriz
+$\mathbf W_4$: as colunas pares formam um padrão $2\times2$ que se
+repete.
+
+\begin{arte}[Gauss e os asteroides]
+O algoritmo ficou famoso em 1965, num artigo de James Cooley e John
+Tukey, e mudou o processamento de sinais. Anos depois, historiadores
+descobriram que Carl Friedrich Gauss já o tinha usado por volta de
+1805, para interpolar as órbitas dos asteroides Palas e Juno a partir de
+observações. Gauss nunca o publicou em vida. A ideia esperou um século
+e meio por um computador que precisasse dela.
+\end{arte}
+
+A FFT também acelera a convolução. Como a convolução vira produto na
+frequência, convoluir dois sinais longos fica mais barato assim:
+transformar os dois com a FFT, multiplicar ponto a ponto e voltar com a
+FFT inversa. É assim que se aplica a reverberação de uma catedral, com
+segundos de resposta ao impulso, a uma música inteira.
+
+% ---------------------------------------------------------------------
+\section{O espectro da vogal}
+% ---------------------------------------------------------------------
+
+Aplicamos a DFT a um segundo da vogal ``a'' sintetizada no
+Capítulo~8, com janela de Hann (Figura~\ref{fig:espectro-vogal}).
+Dois padrões aparecem. As linhas finas, a cada 130\,Hz, são as
+harmônicas do pitch: os pulsos das pregas vocais são periódicos, e o
+Capítulo~5 mostrou que um sinal periódico só tem energia nos múltiplos
+da fundamental. O \emph{envelope} que modula a altura das linhas é a
+resposta em frequência do trato vocal, $|G(\jj2\pi f)|$, com o pico em
+730\,Hz, a primeira formante. A harmônica mais forte é a de 780\,Hz,
+a mais próxima do pico.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.93\linewidth, height=0.42\linewidth,
+  xmin=0, xmax=3100, ymin=0, ymax=50, xtick={500,1000,1500,2000,2500,3000},
+  ytick={2,12,22,32,42}, yticklabels={$-40$,$-30$,$-20$,$-10$,$0$}, xlabel={$f$ (Hz)}, ylabel={dB},
+  axis lines=left]
+  \addplot[sinal, ycomb, mark=*, mark size=1.3pt, line width=0.9pt] table[x=f,y expr=\thisrow{dB}+42] {capitulos/11-dft-fft/figuras/espectro_vogal.dat};
+  \addplot[ambar, dashed, line width=0.9pt, domain=20:3000, samples=300]
+    {20*log10( 2.137e7/sqrt((2.137e7-(2*pi*x)^2)^2 + (1150*2*pi*x)^2) ) - 10.7 + 42};
+  \draw[cinza, dashed] (axis cs:730,0) -- (axis cs:730,46);
+  \node[font=\sffamily\scriptsize, cinza, anchor=west] at (axis cs:760,46) {$F_1 = 730$\,Hz};
+\end{axis}
+\end{tikzpicture}
+\caption{Espectro da vogal ``a'' sintetizada: harmônicas a cada 130\,Hz
+(azul) sob o envelope do trato vocal $|G(\jj2\pi f)|$ (tracejado), que
+tem pico na primeira formante.}
+\label{fig:espectro-vogal}
+\end{figure}
+
+Esse é o \emph{modelo fonte-filtro} visto na frequência: a fonte dá as
+linhas, o filtro dá o envelope, e o espectro da vogal é o produto dos
+dois, porque no tempo a vogal é a convolução de pulsos com a resposta
+ao impulso. Duas pessoas cantando a mesma vogal em notas diferentes
+têm linhas em lugares diferentes, mas envelopes parecidos. Duas vogais
+diferentes na mesma nota têm as mesmas linhas, com envelopes
+diferentes. É por isso que, para reconhecer \emph{qual} vogal foi dita,
+o que interessa é o envelope e as suas formantes, não o pitch. Uma
+vogal real mostra pelo menos dois picos, $F_1$ e $F_2$; o nosso modelo
+de dois polos só tem o primeiro.
+
+\begin{papelcodigo}[A matriz, a FFT e a vogal]
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+n = 0:3;
+W = exp(-2j*pi*(n')*n/4);              % matriz da DFT
+W*[1; 0; -1; 0]                         % [0 2 0 2]
+fft([1 0 -1 0])                         % o mesmo resultado
+N = numel(vogal);
+jan = 0.5 - 0.5*cos(2*pi*(0:N-1)/(N-1));   % Hann
+X = abs(fft(vogal.*jan));
+f = (0:N-1)*fs/N;                       % f_k = k fs / N
+plot(f, 20*log10(X/max(X)));  xlim([0 3000])
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+X = np.abs(np.fft.rfft(vogal*np.hanning(len(vogal))))
+f = np.fft.rfftfreq(len(vogal), 1/fs)
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap11-dft-fft/\allowbreak dft\_matriz\_vogal.m\\[2pt]
+codigo/python/\allowbreak cap11-dft-fft/\allowbreak dft\_matriz\_vogal.py}
+
+\begin{ponte}[O espectro que muda no tempo]
+A DFT de um segundo inteiro mistura tudo o que aconteceu naquele
+segundo. Numa música, as notas mudam; numa frase, as vogais mudam.
+Dividindo o sinal em trechos curtos e calculando uma DFT de cada um,
+obtém-se o \emph{espectrograma}: um mapa de frequência contra tempo,
+que é a partitura que a máquina lê. O Capítulo~15 constrói esse mapa e
+extrai dele as formantes.
+\end{ponte}
+
+\begin{noestudio}[O espectro da sua vogal]
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Calcule a DFT de um segundo da sua vogal ``a'', com e sem
+        janela de Hann. Compare os gráficos.
+  \item Meça o espaçamento entre as harmônicas e confira com o pitch
+        medido no Capítulo~5.
+  \item Encontre os dois primeiros picos do envelope, $F_1$ e $F_2$.
+        Compare $F_1$ com o polo que você estimou no Capítulo~8.
+  \item Repita com trechos de 0,1 e de 0,02\,s. O que acontece com as
+        harmônicas e com o envelope?
+\end{enumerate}
+\rubrica{Crédito completo: pitch e formantes medidos e coerentes com os
+capítulos anteriores, efeito da janela explicado pelo vazamento e
+efeito da duração explicado pela resolução $\Delta f = 1/(NT)$.
+Crédito parcial: espectros corretos sem interpretação.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item A DTFT é a transformada Z sobre o círculo unitário; é
+        periódica, com período $2\pi$, e $\Omega = \pi$ é a frequência
+        de Nyquist.
+  \item A DFT leva $N$ amostras a $N$ coeficientes; é um produto pela
+        matriz das raízes da unidade, $\mathbf X = \mathbf W\mathbf x$.
+  \item O índice $k$ vale $f_k = kf_s/N$, e a resolução
+        $\Delta f = 1/(NT)$ é o inverso da duração.
+  \item A FFT faz a mesma conta em $\tfrac N2\log_2N$ multiplicações.
+  \item No espectro de uma vogal, as linhas são o pitch e o envelope é
+        o trato vocal; as formantes são os picos do envelope.
+\end{itemize}
+
+\begin{exercicios}
+\item Calcule à mão a DFT de $[1\ 2\ 0\ 1]$ e confira com o
+      computador.
+\item Mostre que a soma de cada linha de $\mathbf W_N$, exceto a
+      primeira, é zero.
+\item Um trecho de 2048 amostras de um áudio a 48\,kHz é analisado
+      pela DFT. Qual a resolução? Em que índice aparece um Lá de
+      440\,Hz?
+\item Qual a resposta em frequência da média móvel de sete pontos? Em
+      que frequências ela tem zeros? Por que ela foi usada nas séries
+      diárias de casos de COVID-19?
+\item Quantas vezes a FFT é mais rápida que a matriz para
+      $N = 2^{20}$?
+\item Uma pessoa canta a vogal ``a'' em 220\,Hz. Desenhe o espectro
+      esperado, sabendo que $F_1 = 730$\,Hz. Qual harmônica fica mais
+      perto da formante?
+      \rubrica{Crédito completo exige as linhas nas posições corretas,
+      o envelope com pico em $F_1$ e a identificação da harmônica.}
+\end{exercicios}
