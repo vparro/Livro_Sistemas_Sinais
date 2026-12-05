@@ -1,0 +1,255 @@
+% =====================================================================
+%  Capitulo 9 -- O instrumento como filtro: violino e violoncelo
+%  Esqueleto v2. Base: proposta do autor (dez/2026): "pensar violino e
+%  violoncelo como estrutura de filtragem; pensar em filtro e natural em
+%  frequencia". Amostras previstas: University of Iowa Musical
+%  Instrument Samples (uso livre).
+% =====================================================================
+\chapter{O instrumento como filtro: violino e violoncelo}
+\label{cap:filtro}
+
+\nestecapitulo{%
+9.1\enspace A mesma nota, dois instrumentos\\
+9.2\enspace Fonte e filtro\\
+9.3\enspace A fonte: a corda friccionada\\
+9.4\enspace O filtro: o corpo do instrumento\\
+9.5\enspace Filtrar é natural em frequência\\
+9.6\enspace Violino e violoncelo\\[2pt]
+Exercícios}
+
+Toque o mesmo Lá3 num violino e num violoncelo. A partitura é a mesma,
+a frequência fundamental é a mesma, e ninguém confunde os dois sons.
+Este capítulo explica a diferença com a ideia mais útil da engenharia
+de sinais: separar o que \emph{gera} o som do que o \emph{molda}. A
+corda gera; o corpo do instrumento filtra. E a melhor maneira de
+pensar um filtro é em frequência.
+
+% ---------------------------------------------------------------------
+\section{A mesma nota, dois instrumentos}
+% ---------------------------------------------------------------------
+
+Seguindo o roteiro: a \emph{partitura} pede um Lá3, 220\,Hz, escrito
+em clave de sol para o violino e em clave de fá ou de dó para o
+violoncelo. No \emph{tempo}, as duas gravações são periódicas, com o
+mesmo período de 4,5\,ms, mas o desenho dentro de cada período é
+diferente. Em \emph{frequência}, as duas têm harmônicas nos mesmos
+lugares, 220, 440, 660\,Hz\,\dots, com alturas diferentes. É nessas
+alturas que mora o timbre.
+
+\begin{construcao}[As gravações]
+Analisar o Lá3 do violino e do violoncelo das amostras da University
+of Iowa (\emph{Musical Instrument Samples}, de uso livre), em
+gravações com o mesmo arco e a mesma dinâmica: forma de onda de três
+períodos e espectro com as primeiras vinte harmônicas, lado a lado.
+Comparar com gravações feitas no estúdio, se houver instrumentistas
+disponíveis.
+\end{construcao}
+
+% ---------------------------------------------------------------------
+\section{Fonte e filtro}
+% ---------------------------------------------------------------------
+
+\begin{definicao}{Modelo fonte-filtro}{fonte-filtro}
+Um som $y(t)$ é modelado como uma \emph{fonte} $x(t)$, que define a
+altura e as harmônicas, passando por um \emph{filtro} linear e
+invariante no tempo, com resposta ao impulso $h(t)$, que define o
+timbre:
+\[
+  y(t) = (x * h)(t), \qquad Y(\omega) = X(\omega)\,H(\omega).
+\]
+\end{definicao}
+
+No tempo, o filtro age por convolução, a soma de ecos do
+Capítulo~\ref{cap:convolucao}: cada pulso que a corda entrega ao
+corpo produz uma pequena resposta, e as respostas se somam. A conta é
+difícil de imaginar. Em frequência, o mesmo filtro é uma multiplicação:
+cada harmônica da fonte é multiplicada pelo ganho do corpo naquela
+frequência. É uma conta que se faz de cabeça.
+
+O mesmo modelo serve para a voz, no Capítulo~\ref{cap:modelagem}: as
+pregas vocais são a fonte, o trato vocal é o filtro, e os formantes
+são as ressonâncias desse filtro. Violino, violoncelo e vogal são o
+mesmo sistema com outros números.
+
+% ---------------------------------------------------------------------
+\section{A fonte: a corda friccionada}
+% ---------------------------------------------------------------------
+
+O arco não dedilha a corda; ele a arrasta. A crina, com breu, prende a
+corda e a leva junto, até que a força elástica vença o atrito e a
+corda escorregue de volta, para ser presa de novo logo em seguida.
+Esse ciclo de prender e escorregar se repete na frequência da nota, e
+a força que a corda faz no cavalete tem a forma de um \emph{dente de
+serra}: sobe devagar e cai de uma vez.
+
+O dente de serra é um sinal conhecido do Capítulo~\ref{cap:serie-fourier}:
+tem todas as harmônicas, com amplitudes que caem como $1/n$,
+\[
+  x(t) = \sum_{n=1}^{\infty} \frac{1}{n}\sin(n\,\omega_0 t).
+\]
+É uma fonte rica, com muita energia nos agudos. Sozinha, soaria áspera
+e nasal. O corpo do instrumento é que a transforma em violino.
+
+\begin{historia}[Helmholtz e a corda do violino]
+Hermann von Helmholtz (1821--1894), médico e físico, publicou em 1863
+\emph{Die Lehre von den Tonempfindungen}, sobre a percepção dos sons,
+em que propõe que o ouvido funciona como um analisador de frequências:
+o timbre de um som é a combinação das suas harmônicas. No mesmo
+trabalho, observando com um microscópio um ponto da corda de um
+violino, ele descreveu o movimento de prender e escorregar que leva o
+seu nome, o \emph{movimento de Helmholtz}. Para estudar as ressonâncias
+de cavidades, construiu esferas ocas de latão afinadas, os
+ressonadores de Helmholtz: filtros de uma frequência só, feitos à mão.
+\end{historia}
+
+% ---------------------------------------------------------------------
+\section{O filtro: o corpo do instrumento}
+% ---------------------------------------------------------------------
+
+A corda, fina, quase não empurra o ar. Quem irradia o som é o corpo: o
+cavalete passa a vibração ao tampo, o tampo e o fundo vibram, e o ar
+dentro da caixa entra em ressonância através dos efes. Cada uma dessas
+partes tem as suas frequências preferidas, como o RLC do
+Capítulo~\ref{cap:sistemas}, e o corpo inteiro se comporta como uma
+soma de ressonâncias: um filtro com vários picos.
+
+A Figura~\ref{fig:fonte-filtro} mostra o modelo em frequência, com um
+corpo ilustrativo de três ressonâncias. Em cima, as harmônicas do dente
+de serra; no meio, o ganho do corpo; embaixo, o produto. As harmônicas
+que caem perto de um pico saem reforçadas; as que caem num vale quase
+desaparecem.
+
+\begin{figure}[ht]
+\centering
+\def\corpo#1{(1/sqrt((1-(#1/2.2)^2)^2+(0.18*#1/2.2)^2)/3.2
+    + 1/sqrt((1-(#1/4.6)^2)^2+(0.12*#1/4.6)^2)/4
+    + 1/sqrt((1-(#1/9.5)^2)^2+(0.2*#1/9.5)^2)/5 + 0.08)}
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.9\linewidth, height=0.24\linewidth, xmin=0, xmax=14.5,
+  ymin=0, ymax=1.15, xtick=\empty, ytick=\empty, ylabel={$|X|$}]
+  \addplot[raia, samples at={1,...,14}] {1/x};
+\end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.9\linewidth, height=0.24\linewidth, xmin=0, xmax=14.5,
+  ymin=0, ymax=2.3, xtick=\empty, ytick=\empty, ylabel={$|H|$}]
+  \addplot[ambar, line width=1pt, domain=0.05:14.3, samples=400] {\corpo{x}};
+\end{axis}
+\end{tikzpicture}
+
+\begin{tikzpicture}
+\begin{axis}[livro, width=0.9\linewidth, height=0.24\linewidth, xmin=0, xmax=14.5,
+  ymin=0, ymax=1.15, xtick={1,2,3,4,5,6,7,8,9,10,11,12,13,14}, ytick=\empty,
+  xlabel={harmônica $n$}, ylabel={$|Y|$}]
+  \addplot[raia, samples at={1,...,14}] {\corpo{x}/x/1.6};
+\end{axis}
+\end{tikzpicture}
+\caption{O modelo fonte-filtro em frequência. Em cima, a fonte: o dente
+de serra da corda friccionada, harmônicas com amplitude $1/n$. No meio,
+um corpo ilustrativo com três ressonâncias. Embaixo, o som irradiado:
+cada harmônica multiplicada pelo ganho do corpo.}
+\label{fig:fonte-filtro}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\section{Filtrar é natural em frequência}
+% ---------------------------------------------------------------------
+
+A Figura~\ref{fig:fonte-filtro} explica o timbre sem uma única
+integral. Tente a mesma explicação no tempo: o dente de serra
+convoluído com a resposta ao impulso do corpo, uma oscilação
+complicada que dura alguns milissegundos. A conta existe e o
+computador a faz, mas a intuição se perde. Em frequência, cada
+harmônica é tratada separadamente e o resultado é um produto.
+
+Isso não é um acaso. Senoides são as únicas funções que passam por um
+sistema linear e invariante no tempo sem mudar de forma: saem com a
+mesma frequência, só com outra amplitude e outra fase. Por isso a
+frequência é a língua natural dos filtros, e a transformada de Fourier
+do Capítulo~\ref{cap:transformada-fourier} é a ferramenta que traduz um
+sinal qualquer para essa língua.
+
+\begin{correlacao}[Stradivarius]
+Os violinos de Antonio Stradivari, feitos há três séculos, estão entre
+os objetos mais caros do mundo, e muitos músicos os consideram
+insuperáveis. Preço, idade e fama andam juntos com a reputação de som
+excelente: há correlação. Mas é o som que causa a fama, ou a fama que
+influencia o ouvido? Testes cegos publicados a partir de 2012, em que
+solistas tocaram violinos antigos e novos sem saber qual era qual,
+encontraram que eles, em geral, não identificaram os antigos e muitas
+vezes preferiram os novos. O modelo fonte-filtro dá a pergunta
+certa: se há diferença, ela deve aparecer em $H(\omega)$, e isso se
+mede.
+\end{correlacao}
+
+% ---------------------------------------------------------------------
+\section{Violino e violoncelo}
+% ---------------------------------------------------------------------
+
+O violoncelo é, em primeira aproximação, um violino maior: as mesmas
+partes, a mesma construção, o mesmo arco, com dimensões cerca de duas
+vezes maiores. Corpo maior significa ressonâncias em frequências mais
+baixas, como uma corda mais longa toca mais grave. O filtro do
+violoncelo é parecido com o do violino, deslocado para a esquerda no
+eixo da frequência.
+
+Isso explica por que a mesma nota soa diferente nos dois. Um Lá3 de
+220\,Hz está perto do limite inferior do violino: a fundamental cai
+numa região em que o corpo pequeno irradia pouco, e o som é dominado
+por harmônicas mais altas. No violoncelo, a mesma nota está no meio da
+sua extensão, com a fundamental e as primeiras harmônicas perto das
+ressonâncias principais: o som é mais cheio. A fonte é igual; o filtro
+é outro.
+
+\begin{construcao}[Medir o filtro]
+Estimar $|H(\omega)|$ dos dois instrumentos dividindo o espectro de
+várias notas gravadas pelo espectro do dente de serra ideal, e
+sobrepor as estimativas: os picos que se repetem em todas as notas são
+do corpo, não da corda. Script e figuras a gerar com as amostras da
+University of Iowa.
+\end{construcao}
+
+\begin{ponte}
+Separar fonte e filtro é a ideia por trás da predição linear do
+Capítulo~\ref{cap:caracteristicas}: ela estima o filtro de uma vogal
+diretamente da gravação, sem saber a fonte. Os números que saem dela,
+os formantes, são as características que o classificador do
+Capítulo~\ref{cap:classificacao} usa para reconhecer a vogal.
+\end{ponte}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item Um instrumento é uma fonte que passa por um filtro, e em
+        frequência $Y(\omega) = X(\omega)H(\omega)$.
+  \item A corda friccionada produz um dente de serra, com harmônicas
+        $1/n$; o corpo, com várias ressonâncias, é o filtro.
+  \item O timbre está nas alturas das harmônicas, definidas pelo
+        filtro.
+  \item No tempo o filtro é convolução; em frequência, multiplicação.
+        Por isso filtrar é natural em frequência.
+  \item Violino e violoncelo: a mesma estrutura, o filtro deslocado em
+        frequência pelo tamanho do corpo.
+\end{itemize}
+
+\begin{exercicios}
+\item Uma fonte tem harmônicas $1/n$ e passa por um filtro com ganho 2
+      na harmônica 3 e $0{,}5$ nas demais. Desenhe o espectro de
+      saída das dez primeiras harmônicas.
+\item Por que um filtro não cria harmônicas novas? Use a propriedade
+      das senoides em sistemas lineares e invariantes.
+\item Um ressonador de Helmholtz é modelado como um RLC com
+      $f_0 = 300$\,Hz. Que harmônicas de um Ré3 (146,8\,Hz) ele
+      reforça?
+\item Se o violoncelo tivesse exatamente o dobro das dimensões do
+      violino, e as ressonâncias escalassem com o inverso do tamanho,
+      onde estaria a ressonância de um violino a 280\,Hz?
+\item Sintetize uma nota com o dente de serra de 20 harmônicas e
+      filtre-a pelo corpo da Figura~\ref{fig:fonte-filtro}. Compare o
+      som com e sem filtro.
+      \rubrica{Crédito completo: síntese correta, filtro aplicado em
+      frequência (multiplicando as amplitudes) e no tempo (convolução,
+      com o mesmo resultado), comparação auditiva descrita.}
+\end{exercicios}

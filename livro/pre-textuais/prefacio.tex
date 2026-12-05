@@ -1,0 +1,119 @@
+% =====================================================================
+%  Prefacio -- a proposta do livro (esqueleto v2)
+% =====================================================================
+\chapter*{Prefácio}
+\markboth{Prefácio}{Prefácio}
+
+Este livro se chama \emph{Ouvindo equações diferenciais}, e o título é
+a sua ambição. Existem ótimos livros de Sistemas e Sinais; este não
+tenta ser mais um. Ele nasceu das aulas do Instituto Mauá de
+Tecnologia, nas disciplinas ECM307 e ETE204, e do projeto
+\emph{Música e Modelagem Matemática} (MMM), em que cada modelo é
+comparado com um som gravado. A proposta é que o leitor consiga
+\emph{ouvir} o que uma equação diz: que um par de polos soe como uma
+corda, que um filtro soe como o corpo de um violoncelo, que uma
+recorrência de três números soe como uma vogal.
+
+\section*{O roteiro de cada capítulo}
+
+Sempre que possível, cada assunto percorre o mesmo caminho, o do
+relatório do projeto MMM:
+\begin{center}\sffamily\small
+partitura $\rightarrow$ tempo $\rightarrow$ modelo matemático no tempo
+$\rightarrow$ modelo matemático em frequência $\rightarrow$ modelo físico
+\end{center}
+A partitura diz o que se quer ouvir; o tempo é o que os sentidos
+percebem; os dois modelos matemáticos são duas maneiras de escrever a
+mesma coisa; e o modelo físico diz de onde ela vem. Um primeiro
+exemplo, simples e emblemático, sustenta tudo: o circuito RLC, que
+reaparece como corda, como corpo de instrumento, como vogal e como
+filtro digital.
+
+\section*{O painel-assinatura}
+
+O RLC é apresentado na Figura~\ref{fig:painel-rlc} em seis vistas:
+resposta ao impulso, equação diferencial, transformada de Laplace,
+polos e zeros, transformada de Fourier e transformada $Z$. O mesmo
+painel volta ao longo do livro, sempre começando pelo tempo, a
+referência sensorial, e sempre dizendo o que cada vista revela.
+
+\section*{Como o livro está organizado}
+
+\begin{description}[font=\sffamily\bfseries\color{destaque}]
+  \item[I. Ouvir.] A partitura como representação de tempo e
+        frequência, a música como sinal e um primeiro instrumento feito
+        de software, o algoritmo de Karplus-Strong (Capítulos~\ref{cap:partitura}
+        a~\ref{cap:instrumento}).
+  \item[II. O primeiro sistema.] O circuito RC e o RLC, o painel em
+        seis vistas e a convolução (Capítulos~\ref{cap:sistemas}
+        e~\ref{cap:convolucao}).
+  \item[III. Frequência.] Fourier como problema de otimização, a série
+        e a transformada, o instrumento como filtro, Laplace, polos e a
+        vogal (Capítulos~\ref{cap:otimizacao} a~\ref{cap:modelagem}).
+  \item[IV. Dentro do computador.] Amostragem, transformada $Z$, DFT,
+        do contínuo ao discreto e filtros FIR e IIR
+        (Capítulos~\ref{cap:amostragem} a~\ref{cap:iir}).
+  \item[V. Do Fourier ao aprendizado de máquina.] A arquitetura de um
+        reconhecedor de vogais e a classificação
+        (Capítulos~\ref{cap:caracteristicas} e~\ref{cap:classificacao}).
+\end{description}
+
+\section*{Dois fios que atravessam o livro}
+
+O primeiro é a diferença entre \emph{correlação} e \emph{causa}. O
+coeficiente de Fourier mede o quanto dois sinais se parecem; ele não
+diz por quê. Quadros \emph{Correlação ou causa?} retomam essa
+distinção em cada parte, até o classificador do fim do livro.
+
+O segundo é a história. As ferramentas deste livro têm autores, datas
+e disputas: Fourier e o calor, Gauss e Ceres, Laplace, Helmholtz e a
+percepção do som. Os quadros \emph{Quem pensou nisso} contam um pouco
+dessas histórias.
+
+\section*{Os quadros}
+
+\begin{description}[font=\sffamily\bfseries\color{destaque}]
+  \item[Definição e Teorema] O núcleo formal, numerado para
+        referência.
+  \item[Exemplo] Um problema com solução completa, conferível no
+        código.
+  \item[Do papel ao código] O mesmo cálculo em Octave/MATLAB e em
+        Python, com saídas idênticas.
+  \item[No estúdio] Uma atividade com gravações reais, com rubrica.
+  \item[Arte e engenharia] Onde a matemática encontra a música.
+  \item[Ponte] A ligação com o aprendizado de máquina e a engenharia
+        de hoje.
+  \item[Correlação ou causa?] Semelhança não é explicação.
+  \item[Quem pensou nisso] Um pouco de história.
+\end{description}
+
+\section*{Software livre}
+
+Todos os códigos rodam em software livre: Octave, só com funções
+básicas, e Python com NumPy. Os arquivos têm o mesmo nome nas duas
+linguagens e imprimem os mesmos números. O
+Apêndice~\ref{ap:codigos} lista todos eles.
+
+\section*{Declaração de uso de inteligência artificial}
+
+Este livro foi escrito com o auxílio de um assistente de inteligência
+artificial (Claude, da Anthropic). O material de partida é do autor:
+gravações e transcrições das aulas, slides, apostilas, o relatório do
+projeto MMM e textos publicados. O assistente organizou esse material,
+redigiu versões do texto, escreveu e testou os códigos e gerou as
+figuras; o autor definiu a proposta, a estrutura e o roteiro, revisou
+o texto e responde por ele. As epígrafes são falas reais do autor,
+transcritas das aulas. Números e datas históricas foram conferidos em
+fontes, e os resultados numéricos, nos próprios códigos do livro.
+
+O autor registrou assim essa experiência: \emph{``Nos últimos anos,
+com uma velocidade surpreendente, ganhei diversos programadores, quase
+gratuitos, sempre disponíveis, incansáveis, insensíveis. Programadores
+treinados com o que milhões de pessoas construíram ao longo da
+vida.''} O livro é também um exercício dessa nova forma de trabalhar.
+
+\bigskip
+\begin{flushright}
+\sffamily V.\,C. Parro\\
+\color{cinza}São Caetano do Sul, 2026
+\end{flushright}

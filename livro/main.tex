@@ -1,0 +1,54 @@
+% =====================================================================
+%  Sistemas e Sinais -- documento principal
+%  Compilar:  latexmk -lualatex main.tex
+% =====================================================================
+\documentclass[11pt,twoside,openright]{book}
+\usepackage{estilo/livro-sinais}
+
+\title{Ouvindo equações diferenciais}
+\author{Vanderlei Cunha Parro}
+
+\begin{document}
+\frontmatter
+\input{pre-textuais/folha-de-rosto}
+\include{pre-textuais/prefacio}
+\tableofcontents
+
+\mainmatter
+\part{Ouvir: a música como sinal}
+\include{capitulos/01-partitura/cap01}
+\include{capitulos/02-musica-como-sinal/cap02}
+\include{capitulos/03-primeiro-instrumento/cap03}
+
+\part{O primeiro sistema}
+\include{capitulos/04-sistemas/cap04}
+\include{capitulos/05-convolucao/cap05}
+
+\part{Frequência: de Fourier à vogal}
+\include{capitulos/06-fourier-otimizacao/cap06}
+\include{capitulos/07-serie-de-fourier/cap07}
+\include{capitulos/08-transformada-de-fourier/cap08}
+\include{capitulos/09-instrumento-filtro/cap09}
+\include{capitulos/10-transformada-de-laplace/cap10}
+\include{capitulos/11-polos-vogal/cap11}
+
+\part{Dentro do computador}
+\include{capitulos/12-amostragem-quantizacao/cap12}
+\include{capitulos/13-transformada-z/cap13}
+\include{capitulos/14-dft-fft/cap14}
+\include{capitulos/15-continuo-discreto/cap15}
+\include{capitulos/16-filtros-fir/cap16}
+\include{capitulos/17-iir-controle/cap17}
+
+\part{Do Fourier ao aprendizado de máquina}
+\include{capitulos/18-arquitetura-reconhecedor/cap18}
+\include{capitulos/19-classificacao/cap19}
+
+\appendix
+\include{apendices/a-complexos}
+\include{apendices/b-tabelas}
+\include{apendices/c-codigos}
+\include{apendices/d-provas}
+\include{apendices/e-modulacao}
+
+\end{document}

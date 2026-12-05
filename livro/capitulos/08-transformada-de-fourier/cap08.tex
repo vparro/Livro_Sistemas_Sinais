@@ -1,0 +1,483 @@
+% =====================================================================
+%  Capitulo 8 -- Transformada de Fourier
+%  Base: slides ECM307_Transformada_Fourier_APR, Fourier_Pulso,
+%  Fourier_Delta_Dirac, Fourier_Deslocamento_Escalonamento,
+%  Fourier_derivada_e_integral, Fourier_e_as_telecomunicacoes,
+%  notas "Transformada de Fourier" e aulas gravadas de 2021.
+% =====================================================================
+\chapter{Transformada de Fourier}
+\label{cap:transformada-fourier}
+
+\epigrafe{Se eu estiver analisando um sinal periódico, eu consigo medir
+o período dele, eu uso a série. Se eu estiver analisando um sinal não
+periódico, um sinal isolado, eu uso a transformada.}{V.\,C. Parro, em
+aula, 2021}
+
+\nestecapitulo{%
+8.1\enspace Quando o período não acaba\\
+8.2\enspace O pulso e a função sinc\\
+8.3\enspace O impulso e a assinatura de uma sala\\
+8.4\enspace Propriedades\\
+8.5\enspace Filtros ideais\\[2pt]
+Exercícios}
+
+A série de Fourier do Capítulo~\ref{cap:serie-fourier} tem uma exigência: o sinal precisa se
+repetir. Uma nota sustentada se repete, a tensão da tomada se repete, o
+trem de pulsos de um relógio digital se repete. Mas a maior parte do que
+interessa na engenharia \emph{não} se repete: uma palma, um bit isolado
+numa fibra óptica, a descarga de um capacitor, uma palavra. Para esses
+sinais não existe período, e portanto não existe $f_0$ nem harmônicas.
+
+Este capítulo resolve o problema com uma ideia simples: tratar o sinal
+isolado como um sinal periódico cujo período é \emph{infinito}. As raias
+da série vão ficando cada vez mais juntas, até virar uma curva contínua.
+Essa curva é a transformada de Fourier.
+
+% ---------------------------------------------------------------------
+\section{Quando o período não acaba}
+% ---------------------------------------------------------------------
+
+Volte ao trem de pulsos do Exemplo~5.3, com pulsos de largura $\tau$ e
+período $T_0$. Os coeficientes eram
+$D_n = (\tau/T_0)\sinc(n\tau/T_0)$, e as raias ficavam sobre a curva
+tracejada da Figura~5.3, que só dependia de $\tau$. O que acontece se
+mantivermos o pulso e afastarmos os vizinhos, aumentando $T_0$?
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\foreach \T/\y/\lab in {1/0/{T_0 = \tau\cdot 4},2/-2.15/{T_0 = \tau\cdot 8},3/-4.3/{T_0\to\infty}}{
+  \begin{scope}[yshift=\y cm]
+  \begin{axis}[livro, height=2.9cm, width=\linewidth, xmin=-13, xmax=13.8,
+    ymin=-0.3, ymax=1.25, xtick=\empty, ytick=\empty, xlabel={$\omega$},
+    axis line style={-{Stealth[length=1.6mm]},cinza}]
+    \ifnum\T=1
+      \addplot[cinza!60, dashed, domain=-12.5:12.5, samples=300] {x==0 ? 1 : sin(deg(x/2))/(x/2)};
+      \addplot[raia, samples at={-12,-10.5,...,12}] {x==0 ? 1 : sin(deg(x/2))/(x/2)};
+    \fi
+    \ifnum\T=2
+      \addplot[cinza!60, dashed, domain=-12.5:12.5, samples=300] {x==0 ? 1 : sin(deg(x/2))/(x/2)};
+      \addplot[raia, mark size=0.9pt, line width=1pt, samples at={-12,-11.25,...,12}] {x==0 ? 1 : sin(deg(x/2))/(x/2)};
+    \fi
+    \ifnum\T=3
+      \addplot[sinal, domain=-12.5:12.5, samples=300] {x==0 ? 1 : sin(deg(x/2))/(x/2)};
+    \fi
+    \node[font=\sffamily\scriptsize, cinza, anchor=east] at (axis cs:13.5,1.05) {$\lab$};
+  \end{axis}
+  \end{scope}}
+\end{tikzpicture}
+\caption{O mesmo pulso de largura $\tau$, repetido com períodos cada vez
+maiores. As raias $T_0 D_n$ ficam mais densas sobre a mesma curva. No
+limite, sobra só a curva: a transformada do pulso isolado.}
+\label{fig:limite}
+\end{figure}
+
+Dois efeitos acontecem juntos. O espaçamento entre as raias,
+$\omega_0 = 2\pi/T_0$, diminui; e a altura de cada raia, proporcional a
+$1/T_0$, também diminui. Para não perder o sinal de vista, olhamos para
+$T_0 D_n$ em vez de $D_n$:
+\[
+  T_0 D_n = \int_{-T_0/2}^{T_0/2} x(t)\,\ee^{-\jj n\omega_0 t}\dd t .
+\]
+Quando $T_0\to\infty$, a frequência discreta $n\omega_0$ vira uma
+frequência contínua $\omega$, e a integral passa a cobrir todo o eixo
+do tempo.%
+\nota{Em sala, isso foi feito com o mesmo pulso de meio segundo e
+períodos de 1, 10 e 100\,s. Com 100\,s, as raias já estão a
+0,01\,Hz uma da outra, e o espectro parece contínuo.}
+
+\begin{definicao}{Transformada de Fourier}{tf}
+A transformada de Fourier de um sinal $x(t)$ e a sua inversa são
+\[
+  X(\omega) = \int_{-\infty}^{\infty} x(t)\,\ee^{-\jj\omega t}\dd t ,
+  \qquad
+  x(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty} X(\omega)\,\ee^{\jj\omega t}\dd\omega .
+\]
+Escrevemos $x(t)\Longleftrightarrow X(\omega)$.
+\end{definicao}
+
+A primeira integral é a \emph{análise}: ela projeta $x(t)$ em cada
+exponencial $\ee^{\jj\omega t}$, como no Capítulo~\ref{cap:otimizacao}. A segunda é a
+\emph{síntese}: ela soma as exponenciais de volta, agora com uma
+integral, porque há uma infinidade contínua delas. O fator $1/(2\pi)$
+compensa a troca de $f$ por $\omega$; na ida o expoente é negativo, na
+volta, positivo.
+
+O raciocínio também funciona ao contrário, e isso é muito útil.
+
+\begin{teorema}{Da transformada para a série}{tf-serie}
+Seja $x_p(t)$ periódico de período $T_0$, e $x(t)$ um único período
+dele (zero fora). Então os coeficientes da série de $x_p$ são amostras
+da transformada de $x$:
+\[
+  D_n = \frac{1}{T_0}\,X(n\omega_0).
+\]
+\end{teorema}
+
+Na prática: calcule a transformada de \emph{um} período e amostre-a nas
+harmônicas. A curva é a ``assinatura'' do formato do período; as raias
+dizem em que frequências essa assinatura aparece.
+
+\begin{arte}[A escala cromática]
+O Lá de referência vale 440\,Hz, e a oitava é dividida em 12 semitons
+iguais, cada um $2^{1/12}\approx 1{,}0595$ vezes o anterior. A nota a
+$n$ semitons do Lá tem frequência $f_n = 440\cdot 2^{n/12}$: o Dó
+central, 9 semitons abaixo, fica em 261,6\,Hz. Uma nota longa tem raias
+finas nessas frequências. Uma nota curta, em \emph{staccato}, tem raias
+alargadas: quanto menos dura a nota, menos definida é a sua altura.
+A Seção~\ref{sec:c6-2} explica por quê.
+\end{arte}
+
+% ---------------------------------------------------------------------
+\section{O pulso e a função sinc}
+\label{sec:c6-2}
+% ---------------------------------------------------------------------
+
+\begin{exemplo}[O pulso retangular]
+\label{ex:pulso}
+Calcule a transformada do pulso de amplitude $A$ e largura $\tau$,
+centrado em $t=0$.
+
+\solucao
+\[
+  X(\omega) = \int_{-\tau/2}^{\tau/2} A\,\ee^{-\jj\omega t}\dd t
+  = \frac{A}{-\jj\omega}\Bigl(\ee^{-\jj\omega\tau/2} - \ee^{\jj\omega\tau/2}\Bigr)
+  = A\tau\,\frac{\sin(\omega\tau/2)}{\omega\tau/2}.
+\]
+Com $\sinc u = \sin(\pi u)/(\pi u)$,
+\[
+  X(\omega) = A\tau\,\sinc\!\left(\frac{\omega\tau}{2\pi}\right),
+\]
+que vale $A\tau$ (a área do pulso) em $\omega=0$ e se anula em
+$\omega = 2\pi k/\tau$, $k=\pm1,\pm2,\dots$
+\end{exemplo}
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=-1.2, xmax=1.4, ymin=-0.2, ymax=1.35,
+  xtick={-0.25,0.25}, xticklabels={$-\frac{\tau}{2}$,$\frac{\tau}{2}$},
+  ytick={1}, yticklabels={$A$}, xlabel={$t$}]
+  \addplot[sinal, samples=400, domain=-1:1] {abs(x)<0.25 ? 1 : 0};
+  \addplot[ambar, samples=400, domain=-1:1] {abs(x)<0.0625 ? 1 : 0};
+\end{axis}
+\end{tikzpicture}\par\vspace{2mm}
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=-110, xmax=125, ymin=-0.15, ymax=0.62,
+  xtick={-12.57,12.57}, xticklabels={$-\frac{2\pi}{\tau}$,$\frac{2\pi}{\tau}$},
+  ytick=\empty, xlabel={$\omega$}]
+  \addplot[sinal, domain=-105:105, samples=500] {x==0 ? 0.5 : 0.5*sin(deg(x*0.25))/(x*0.25)};
+  \addplot[ambar, domain=-105:105, samples=500] {x==0 ? 0.125 : 0.125*sin(deg(x*0.0625))/(x*0.0625)};
+\end{axis}
+\end{tikzpicture}}{Um pulso quatro vezes mais estreito (âmbar) tem um
+espectro quatro vezes mais largo e quatro vezes mais baixo.}
+
+Os nulos da sinc contam a história mais importante do capítulo. O
+primeiro nulo está em $\omega = 2\pi/\tau$, ou seja, em $f = 1/\tau$:
+\emph{quanto mais estreito o pulso, mais largo o espectro}. Tempo e
+frequência são como um elástico: apertar de um lado estica do outro.
+
+\begin{exemplo}[Taxa de bits e banda]
+\label{ex:banda}
+Numa transmissão digital, cada bit ``1'' é um pulso de duração
+$\tau = 1/R_b$, em que $R_b$ é a taxa em bits por segundo. Que banda o
+canal precisa ter para uma taxa de 1\,Gbit/s?
+
+\solucao
+Os pulsos duram 1\,ns. A maior parte da energia do pulso está no lóbulo
+central da sinc, que vai até $f = 1/\tau = 1$\,GHz. Dobrar a taxa
+estreita o pulso pela metade e dobra a banda necessária. Numa fibra
+óptica, a dispersão alarga os pulsos, de 1\,ns para 2\,ns por exemplo, e
+pulsos vizinhos começam a se sobrepor: é a dispersão, e não a
+atenuação, que limita a taxa de muitas fibras.
+\end{exemplo}
+
+\begin{ponte}[Tempo e frequência não se medem juntos]
+Não existe pulso que seja ao mesmo tempo muito curto e de espectro
+muito estreito: o produto da duração pela largura de banda tem um
+mínimo. Na física, essa ideia aparece como o princípio da incerteza.
+No processamento de sinais, aparece como uma escolha que vamos fazer
+na Parte~V: para analisar uma canção, cortamos o áudio em janelas.
+Janelas curtas localizam bem \emph{quando} uma vogal começa, mas
+dizem mal \emph{qual} é a frequência; janelas longas fazem o contrário.
+\end{ponte}
+
+% ---------------------------------------------------------------------
+\section{O impulso e a assinatura de uma sala}
+% ---------------------------------------------------------------------
+
+Pegue o pulso do Exemplo~\ref{ex:pulso} e faça $A = 1/\tau$, de modo
+que a área seja sempre 1. Quando $\tau\to 0$, o pulso fica cada vez mais
+alto e mais estreito, concentrando toda a sua energia num único
+instante. O limite é o \emph{impulso}, ou delta de Dirac, $\delta(t)$.
+A transformada dele sai do mesmo limite: a sinc fica tão larga que vira
+uma constante,
+\[
+  \delta(t)\Longleftrightarrow 1 .
+\]
+O impulso contém \emph{todas} as frequências, com a mesma amplitude.%
+\nota{A definição rigorosa do impulso é pela integral:
+$\int x(t)\,\delta(t-t_0)\dd t = x(t_0)$ para qualquer $x$ contínuo em
+$t_0$. É a propriedade de ``amostragem'', que volta no Capítulo~\ref{cap:amostragem}.}
+
+Essa é a razão de um teste que engenheiros de acústica fazem em
+qualquer sala de concerto, e que foi discutido em aula com o exemplo de
+uma catedral. Um estalo, ou um tiro de pistola de partida, é uma boa
+aproximação de um impulso: excita a sala em todas as frequências ao
+mesmo tempo. O que o microfone grava depois do estalo, o eco que vai
+morrendo, é a resposta da sala a um impulso. Ela é a \emph{assinatura}
+da sala, e no Capítulo~\ref{cap:convolucao} vimos que ela basta para prever o que a sala
+faz com qualquer som. Agora sabemos também o que ela mostra em
+frequência: como a entrada tinha todas as frequências com a mesma
+amplitude, o espectro do eco mostra quais frequências a sala reforça e
+quais ela absorve.
+
+Dois pares completam o quadro, e os dois saem da simetria entre as
+integrais de análise e de síntese. Uma constante, que é o oposto de um
+impulso (está em todo lugar no tempo), tem espectro concentrado numa
+única frequência, a zero; e um cosseno tem espectro concentrado em
+$\pm\omega_0$:
+\[
+  1 \Longleftrightarrow 2\pi\,\delta(\omega),
+  \qquad
+  \cos\omega_0 t \Longleftrightarrow
+  \pi\bigl[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)\bigr].
+\]
+Assim a transformada também acomoda os sinais periódicos: as raias da
+série viram impulsos na frequência.
+
+\begin{noestudio}[A palma e o eco]
+Grave no estúdio uma palma seca, com o microfone a 1\,m, e depois a
+mesma palma num corredor ou numa escada.
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Compare as duas gravações no tempo: quanto dura o eco em cada
+        lugar até cair a 1/1000 da amplitude inicial?
+  \item Calcule $|X(f)|$ das duas com o código do capítulo (ou com a
+        FFT). O espectro da palma no estúdio é plano como o de um
+        impulso ideal? Até que frequência?
+  \item Em que frequências o corredor reforça o som? Relacione com as
+        dimensões do corredor.
+\end{enumerate}
+\rubrica{Crédito completo: medidas nos dois domínios, comparação com o
+impulso ideal e uma hipótese física para as diferenças. Crédito
+parcial: os espectros estão certos, mas sem interpretação.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section{Propriedades}
+% ---------------------------------------------------------------------
+
+Calcular uma integral para cada sinal novo seria cansativo. As
+propriedades da transformada permitem montar transformadas novas a
+partir de pares conhecidos. Todas saem da definição com uma troca de
+variável ou uma integração por partes; fazemos a primeira como modelo.
+
+\subsection{Deslocamento no tempo}
+Se $g(t) = x(t-t_0)$, a troca $u = t - t_0$ dá
+\[
+  G(\omega) = \int x(u)\,\ee^{-\jj\omega(u+t_0)}\dd u
+            = \ee^{-\jj\omega t_0}X(\omega).
+\]
+O módulo não muda; só a fase gira, e gira proporcionalmente a $\omega$.
+É a mesma conclusão da Seção~\ref{sec:c5-5}, agora para sinais isolados.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\sffamily Propriedade & \sffamily Tempo & \sffamily Frequência\\
+\midrule
+Linearidade & $a\,x_1(t) + b\,x_2(t)$ & $a\,X_1(\omega) + b\,X_2(\omega)$\\
+Deslocamento & $x(t-t_0)$ & $\ee^{-\jj\omega t_0}X(\omega)$\\
+Escalonamento & $x(at)$ & $\dfrac{1}{|a|}X\!\left(\dfrac{\omega}{a}\right)$\\
+Modulação & $x(t)\cos\omega_0 t$ & $\tfrac12\bigl[X(\omega-\omega_0)+X(\omega+\omega_0)\bigr]$\\
+Derivada & $\dfrac{\dd x}{\dd t}$ & $\jj\omega\,X(\omega)$\\
+Convolução & $x(t) * h(t)$ & $X(\omega)\,H(\omega)$\\
+\bottomrule
+\end{tabular}
+\caption{Propriedades da transformada de Fourier usadas neste livro.}
+\label{tab:propriedades}
+\end{table}
+
+Cada linha da Tabela~\ref{tab:propriedades} tem uma leitura física. O
+\emph{escalonamento} é o elástico da Seção~\ref{sec:c6-2}: tocar uma gravação no
+dobro da velocidade ($a=2$) dobra todas as frequências, e a voz fica
+aguda. A \emph{modulação} desloca o espectro inteiro para perto de
+$\omega_0$, e é assim que uma rádio leva a voz para 1\,MHz (Apêndice~E).
+A \emph{derivada} multiplica por $\jj\omega$ e reforça as frequências
+altas, o que explica por que derivar um sinal ruidoso piora o ruído.
+A \emph{convolução}, que no tempo é uma integral trabalhosa, vira um
+simples produto: é a propriedade que torna a transformada indispensável
+para estudar sistemas.%
+\nota{A propriedade da derivada exige que $x(t)\to0$ quando
+$t\to\pm\infty$; é isso que zera o termo de fronteira da integração
+por partes.}
+
+\begin{exemplo}[Um pulso modulado]
+\label{ex:modulado}
+Encontre o espectro de $g(t) = p(t)\cos 6\pi t$, em que $p(t)$ é um
+pulso de amplitude 1 e largura $1/2$ centrado na origem.
+
+\solucao
+Pelo Exemplo~\ref{ex:pulso}, $P(\omega) = \tfrac12\sinc(\omega/4\pi)$.
+Pela propriedade da modulação,
+\[
+  G(\omega) = \frac14\left[\sinc\frac{\omega-6\pi}{4\pi}
+            + \sinc\frac{\omega+6\pi}{4\pi}\right].
+\]
+O espectro do pulso foi copiado para $\pm 6\pi$\,rad/s, isto é,
+$\pm 3$\,Hz, com metade da altura. Nada mais mudou: a largura de cada
+cópia é a do pulso original.
+\end{exemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[livro, height=0.34\linewidth, xmin=-40, xmax=44, ymin=-0.1, ymax=0.32,
+  xtick={-18.85,18.85}, xticklabels={$-6\pi$,$6\pi$}, ytick={0.25},
+  yticklabels={$\frac14$}, xlabel={$\omega$}, ylabel={$G(\omega)$}]
+  \addplot[cinza!60, dashed, domain=-38:38, samples=400]
+    {x==0 ? 0.5 : 0.5*sin(deg(x/4))/(x/4)};
+  \addplot[sinal, domain=-38:38, samples=500]
+    {0.25*( (abs(x-18.85)<1e-6 ? 1 : sin(deg((x-18.85)/4))/((x-18.85)/4))
+          + (abs(x+18.85)<1e-6 ? 1 : sin(deg((x+18.85)/4))/((x+18.85)/4)) )};
+\end{axis}
+\end{tikzpicture}
+\caption{O pulso modulado do Exemplo~\ref{ex:modulado} (azul) e o
+espectro do pulso original (tracejado): a modulação só desloca.}
+\label{fig:modulado}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\fotomissao{andes.jpg}{0.8\linewidth}{o espectrógrafo ANDES}{https://eso.org/public/images/HIRES-1}
+\caption{Concepção artística do ANDES, o espectrógrafo de alta resolução do Extremely Large Telescope (ELT) do ESO. {\color{cinza}\footnotesize Crédito: ESO (CC BY 4.0).}}
+\label{fig:andes}
+\end{figure}
+
+\begin{estudodecaso}[Um prisma que calcula Fourier]
+\caso{O problema.} Uma estrela com um planeta em órbita balança um
+pouco: o planeta puxa a estrela, e ela se aproxima e se afasta de nós
+periodicamente. Para a Terra em torno do Sol, esse vai e vem tem
+velocidade de cerca de 9\,cm/s. Como medir isso a dezenas de
+anos-luz?
+
+\caso{A equação escondida.} A luz da estrela é um sinal, e um
+espectrógrafo separa as suas frequências no espaço, como um prisma: ele
+calcula, com vidro e redes de difração, a magnitude da transformada de
+Fourier da luz. Quando a estrela se aproxima, todas as linhas do
+espectro se deslocam para frequências mais altas, pelo efeito Doppler,
+\[
+  \frac{\Delta f}{f} \approx \frac{v}{c}.
+\]
+Com $v = 9$\,cm/s, o deslocamento relativo é de $3\times10^{-10}$.
+
+\caso{O que se ganha ao ouvi-la.} O mesmo deslocamento de frequência
+que se ouve quando uma ambulância passa, medido com uma precisão
+extrema. Para chegar lá, o instrumento precisa de muita luz, por isso o
+telescópio gigante, e de muita estabilidade: qualquer variação de
+temperatura ou pressão desloca as linhas mais do que o planeta. O ANDES,
+um dos instrumentos do ELT, de 39\,m, tem entre os seus objetivos
+procurar planetas parecidos com a Terra e sinais de vida nas suas
+atmosferas.
+
+\caso{Onde ler.} ESO, \emph{ANDES (artist's impression)},
+eso.org/public/images/HIRES-1, e a página do instrumento em elt.eso.org.
+\end{estudodecaso}
+
+% ---------------------------------------------------------------------
+\section{Filtros ideais}
+% ---------------------------------------------------------------------
+
+Pela propriedade da convolução, um sistema linear multiplica o espectro
+da entrada pela sua resposta em frequência: $Y(\omega) = H(\omega)X(\omega)$.
+O filtro mais simples que se pode imaginar deixa passar, sem alteração,
+tudo o que está abaixo de uma frequência de corte $W$ e elimina o resto:
+$H(\omega)=1$ para $|\omega|<W$ e $0$ fora.
+
+Esse é um pulso na frequência. Pela simetria entre análise e síntese, a
+sua resposta ao impulso é uma sinc no tempo:
+\[
+  h(t) = \frac{W}{\pi}\,\sinc\!\left(\frac{Wt}{\pi}\right).
+\]
+Repare que $h(t)$ não é zero para $t<0$. O filtro responderia ao
+impulso \emph{antes} de recebê-lo: ele não é causal, e por isso não
+pode ser construído. Todo filtro real é uma aproximação desse ideal,
+e o Capítulo~\ref{cap:fir} mostra como fazer essa aproximação no computador.%
+\nota{Atrasar a resposta, $H(\omega) = \ee^{-\jj\omega t_0}$ na
+faixa, desloca a sinc para $t_0$ mas não a torna causal: as caudas da
+sinc vão até $-\infty$.}
+
+Se, em vez de $H(\omega)=1$, a faixa de passagem tiver
+$H(\omega)=\ee^{-\jj\omega t_0}$, o módulo continua 1 e a fase cai
+linearmente. Pela propriedade do deslocamento, a saída é a entrada
+filtrada e \emph{atrasada} de $t_0$, sem nenhuma outra deformação.
+Fase linear é sinônimo de atraso puro, e é por isso que filtros de
+áudio de qualidade procuram ter fase linear.
+
+\begin{papelcodigo}[A transformada do pulso, numericamente]
+A integral de definição feita por soma (regra do trapézio), comparada
+com a fórmula do Exemplo~\ref{ex:pulso}.\par\medskip
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+tau = 0.5;  t = linspace(-2, 2, 4001);
+x = abs(t) < tau/2;                      % o pulso
+w = linspace(-40, 40, 801);
+X = arrayfun(@(wk) trapz(t, x.*exp(-1j*wk*t)), w);
+Xa = tau*sin(w*tau/2)./(w*tau/2);        % analítico
+max(abs(X - Xa))                         % ~ 1e-3
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+tau = 0.5;  t = np.linspace(-2, 2, 4001)
+x = (np.abs(t) < tau/2).astype(float)
+w = np.linspace(-40, 40, 801)
+E = np.exp(-1j*np.outer(w, t))          # uma linha por w
+X = np.trapezoid(x*E, t, axis=1)
+Xa = tau*np.sinc(w*tau/(2*np.pi))   # já tem o pi
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap08-transformada-de-fourier/\allowbreak tf\_pulso.m\\[2pt]
+codigo/python/\allowbreak cap08-transformada-de-fourier/\allowbreak tf\_pulso.py}
+
+\nota{Em $\omega=0$ a fórmula analítica do Octave dá $0/0$. O código
+completo trata esse ponto, como o comando \texttt{sinc} faz por
+dentro, usando o limite: $\sinc 0 = 1$.}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item A transformada é a série com período infinito: as raias viram
+        uma curva contínua, e $D_n = X(n\omega_0)/T_0$.
+  \item Pulso no tempo, sinc na frequência. Mais estreito no tempo,
+        mais largo na frequência.
+  \item O impulso tem todas as frequências; a resposta ao impulso de
+        uma sala é a sua assinatura.
+  \item Atrasar gira a fase; modular desloca o espectro; convoluir no
+        tempo é multiplicar na frequência.
+  \item O filtro ideal não é causal; fase linear é atraso puro.
+\end{itemize}
+
+\begin{exercicios}
+\item Calcule a transformada de $x(t) = \ee^{-at}$ para $t\geq0$ (e
+      zero antes), com $a>0$. Desenhe $|X(\omega)|$ para $a = 2\pi$ e
+      $a = 8\pi$ e explique qual das duas descargas é mais rápida.
+\item Use o Teorema~\ref{teo:tf-serie} e o Exemplo~\ref{ex:pulso} para
+      recuperar os coeficientes $D_n$ do trem de pulsos do
+      Exemplo~5.3.
+\item Um pulso de 1\,V e largura $\tau$ é atrasado de $3\tau$. Escreva
+      a transformada e desenhe o módulo e a fase.
+\item Uma gravação de voz é reproduzida a $1{,}5$ vez a velocidade
+      original. Use o escalonamento para dizer o que acontece com uma
+      formante que estava em 700\,Hz.
+\item O sinal $g(t)=p(t-1{,}5)-2p(t-4{,}5)$, com $p(t)$ o pulso do
+      Exemplo~\ref{ex:pulso} com $A=1$ e $\tau=1$, é a soma de dois
+      pulsos. Use linearidade e deslocamento para obter $G(\omega)$.
+\item Por que um filtro passa-baixas ideal não pode ser construído? Que
+      tipo de compromisso um filtro real precisa fazer?
+      \rubrica{Exercício de prova (ECM307). Crédito completo exige a
+      resposta ao impulso, o argumento de causalidade e um compromisso
+      concreto (atraso, faixa de transição ou ondulação).}
+\end{exercicios}

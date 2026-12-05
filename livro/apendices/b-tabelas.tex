@@ -1,0 +1,173 @@
+% =====================================================================
+%  Apendice B -- Tabelas de pares e propriedades
+% =====================================================================
+\chapter{Tabelas de transformadas}
+\label{ap:tabelas}
+
+As tabelas abaixo reúnem, num só lugar, os pares e as propriedades
+usados ao longo do livro. A convenção é a das aulas: Fourier em
+$\omega$ (rad/s), Laplace unilateral e $Z$ unilateral, com sinais
+causais quando aparece $u(t)$ ou $u[n]$.
+
+\section{Série e transformada de Fourier}
+
+\[
+  x(t) = \sum_{n=-\infty}^{\infty} D_n\,\ee^{\jj n\omega_0 t},
+  \qquad
+  D_n = \frac{1}{T_0}\int_{T_0} x(t)\,\ee^{-\jj n\omega_0 t}\dd t;
+\]
+\[
+  X(\omega) = \int_{-\infty}^{\infty} x(t)\,\ee^{-\jj\omega t}\dd t,
+  \qquad
+  x(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty} X(\omega)\,\ee^{\jj\omega t}\dd\omega .
+\]
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\sffamily Sinal & \sffamily $x(t)$ & \sffamily $X(\omega)$\\
+\midrule
+Impulso & $\delta(t)$ & $1$\\
+Constante & $1$ & $2\pi\,\delta(\omega)$\\
+Exponencial complexa & $\ee^{\jj\omega_0 t}$ & $2\pi\,\delta(\omega-\omega_0)$\\
+Cosseno & $\cos\omega_0 t$ & $\pi\left[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)\right]$\\
+Exponencial causal & $\ee^{-at}u(t)$, $a>0$ & $\dfrac{1}{a+\jj\omega}$\\
+Pulso retangular & $A$ para $|t|<\tau/2$ & $A\tau\,\dfrac{\sin(\omega\tau/2)}{\omega\tau/2}$\\
+Sinc & $\dfrac{W}{\pi}\,\dfrac{\sin Wt}{Wt}$ & $1$ para $|\omega|<W$\\
+Trem de impulsos & $\sum_k \delta(t-kT)$ & $\dfrac{2\pi}{T}\sum_k \delta\!\left(\omega-\dfrac{2\pi k}{T}\right)$\\
+\bottomrule
+\end{tabular}
+\caption{Pares de Fourier.}
+\label{tab:ap-fourier}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\sffamily Propriedade & \sffamily Tempo & \sffamily Frequência\\
+\midrule
+Linearidade & $a\,x_1(t) + b\,x_2(t)$ & $a\,X_1(\omega) + b\,X_2(\omega)$\\
+Deslocamento & $x(t-t_0)$ & $\ee^{-\jj\omega t_0}X(\omega)$\\
+Escalonamento & $x(at)$ & $\dfrac{1}{|a|}X\!\left(\dfrac{\omega}{a}\right)$\\
+Modulação & $x(t)\cos\omega_0 t$ & $\tfrac12\bigl[X(\omega-\omega_0)+X(\omega+\omega_0)\bigr]$\\
+Derivada & $\dfrac{\dd x}{\dd t}$ & $\jj\omega\,X(\omega)$\\
+Convolução & $x(t) * h(t)$ & $X(\omega)\,H(\omega)$\\
+Produto & $x(t)\,y(t)$ & $\dfrac{1}{2\pi}\,X(\omega) * Y(\omega)$\\
+Parseval & $\displaystyle\int |x(t)|^2\dd t$ & $\dfrac{1}{2\pi}\displaystyle\int |X(\omega)|^2\dd\omega$\\
+\bottomrule
+\end{tabular}
+\caption{Propriedades da transformada de Fourier.}
+\label{tab:ap-fourier-prop}
+\end{table}
+
+\section{Transformada de Laplace}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\sffamily Sinal & \sffamily $x(t)$, $t\ge0$ & \sffamily $X(s)$ & \sffamily Polos\\
+\midrule
+Impulso & $\delta(t)$ & $1$ & nenhum\\
+Degrau & $u(t)$ & $\dfrac1s$ & $0$\\
+Rampa & $t$ & $\dfrac{1}{s^2}$ & $0$ (duplo)\\
+Exponencial & $\ee^{-at}$ & $\dfrac{1}{s+a}$ & $-a$\\
+$t$ vezes exponencial & $t\,\ee^{-at}$ & $\dfrac{1}{(s+a)^2}$ & $-a$ (duplo)\\
+Cosseno & $\cos\omega_0 t$ & $\dfrac{s}{s^2+\omega_0^2}$ & $\pm\jj\omega_0$\\
+Seno & $\sin\omega_0 t$ & $\dfrac{\omega_0}{s^2+\omega_0^2}$ & $\pm\jj\omega_0$\\
+Cosseno amortecido & $\ee^{-at}\cos bt$ & $\dfrac{s+a}{(s+a)^2+b^2}$ & $-a\pm\jj b$\\
+Seno amortecido & $\ee^{-at}\sin bt$ & $\dfrac{b}{(s+a)^2+b^2}$ & $-a\pm\jj b$\\
+\bottomrule
+\end{tabular}
+\caption{Pares de Laplace.}
+\label{tab:ap-laplace}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\sffamily Propriedade & \sffamily Tempo & \sffamily Laplace\\
+\midrule
+Linearidade & $a\,x_1 + b\,x_2$ & $a\,X_1(s) + b\,X_2(s)$\\
+Atraso & $x(t-T)\,u(t-T)$ & $\ee^{-sT}X(s)$\\
+Deslocamento em $s$ & $\ee^{-at}x(t)$ & $X(s+a)$\\
+Derivada & $\dot x(t)$ & $sX(s) - x(0^-)$\\
+Segunda derivada & $\ddot x(t)$ & $s^2X(s) - s\,x(0^-) - \dot x(0^-)$\\
+Integral & $\int_{0^-}^{t} x(\tau)\dd\tau$ & $\dfrac{X(s)}{s}$\\
+Convolução & $x(t)*h(t)$ & $X(s)\,H(s)$\\
+Valor inicial & $x(0^+)$ & $\lim_{s\to\infty} sX(s)$\\
+Valor final & $x(\infty)$ & $\lim_{s\to0} sX(s)$, se existir\\
+\bottomrule
+\end{tabular}
+\caption{Propriedades da transformada de Laplace.}
+\label{tab:ap-laplace-prop}
+\end{table}
+
+\section{Transformada \texorpdfstring{$Z$}{Z}}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\sffamily Sinal & \sffamily $x[n]$, $n\ge0$ & \sffamily $X(z)$ & \sffamily RDC\\
+\midrule
+Impulso & $\delta[n]$ & $1$ & todo $z$\\
+Degrau & $u[n]$ & $\dfrac{z}{z-1}$ & $|z|>1$\\
+Exponencial & $a^n$ & $\dfrac{z}{z-a}$ & $|z|>|a|$\\
+Rampa & $n$ & $\dfrac{z}{(z-1)^2}$ & $|z|>1$\\
+Cosseno & $\cos\Omega_0 n$ & $\dfrac{z(z-\cos\Omega_0)}{z^2-2z\cos\Omega_0+1}$ & $|z|>1$\\
+Seno & $\sin\Omega_0 n$ & $\dfrac{z\sin\Omega_0}{z^2-2z\cos\Omega_0+1}$ & $|z|>1$\\
+Seno amortecido & $r^n\sin\Omega_0 n$ & $\dfrac{rz\sin\Omega_0}{z^2-2rz\cos\Omega_0+r^2}$ & $|z|>r$\\
+\bottomrule
+\end{tabular}
+\caption{Pares da transformada $Z$.}
+\label{tab:ap-z}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\sffamily Propriedade & \sffamily Tempo & \sffamily $Z$\\
+\midrule
+Linearidade & $a\,x_1[n] + b\,x_2[n]$ & $a\,X_1(z) + b\,X_2(z)$\\
+Atraso & $x[n-k]$ (causal) & $z^{-k}X(z)$\\
+Multiplicação por $a^n$ & $a^n x[n]$ & $X(z/a)$\\
+Convolução & $x[n]*h[n]$ & $X(z)\,H(z)$\\
+Valor final & $x[\infty]$ & $\lim_{z\to1}(z-1)X(z)$, se existir\\
+\bottomrule
+\end{tabular}
+\caption{Propriedades da transformada $Z$.}
+\label{tab:ap-z-prop}
+\end{table}
+
+\section{Relações entre os domínios}
+
+\begin{table}[H]
+\centering\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\sffamily Relação & \sffamily Fórmula & \sffamily Capítulo\\
+\midrule
+Laplace e Fourier & $X(\omega) = X(s)\big|_{s=\jj\omega}$, eixo $\jj\omega$ na RDC & 7\\
+Polos contínuos e discretos & $z = \ee^{sT}$ & 10, 12\\
+Frequência digital & $\Omega = \omega T = 2\pi f/f_s$ & 9, 10\\
+Tustin & $s \approx \dfrac{2}{T}\,\dfrac{z-1}{z+1}$ & 12\\
+DFT & $X[k] = \sum_{n=0}^{N-1} x[n]\,\ee^{-\jj 2\pi kn/N}$ & 11\\
+Resolução da DFT & $\Delta f = f_s/N$ & 11\\
+Estabilidade & polos com $\operatorname{Re}s<0$, \ ou \ $|z|<1$ & 8, 10\\
+\bottomrule
+\end{tabular}
+\caption{Pontes entre o contínuo e o discreto.}
+\label{tab:ap-pontes}
+\end{table}

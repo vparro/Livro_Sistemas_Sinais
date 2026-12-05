@@ -1,0 +1,144 @@
+% =====================================================================
+%  Apendice E -- Modulacao AM e FM
+%  Base: lista "Transmissao de sinais" (V.C. Parro, maio de 2020) e
+%  manuscritos de comunicacoes (modulacao em amplitude, demodulacao AM,
+%  recepcao AM, modulacao angular).
+% =====================================================================
+\chapter{Modulação AM e FM}
+\label{ap:modulacao}
+
+Uma voz ocupa de 100\,Hz a uns 4\,kHz; uma música, até 20\,kHz. Se
+todas as rádios transmitissem nessa faixa, ao mesmo tempo, o receptor
+ouviria todas misturadas. A \emph{modulação} resolve o problema
+levando cada mensagem para uma faixa de frequência própria, longe das
+outras. Ela é a propriedade de modulação da transformada de Fourier
+(Capítulo~\ref{cap:transformada-fourier}) transformada em engenharia.
+
+\section{Modulação em amplitude}
+
+Na modulação AM, a mensagem $m(t)$ controla a amplitude de uma
+\emph{portadora} $\cos\omega_c t$, de frequência muito maior que a da
+mensagem:
+\[
+  \varphi_\text{AM}(t) = \bigl[A + m(t)\bigr]\cos\omega_c t,
+\]
+\begin{multline*}
+  \Phi_\text{AM}(\omega) = \pi A\left[\delta(\omega-\omega_c)+\delta(\omega+\omega_c)\right]\\
+  + \tfrac12\left[M(\omega-\omega_c)+M(\omega+\omega_c)\right].
+\end{multline*}
+O espectro da mensagem aparece duas vezes, deslocado para $\pm\omega_c$:
+são as duas \emph{bandas laterais}, e o termo $A$ acrescenta uma raia
+na portadora. Se a mensagem ocupa até $B_m$\,Hz, o sinal modulado ocupa
+$B_\text{AM} = 2B_m$. A razão $\mu = \max|m(t)|/A$ é o \emph{índice de
+modulação}; com $\mu\le1$, a envoltória $A + m(t)$ nunca fica
+negativa, e um simples detector de envoltória (um diodo e um RC)
+recupera a mensagem.
+
+\begin{exemplo}[Potência e banda]
+Um sinal AM é $\varphi(t) = \bigl[1 + \cos(2\pi\,25t)\bigr]\cos(2\pi\,1000t)$,
+em volts, sobre $1\,\Omega$. Calcule a potência total, a das bandas
+laterais e a banda.
+\solucao
+Pela identidade $\cos A\cos B$ (Apêndice~\ref{ap:complexos}),
+\[
+  \varphi(t) = \cos(2\pi\,1000t) + \tfrac12\cos(2\pi\,975t) + \tfrac12\cos(2\pi\,1025t).
+\]
+Cada cosseno de amplitude $a$ tem potência $a^2/2$: a portadora tem
+$0{,}5$\,W, e cada banda lateral $0{,}125$\,W. Assim
+$P_\text{BL} = 0{,}25$\,W e $P_\text{AM} = 0{,}75$\,W. A banda vai de
+975 a 1025\,Hz: $B_\text{AM} = 50$\,Hz, o dobro da mensagem. Mesmo
+com $\mu = 1$, só um terço da potência carrega informação; o resto vai
+para a portadora, que é o preço de um receptor simples.
+\end{exemplo}
+
+\section{Vários canais: multiplexação em frequência}
+
+Dois usuários com mensagens de 10\,kHz podem dividir o mesmo meio se
+cada um for modulado numa portadora diferente, com distância de pelo
+menos 20\,kHz entre elas, mais uma folga para os filtros. Na recepção,
+um filtro passa-faixa centrado na portadora de cada canal separa o que
+interessa, e uma nova multiplicação pela portadora traz a mensagem de
+volta à banda base. É a \emph{multiplexação por divisão de frequência}
+(FDM), e cada filtro desse sistema é um projeto dos Capítulos~\ref{cap:fir}
+e~14.
+
+\section{O receptor super-heterodino}
+
+Sintonizar um filtro passa-faixa estreito e de boa qualidade em
+qualquer frequência é difícil. O receptor super-heterodino, proposto
+por Edwin Armstrong em 1918, faz o contrário: em vez de mover o
+filtro, move o sinal. Um oscilador local de frequência
+$f_\text{OL} = f_c + f_\text{FI}$ multiplica o sinal recebido e leva a
+estação desejada sempre para a mesma \emph{frequência intermediária}
+$f_\text{FI}$, onde um filtro fixo e muito bom faz o trabalho.
+
+\begin{exemplo}[Sintonizar 1000 kHz]
+Um receptor AM tem $f_\text{FI} = 455$\,kHz. Qual a frequência do
+oscilador local para ouvir uma emissora em $f_c = 1000$\,kHz, e qual o
+papel do filtro de pré-seleção?
+\solucao
+O misturador produz $|f - f_\text{OL}|$ e $f + f_\text{OL}$. Com
+$f_\text{OL} = 1000 + 455 = 1455$\,kHz, a emissora cai em 455\,kHz. Mas
+uma emissora em $1455 + 455 = 1910$\,kHz também cai em 455\,kHz: é a
+\emph{frequência imagem}. O filtro de pré-seleção, antes do misturador,
+é sintonizado em torno de 1000\,kHz e só precisa rejeitar 1910\,kHz,
+910\,kHz de distância: uma tarefa fácil, que um filtro simples cumpre.
+\end{exemplo}
+
+\section{Modulação em frequência}
+
+Na modulação angular, a mensagem altera o ângulo da portadora, e a
+amplitude fica constante:
+\[
+  \varphi(t) = A\cos\theta(t), \qquad
+  \omega_i(t) = \frac{\dd\theta}{\dd t}.
+\]
+Em FM, a frequência instantânea segue a mensagem,
+$\omega_i(t) = \omega_c + k_f\,m(t)$, e portanto
+$\theta(t) = \omega_c t + k_f\int m(\tau)\,\dd\tau$. Em PM, é a fase que
+segue a mensagem, $\theta(t) = \omega_c t + k_p\,m(t)$. Para uma
+mensagem senoidal, o \emph{índice de modulação} $\beta = \Delta f/f_m$
+compara o desvio máximo de frequência com a frequência da mensagem, e
+a banda é estimada pela \emph{regra de Carson},
+\[
+  B_\text{FM} \approx 2(\beta + 1)\,B_m = 2(\Delta f + B_m).
+\]
+O rádio FM comercial usa $\Delta f = 75$\,kHz e $B_m = 15$\,kHz:
+$\beta = 5$ e $B_\text{FM}\approx 180$\,kHz, por isso as emissoras são
+espaçadas de 200\,kHz. A banda é muito maior que a do AM, e em troca o
+FM é muito mais robusto ao ruído, que afeta a amplitude mas pouco
+altera os cruzamentos por zero.
+
+\begin{exemplo}[AM ou FM num canal de 5 GHz]
+Um canal privado tem banda total de 5000\,MHz e comporta 10 canais
+AM-DSB. Quantos canais FM com $\beta = 1$ ele comportaria, com a mesma
+mensagem?
+\solucao
+Cada canal AM ocupa $5000/10 = 500$\,MHz $= 2B_m$, então
+$B_m = 250$\,MHz. Em FM com $\beta = 1$, Carson dá
+$B_\text{FM} = 2(1+1)\times 250 = 1000$\,MHz por canal: cabem 5
+canais. O FM paga em banda a robustez que oferece.
+\end{exemplo}
+
+\begin{arte}[Do sintetizador à rádio]
+A mesma equação do FM produz timbres. Em 1967, John Chowning, em
+Stanford, percebeu que modular a frequência de um oscilador de áudio
+com outro, também de áudio, cria espectros ricos com só dois
+osciladores: as bandas laterais de Carson viram harmônicas e
+parciais. A técnica, licenciada à Yamaha, chegou ao DX7 em 1983, e o
+som de piano elétrico desse teclado está em boa parte da música pop
+dos anos 1980.
+\end{arte}
+
+\begin{exercicios}
+\item Um sinal AM tem $A = 2$ e mensagem $m(t) = \cos(2\pi\,50t)$.
+      Calcule $\mu$, a potência das bandas laterais e a eficiência.
+\item Esboce o espectro de $\bigl[2 + m(t)\bigr]\cos(2\pi\,10^5t)$ para
+      uma mensagem com espectro triangular até 10\,kHz.
+\item Um receptor com $f_\text{FI} = 10{,}7$\,MHz sintoniza uma rádio FM
+      em 98,1\,MHz com o oscilador acima da portadora. Qual a
+      frequência imagem?
+\item Um sinal FM tem $\varphi(t) = \cos\bigl(2\pi\,10^6 t + 5\sin(2\pi\,10^3 t)\bigr)$.
+      Calcule a frequência instantânea, $\Delta f$, $\beta$ e a banda
+      de Carson.
+\end{exercicios}

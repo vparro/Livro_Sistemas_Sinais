@@ -1,0 +1,84 @@
+% =====================================================================
+%  Apendice A -- Numeros complexos e a formula de Euler
+% =====================================================================
+\chapter{Números complexos e a fórmula de Euler}
+\label{ap:complexos}
+
+Os números complexos aparecem no livro inteiro, dos fasores do
+Capítulo~\ref{cap:musica} aos polos do Capítulo~\ref{cap:classificacao}. Este apêndice reúne o que é
+preciso saber.
+
+\section{Formas retangular e polar}
+
+Um número complexo $z = a + \jj b$ tem parte real $a$ e parte
+imaginária $b$, com $\jj^2 = -1$. Usamos $\jj$, como na engenharia
+elétrica, porque $i$ costuma ser corrente. No plano complexo, $z$ é o
+ponto $(a, b)$, e também pode ser descrito pelo módulo e pelo ângulo,
+\[
+  |z| = \sqrt{a^2 + b^2}, \qquad
+  \theta = \operatorname{atan2}(b, a), \qquad
+  z = |z|\,\ee^{\jj\theta} = |z|(\cos\theta + \jj\sin\theta).
+\]
+A função \texttt{atan2} (\texttt{angle} no Octave e \texttt{np.angle}
+no Python) escolhe o quadrante certo; $\arctan(b/a)$ erra por $\pi$
+quando $a<0$.
+
+\begin{itemize}
+  \item Soma e subtração: na forma retangular, componente a componente.
+  \item Produto: na forma polar, multiplicam-se os módulos e somam-se
+        os ângulos, $r_1\ee^{\jj\theta_1}\,r_2\ee^{\jj\theta_2} =
+        r_1r_2\,\ee^{\jj(\theta_1+\theta_2)}$.
+  \item Divisão: dividem-se os módulos e subtraem-se os ângulos.
+  \item Conjugado: $z^* = a - \jj b = |z|\ee^{-\jj\theta}$, e
+        $zz^* = |z|^2$.
+\end{itemize}
+
+\section{A fórmula de Euler}
+
+\begin{teorema}{Fórmula de Euler}{teo:euler-ap}
+Para todo $\theta$ real,
+\[
+  \ee^{\jj\theta} = \cos\theta + \jj\sin\theta,
+  \qquad
+  \cos\theta = \frac{\ee^{\jj\theta} + \ee^{-\jj\theta}}{2},
+  \qquad
+  \sin\theta = \frac{\ee^{\jj\theta} - \ee^{-\jj\theta}}{2\jj}.
+\]
+\end{teorema}
+
+A demonstração mais curta compara as séries de Taylor de $\ee^x$,
+$\cos x$ e $\sin x$. A interpretação é o que importa no livro: $\ee^{\jj\omega t}$
+é um ponto que gira no círculo unitário com velocidade angular
+$\omega$, e um cosseno é a soma de dois desses pontos girando em
+sentidos opostos. É por isso que o espectro de um cosseno real tem
+duas raias, em $\pm\omega$.
+
+\begin{exemplo}[Fasor de uma soma]
+Some $x(t) = 3\cos(\omega t) + 4\cos(\omega t - \pi/2)$.
+\solucao
+Com fasores, $3 + 4\ee^{-\jj\pi/2} = 3 - 4\jj = 5\,\ee^{-\jj 0{,}927}$.
+Logo $x(t) = 5\cos(\omega t - 0{,}927)$, com o ângulo em radianos
+(53,1°).
+\end{exemplo}
+
+\section{Raízes e polos}
+
+As raízes de $z^N = 1$ são $\ee^{\jj 2\pi k/N}$, $k = 0, \dots, N-1$:
+$N$ pontos igualmente espaçados no círculo unitário, os mesmos que
+formam a matriz da DFT (Capítulo~\ref{cap:dft}). Um polinômio de coeficientes
+reais tem raízes reais ou em pares conjugados, e é por isso que os
+polos de um sistema físico vêm aos pares $\sigma \pm \jj\omega_d$ no
+plano $s$, ou $r\ee^{\pm\jj\Omega}$ no plano $z$.
+
+\section{Identidades úteis}
+
+\begin{gather*}
+  \cos A \cos B = \tfrac12\left[\cos(A-B) + \cos(A+B)\right],\\
+  \sin A \cos B = \tfrac12\left[\sin(A-B) + \sin(A+B)\right],\\
+  \cos^2 A = \tfrac12\left(1 + \cos 2A\right),\qquad
+  1 + \ee^{\jj\theta} = 2\cos\tfrac{\theta}{2}\,\ee^{\jj\theta/2},\\
+  \sum_{n=0}^{N-1} a^n = \frac{1 - a^N}{1 - a}\quad (a\ne 1),\\
+  \sum_{n=0}^{\infty} a^n = \frac{1}{1 - a}\quad (|a|<1).
+\end{gather*}
+A primeira é a base da modulação (Apêndice~\ref{ap:modulacao}); as
+séries geométricas, da transformada $Z$ e da DFT.

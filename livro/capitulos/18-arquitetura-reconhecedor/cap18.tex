@@ -1,0 +1,536 @@
+% =====================================================================
+%  Capitulo 18 -- Extraindo caracteristicas
+%  Base: aula de 2021-05-13 (vogais quase periodicas, formantes F1 x F2,
+%  aprendizado de maquina "artesanal"); slides ETE204 Aula 05 2026 2S
+%  (projeto em 4 etapas: vogais perto de 440 Hz, janelas de 30 ms com
+%  50 % de sobreposicao, afinacao em relacao a 440 Hz).
+% =====================================================================
+\chapter{A arquitetura de um reconhecedor}
+\label{cap:caracteristicas}
+
+\epigrafe{Quase periódicas, porque eu não sou um robô para fazer a
+vogal A sempre com a mesma característica.}{V.\,C. Parro, em aula, 2021}
+
+\nestecapitulo{%
+18.1\enspace A arquitetura antes da técnica\\
+18.2\enspace Do sinal ao número\\
+18.3\enspace Janelas: olhar um pedaço de cada vez\\
+18.4\enspace O espectrograma\\
+18.5\enspace A altura da nota: autocorrelação\\
+18.6\enspace Os formantes: predição linear\\
+18.7\enspace Afinação em cents\\[2pt]
+Exercícios}
+
+Uma gravação de um segundo a 44,1\,kHz tem 44\,100 números. Para
+dizer qual vogal foi cantada, e em que nota, bastam quatro: o primeiro
+e o segundo formantes, $F_1$ e $F_2$, a frequência fundamental $f_0$ e
+a distância dela até a nota pretendida. Este capítulo trata de como
+chegar a esses quatro números. Chamamos esse passo de \emph{extração de
+características}, e ele é a ponte entre tudo o que o livro construiu e
+o aprendizado de máquina do Capítulo~\ref{cap:classificacao}.
+
+Nenhuma ferramenta nova aparece aqui. O que muda é o modo de usar as
+antigas: a DFT, a autocorrelação e os polos de um filtro IIR passam a
+ser aplicados a pedaços curtos de um sinal que muda com o tempo, e o
+resultado deixa de ser uma figura e vira um vetor de números.
+
+% ---------------------------------------------------------------------
+\section{A arquitetura antes da técnica}
+\label{sec:arquitetura}
+% ---------------------------------------------------------------------
+
+Antes de escolher qualquer algoritmo, desenhamos o sistema inteiro
+como uma sequência de blocos, cada um com uma entrada, uma saída e uma
+taxa (Figura~\ref{fig:arquitetura}). Cada bloco é um contrato: diz
+\emph{o que} entrega, não \emph{como}. A técnica que cumpre o
+contrato pode ser trocada sem mexer no resto.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=3mm and 3.5mm,
+  bloco/.style={draw=destaque, fill=destaqueclaro, rounded corners=1pt,
+    font=\sffamily\scriptsize, align=center, minimum height=13mm, text width=21mm},
+  seta/.style={-{Stealth[length=2mm]}, cinza, line width=0.7pt},
+  taxa/.style={font=\sffamily\tiny, cinza, align=center}]
+  \node[bloco] (b1) {\textbf{1. Captura}\\microfone, A/D};
+  \node[bloco, right=of b1] (b2) {\textbf{2. Janelas}\\30\,ms, 50\,\%};
+  \node[bloco, right=of b2] (b3) {\textbf{3. Atividade}\\há voz?};
+  \node[bloco, right=of b3] (b4) {\textbf{4. Altura}\\$f_0$};
+  \node[bloco, below=9mm of b4] (b5) {\textbf{5. Formantes}\\$F_1$, $F_2$};
+  \node[bloco, left=of b5] (b6) {\textbf{6. Vetor}\\$(F_1, F_2, f_0, \text{cents})$};
+  \node[bloco, left=of b6] (b7) {\textbf{7. Decisão}\\vogal e nota};
+  \node[bloco, left=of b7, draw=ambar, fill=ambarclaro] (b8) {\textbf{Suavização}\\no tempo};
+  \draw[seta] (b1) -- node[above, taxa]{44\,100/s} (b2);
+  \draw[seta] (b2) -- node[above, taxa]{66/s} (b3);
+  \draw[seta] (b3) -- (b4);
+  \draw[seta] (b4) -- (b5);
+  \draw[seta] (b5) -- (b6);
+  \draw[seta] (b6) -- (b7);
+  \draw[seta] (b7) -- (b8);
+\end{tikzpicture}
+\caption{A arquitetura do reconhecedor de vogais cantadas. Cada bloco
+recebe e entrega um contrato fixo; a taxa cai de 44\,100 amostras por
+segundo para cerca de 66 vetores por segundo, um a cada janela.}
+\label{fig:arquitetura}
+\end{figure}
+
+Os blocos correspondem a ferramentas do livro inteiro. A captura é a
+amostragem do Capítulo~\ref{cap:amostragem}. As janelas e o
+espectrograma vêm da DFT do Capítulo~\ref{cap:dft}. A detecção de
+atividade é uma medida de energia, a régua do
+Capítulo~\ref{cap:otimizacao}. A altura usa a autocorrelação; os
+formantes, os polos de um filtro IIR estimado por predição linear,
+o modelo da vogal do Capítulo~\ref{cap:modelagem}. A decisão e a
+suavização são o Capítulo~\ref{cap:classificacao}.
+
+\begin{destaque}
+\sffamily
+Arquitetura é o que fica quando se troca a técnica.
+\end{destaque}
+
+Um exemplo deixa isso concreto. O bloco 5 poderia usar predição linear,
+procurar picos no espectro ou, hoje, uma rede neural treinada para
+devolver $F_1$ e $F_2$. Se o contrato for respeitado, dois números por
+janela, em hertz, os blocos 6 e 7 não percebem a troca. O contrário
+também vale: um bloco mal especificado contamina todos os seguintes,
+qualquer que seja a técnica. Um detector de atividade que deixa passar
+silêncio entrega ao classificador janelas sem vogal, e nenhuma
+distância, por mais sofisticada, acerta a vogal de um silêncio.
+
+Desenhar a arquitetura primeiro tem outra vantagem: cada bloco pode
+ser testado sozinho, com uma entrada conhecida. O bloco 4 é testado
+com uma senoide de 440\,Hz; o bloco 5, com um sinal sintetizado a
+partir de formantes escolhidos; o bloco 7, com os dados simulados do
+Capítulo~\ref{cap:classificacao}. Só depois o sistema é montado e
+testado com a voz.
+
+% ---------------------------------------------------------------------
+\section{Do sinal ao número}
+% ---------------------------------------------------------------------
+
+O modelo que guia o capítulo é o \emph{modelo fonte-filtro} da voz,
+que já usamos nos Capítulos~\ref{cap:modelagem} e~\ref{cap:z}. As pregas vocais produzem um trem
+de pulsos com período $T_0 = 1/f_0$: é a \emph{fonte}, e ela define a
+altura da nota. O trato vocal, da garganta aos lábios, é um
+\emph{filtro} com algumas ressonâncias: os formantes, que definem a
+vogal. Em termos de sistemas,
+\[
+  \text{voz} = \underbrace{p(t)}_{\text{fonte: } f_0} *
+  \underbrace{h(t)}_{\text{filtro: } F_1,\,F_2,\dots}
+  \qquad\Longleftrightarrow\qquad
+  V(f) = P(f)\,H(f).
+\]
+No espectro, a fonte aparece como harmônicas espaçadas de $f_0$, e o
+filtro como a \emph{envoltória} que dá a altura de cada harmônica, como
+na Figura~\ref{fig:espectro-vogal} do Capítulo~\ref{cap:dft}. As duas
+características que queremos estão, portanto, em lugares diferentes:
+$f_0$ no espaçamento fino, os formantes na forma larga.
+
+\begin{definicao}{Característica}{def:caracteristica}
+Uma \emph{característica} (em inglês, \emph{feature}) é um número
+calculado a partir de um trecho do sinal, que resume uma propriedade
+relevante para a tarefa. O conjunto de características de um trecho
+forma o \emph{vetor de características} $\mathbf{x} = [x_1, x_2,
+\dots, x_d]^\mathsf{T}$.
+\end{definicao}
+
+Uma boa característica muda pouco quando a propriedade de interesse
+não muda, e muda muito quando ela muda. Os formantes mudam pouco
+quando a mesma vogal é cantada em outra nota, e muito quando a vogal
+troca: são boas características para reconhecer vogais. A energia do
+trecho, ao contrário, depende do volume e da distância ao microfone, e
+diz pouco sobre a vogal.
+
+% ---------------------------------------------------------------------
+\section{Janelas: olhar um pedaço de cada vez}
+% ---------------------------------------------------------------------
+
+A série de Fourier do Capítulo~\ref{cap:serie-fourier} supõe um sinal periódico para sempre.
+A voz não é assim: a vogal muda, a nota muda, e mesmo uma vogal
+sustentada varia de um ciclo para o outro, como lembra a epígrafe. A
+saída é olhar um pedaço curto de cada vez, curto o bastante para que o
+sinal pareça estacionário dentro dele, e longo o bastante para conter
+alguns períodos.
+
+Para a voz, o compromisso usual é uma janela de 20 a 40\,ms. Neste
+capítulo usamos 30\,ms: a 8\,kHz são $N = 240$ amostras, e uma nota de
+110\,Hz cabe três vezes e pouco. A janela avança metade do seu
+comprimento a cada passo (\emph{50\,\% de sobreposição}), de modo que
+uma mudança no meio de uma janela aparece inteira na janela seguinte.
+Cada pedaço é multiplicado por uma janela de Hann antes da análise,
+pelo mesmo motivo do Capítulo~\ref{cap:dft}: reduzir o vazamento espectral causado
+pelos cortes nas bordas.
+
+\begin{exemplo}[Quantas janelas]
+Um sinal de 2\,s a $f_s = 8$\,kHz é analisado com janelas de 30\,ms e
+50\,\% de sobreposição. Quantas janelas há, e qual a resolução em
+frequência de cada DFT?
+\solucao
+A janela tem $N = 0{,}030 \times 8000 = 240$ amostras, e o passo é de
+120 amostras, ou 15\,ms. Em $16\,000$ amostras cabem
+$\lfloor(16\,000 - 240)/120\rfloor + 1 = 132$ janelas, uma
+característica nova a cada 15\,ms. A resolução da DFT é $f_s/N =
+33{,}3$\,Hz: suficiente para localizar um formante, que tem largura de
+dezenas a centenas de hertz, mas não para medir $f_0$ com precisão de
+afinação. Para isso, usaremos outra ferramenta na Seção~\ref{sec:c15-4}.
+\end{exemplo}
+
+A escolha da janela é um compromisso que já apareceu no Capítulo~\ref{cap:dft}: em
+tempo e em frequência não se pode ter, ao mesmo tempo, resolução
+arbitrariamente fina. Uma janela de 100\,ms separa harmônicas de 10\,Hz,
+mas borra a passagem de uma vogal para a outra. Uma de 5\,ms acompanha
+cada transição, mas tem resolução de 200\,Hz.
+
+% ---------------------------------------------------------------------
+\section{O espectrograma}
+% ---------------------------------------------------------------------
+
+Calcule a DFT de cada janela, tome o módulo em decibéis e coloque os
+espectros lado a lado, um por coluna. O resultado é uma imagem com o
+tempo no eixo horizontal, a frequência no vertical e a energia no tom
+de cinza: o \emph{espectrograma}, ou transformada de Fourier de tempo
+curto (STFT),
+\[
+  X[m,k] = \sum_{n=0}^{N-1} x[n + mR]\,w[n]\,\ee^{-\jj 2\pi kn/N},
+\]
+em que $m$ é o índice da janela, $R$ o passo e $w[n]$ a janela de Hann.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\linewidth]{capitulos/18-arquitetura-reconhecedor/figuras/espectrograma.pdf}
+\caption{Espectrograma da sequência sintetizada \emph{a, e, i, o, u},
+0,4\,s por vogal, a $f_0 = 110$\,Hz. As faixas escuras são os
+formantes. Os pontos são os formantes estimados janela a janela pela
+predição linear: $F_1$ em azul, $F_2$ em laranja. Note o $F_2$ que sobe
+do \emph{a} ao \emph{i} e despenca no \emph{o}.}
+\label{fig:espectrograma}
+\end{figure}
+
+A Figura~\ref{fig:espectrograma} mostra o espectrograma de uma
+sequência \emph{a, e, i, o, u} sintetizada com o modelo fonte-filtro:
+um trem de pulsos a 110\,Hz passando por dois ressonadores de segunda
+ordem, um para cada formante. Cada vogal tem a sua assinatura: no
+\emph{i} os dois formantes estão longe um do outro (270 e 2290\,Hz),
+no \emph{o} e no \emph{u} eles quase se encostam abaixo de 1\,kHz. É
+esse desenho que o ouvido reconhece, e que o classificador do
+Capítulo~\ref{cap:classificacao} vai aprender.
+
+\nota{O sinal sintético é um ponto de partida honesto: sabemos os formantes
+verdadeiros e podemos medir o erro de cada método. Na voz real, os
+formantes variam com a pessoa, a nota e o sotaque, e há um terceiro e
+um quarto formantes acima de 2,5\,kHz. Os mesmos códigos funcionam com
+a sua gravação.}
+
+% ---------------------------------------------------------------------
+\section{A altura da nota: autocorrelação}
+\label{sec:c15-4}
+% ---------------------------------------------------------------------
+
+Um sinal periódico se parece consigo mesmo deslocado de um período.
+A \emph{autocorrelação} mede essa semelhança para cada deslocamento
+$\ell$,
+\[
+  r[\ell] = \sum_{n} x[n]\,x[n+\ell],
+\]
+e é a convolução do sinal com ele mesmo invertido no tempo, a mesma
+operação do Capítulo~\ref{cap:convolucao}. Em $\ell = 0$ ela é a energia, o máximo
+absoluto. O próximo pico importante aparece em $\ell = T_0 f_s$, o
+período em amostras, e daí sai $f_0 = f_s/\ell$.
+
+\figuramargem{%
+\begin{tikzpicture}
+\begin{axis}[livro margem, xmin=0, xmax=200, ymin=-0.6, ymax=1.1,
+  xtick={0,73,146}, ytick={0,1}, xlabel={$\ell$}]
+  \addplot[sinal, line width=0.7pt] table[x=lag,y=ac]
+    {capitulos/18-arquitetura-reconhecedor/figuras/autocorr.dat};
+  \addplot[destaque, only marks, mark=*, mark size=1.3pt] coordinates {(73,0.537)};
+\end{axis}
+\end{tikzpicture}}{Autocorrelação de uma janela da vogal \emph{a}.
+O primeiro pico depois da origem está em $\ell = 73$ amostras: $f_0 =
+8000/73 = 109{,}6$\,Hz.}
+
+Na prática, procura-se o máximo apenas entre os períodos possíveis
+para a voz. Com $f_0$ entre 60 e 400\,Hz, a 8\,kHz, isso é $\ell$ entre
+20 e 133 amostras. Restringir a busca evita dois erros comuns: tomar o
+pico de $\ell=0$ e tomar o pico do dobro do período, que dá uma nota
+uma oitava abaixo.
+
+\begin{exemplo}[Resolução do pitch]
+\label{ex:pitch}
+O sinal da Figura~\ref{fig:espectrograma} foi sintetizado com um pulso
+a cada 73 amostras. A autocorrelação acha o pico em $\ell = 73$. Qual
+a frequência estimada, e qual a resolução do método nessa região?
+\solucao
+$f_0 = 8000/73 = 109{,}6$\,Hz: o valor exato do sinal sintetizado
+(pedimos 110\,Hz, mas $8000/110 = 72{,}7$ foi arredondado para 73).
+Os vizinhos, $\ell = 72$ e $74$, dariam 111,1 e 108,1\,Hz. A grade de
+frequências possíveis tem, portanto, passos de cerca de 1,5\,Hz,
+\[
+  \Delta f \approx \frac{f_0^2}{f_s} = \frac{110^2}{8000} \approx
+  1{,}5\ \text{Hz},
+\]
+e a resolução piora com o quadrado da frequência. A 440\,Hz e
+$f_s = 8$\,kHz, os passos seriam de 24\,Hz, quase um semitom.
+Para afinar uma nota alta é preciso amostrar mais rápido ou
+interpolar o pico, ajustando uma parábola aos três pontos em torno do
+máximo.
+\end{exemplo}
+
+% ---------------------------------------------------------------------
+\section{Os formantes: predição linear}
+% ---------------------------------------------------------------------
+
+Os formantes estão na envoltória do espectro, e achar picos numa
+envoltória borrada pelas harmônicas é difícil, como os alunos
+descobrem no projeto. O Capítulo~\ref{cap:modelagem} propôs outro caminho: modelar a
+vogal como a resposta ao impulso de um sistema de segunda ordem e ler o
+formante no polo. A \emph{predição linear} (LPC, de \emph{linear
+predictive coding}) faz isso automaticamente, com quantos polos se
+queira.
+
+A ideia é a recorrência do Capítulo~\ref{cap:z} lida ao contrário. Lá, dados os
+coeficientes, calculávamos a saída. Aqui, dada a saída, procuramos os
+coeficientes que melhor a preveem a partir das amostras anteriores,
+\[
+  \hat{x}[n] = \sum_{k=1}^{p} a_k\,x[n-k],
+  \qquad
+  e[n] = x[n] - \hat{x}[n].
+\]
+Minimizar a energia do erro $\sum e[n]^2$ é o problema de mínimos
+quadrados do Capítulo~\ref{cap:otimizacao}. Derivando em relação a cada $a_k$ e igualando
+a zero, chega-se às \emph{equações de Yule--Walker},
+\[
+  \begin{bmatrix}
+    r[0] & r[1] & \cdots & r[p-1]\\
+    r[1] & r[0] & \cdots & r[p-2]\\
+    \vdots & & \ddots & \vdots\\
+    r[p-1] & r[p-2] & \cdots & r[0]
+  \end{bmatrix}
+  \begin{bmatrix} a_1\\ a_2\\ \vdots\\ a_p \end{bmatrix}
+  =
+  \begin{bmatrix} r[1]\\ r[2]\\ \vdots\\ r[p] \end{bmatrix},
+\]
+um sistema em que só entra a autocorrelação da janela. A matriz tem
+diagonais constantes (é \emph{Toeplitz}) e há algoritmos rápidos para
+resolvê-la, mas \texttt{toeplitz(r(1:p)) \textbackslash{} r(2:p+1)}
+basta para o nosso tamanho.
+
+\begin{teorema}{Formantes como polos}{teo:lpc}
+Os coeficientes $a_k$ definem o filtro só de polos
+\[
+  H(z) = \frac{G}{1 - \sum_{k=1}^{p} a_k z^{-k}},
+\]
+cuja resposta em frequência aproxima a envoltória do espectro da
+janela. Cada par de polos complexos $r\,\ee^{\pm\jj\theta}$ perto do
+círculo unitário é um formante, com
+\[
+  F = \frac{\theta}{2\pi}\,f_s
+  \qquad\text{e largura de banda}\qquad
+  B = -\frac{f_s}{\pi}\ln r .
+\]
+\end{teorema}
+
+\begin{exemplo}[De volta à vogal do Capítulo~\ref{cap:z}]
+No Capítulo~\ref{cap:z}, a vogal \emph{a} discretizada com $T = 68{,}5\,\mu$s
+virou $y[n] = 1{,}8286\,y[n-1] - 0{,}9242\,y[n-2] + \cdots$. Se a
+predição linear de ordem 2 achar esses coeficientes, que formante ela
+indica?
+\solucao
+Os polos são as raízes de $z^2 - 1{,}8286z + 0{,}9242$: $r =
+\sqrt{0{,}9242} = 0{,}9614$ e $\cos\theta = 1{,}8286/(2 \times
+0{,}9614) = 0{,}951$, ou seja, $\theta = 0{,}314 = \pi/10$. Com
+$f_s = 1/T = 14{,}6$\,kHz,
+\[
+  F = \frac{\pi/10}{2\pi} \times 14\,600 = 730\ \text{Hz},
+  \qquad
+  B = -\frac{14\,600}{\pi}\ln 0{,}9614 = 183\ \text{Hz}.
+\]
+É o $F_1 = 730$\,Hz do Capítulo~\ref{cap:modelagem}, e a largura de banda é
+$2\sigma/(2\pi) = 2 \times 575/(2\pi)$, a parte real do polo em
+$s$. A predição linear não inventa nada: ela acha o modelo que nós
+montamos à mão.
+\end{exemplo}
+
+Na voz, usa-se uma ordem $p$ de cerca de $2 + f_s/1000$: dois polos
+por formante esperado em cada kHz de banda, mais alguns para a
+inclinação do espectro da fonte. A 8\,kHz, $p = 8$ a 10. Antes da
+análise, aplica-se uma \emph{pré-ênfase} $y[n] = x[n] - 0{,}9\,x[n-1]$,
+um FIR passa-altas que compensa a queda natural da voz nas frequências
+altas e deixa os formantes superiores mais visíveis. Por fim,
+descartam-se os polos reais e os muito afastados do círculo
+($r < 0{,}85$, banda maior que uns 400\,Hz), que modelam a inclinação
+e não ressonâncias.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\sffamily Vogal & \sffamily $F_1$ real & \sffamily $F_1$ estimado
+  & \sffamily $F_2$ real & \sffamily $F_2$ estimado\\
+\midrule
+\emph{a} & 730 & 756 & 1090 & 1098\\
+\emph{e} & 530 & 565 & 1840 & 1857\\
+\emph{i} & 270 & 334 & 2290 & 2301\\
+\emph{o} & 570 & 590 & 840 & 872\\
+\emph{u} & 300 & 363 & 870 & 887\\
+\bottomrule
+\end{tabular}
+\caption{Formantes (Hz) da sequência sintetizada e estimados pela
+predição linear de ordem 8 (mediana das janelas de cada vogal).}
+\label{tab:lpc}
+\end{table}
+
+A Tabela~\ref{tab:lpc} mostra o resultado. $F_2$ sai com erro de 1 a
+4\,\%. $F_1$ é mais difícil quando é baixo: no \emph{i} e no \emph{u},
+com formantes perto de 300\,Hz e harmônicas a cada 110\,Hz, a
+envoltória é amostrada por só duas ou três harmônicas abaixo do
+formante, e o modelo puxa o polo para cima. É uma limitação conhecida,
+e piora em vozes agudas: a 440\,Hz, há só uma harmônica abaixo de
+500\,Hz. Para o classificador, o erro importa menos do que parece,
+porque ele é sistemático: aparece igual no treino e no teste.
+
+\begin{papelcodigo}[Pitch e formantes por janela]
+\rotulolinguagem{Octave / MATLAB}
+\begin{lstlisting}[language=Octave]
+N = round(0.030*fs);  passo = floor(N/2);  p = 8;
+jan = 0.5 - 0.5*cos(2*pi*(0:N-1)/(N-1));
+for ini = 1:passo:numel(s)-N
+  q  = s(ini:ini+N-1).*jan;
+  ac = conv(q, fliplr(q));  ac = ac(N:end);
+  [~, i] = max(ac(21:134));  f0 = fs/(19 + i);
+  q  = filter([1 -0.9], 1, q);          % pre-enfase
+  r  = conv(q, fliplr(q));  r = r(N:N+p);
+  a  = toeplitz(r(1:p)) \ r(2:p+1)';    % Yule-Walker
+  z  = roots([1; -a]);
+  z  = z(imag(z) > 0 & abs(z) > 0.85);
+  F  = sort(angle(z)*fs/(2*pi));        % F(1), F(2)
+end
+\end{lstlisting}
+\medskip
+\rotulolinguagem{Python}
+\begin{lstlisting}[language=Python]
+r = np.correlate(q, q, "full")[N-1:N+p]
+a = solve_toeplitz(r[:p], r[1:p+1])
+z = np.roots(np.concatenate(([1.0], -a)))
+\end{lstlisting}
+\end{papelcodigo}
+\notacodigo{codigo/octave-matlab/\allowbreak cap18-arquitetura-reconhecedor/\allowbreak formantes\_lpc.m\\[2pt]
+codigo/python/\allowbreak cap18-arquitetura-reconhecedor/\allowbreak formantes\_lpc.py}
+
+% ---------------------------------------------------------------------
+\section{Afinação em cents}
+\label{sec:c15-6}
+% ---------------------------------------------------------------------
+
+O ouvido percebe a altura em escala logarítmica: de 110 para 220\,Hz
+e de 220 para 440\,Hz ouvimos o mesmo salto, uma oitava. Por isso a
+distância entre duas frequências se mede pela razão, não pela
+diferença. A unidade usual é o \emph{cent}, um centésimo do semitom
+temperado do Capítulo~\ref{cap:musica},
+\[
+  c = 1200\,\log_2\frac{f}{f_\text{ref}} ,
+\]
+de modo que uma oitava tem 1200 cents e um semitom, 100. Um ouvido
+treinado percebe diferenças de 5 a 10 cents; afinadores comerciais
+mostram a agulha no centro dentro de uns $\pm 3$ cents.
+
+\begin{exemplo}[O Lá cantado duas oitavas abaixo]
+O pitch estimado no Exemplo~\ref{ex:pitch} foi 109,6\,Hz. Quantos
+cents ele está de 440\,Hz? E da nota mais próxima?
+\solucao
+$c = 1200\log_2(109{,}6/440) = -2406$ cents. Duas oitavas são $-2400$,
+então a nota é um Lá2, 6 cents abaixo do afinado. A diferença em
+hertz seria $|109{,}6 - 440| = 330$\,Hz, um número que não diz nada
+útil: comparar frequências pela diferença trata um Lá2 perfeito como
+muito ``desafinado''.
+\end{exemplo}
+
+O projeto do curso pede, numa primeira etapa, separar as gravações em
+que $|f_0 - 440| < \text{limiar}$, e numa etapa posterior medir o
+desvio $\Delta f = |f - 440|$ ao longo do tempo. O exemplo mostra
+por que vale a pena fazer as duas coisas também em cents: o limiar
+passa a ter o mesmo significado em qualquer oitava, e um limiar de
+$\pm 50$ cents quer dizer exatamente ``a nota mais próxima é um Lá''.
+
+\begin{arte}[O afinador que veio do petróleo]
+Andy Hildebrand passou anos usando autocorrelação para interpretar
+dados sísmicos em busca de petróleo. Em 1997, aplicou a mesma
+matemática à voz: medir o pitch janela a janela, compará-lo com a nota
+mais próxima da escala e corrigir o desvio em tempo real. Nasceu o
+\emph{Auto-Tune}. Usado com sutileza, ele é inaudível; usado com a
+correção instantânea, virou um timbre, ouvido pela primeira vez em
+grande escala em \emph{Believe}, de Cher, em 1998, e depois em boa
+parte da música pop, do funk e do sertanejo.
+\end{arte}
+
+\begin{ponte}[Características aprendidas]
+Este capítulo escolheu as características à mão, a partir da física da
+voz. Os sistemas modernos de reconhecimento de fala fazem diferente:
+entregam a uma rede neural o próprio espectrograma, em escala de
+frequência mel, e deixam que ela aprenda o que extrair. É o caso do
+Whisper, que transcreveu as aulas usadas para escrever este livro. A
+janela, a sobreposição e a DFT continuam lá, na primeira camada; o
+que muda é quem escolhe os $F_1$ e $F_2$.
+\end{ponte}
+
+\begin{noestudio}[As suas vogais em números]
+\begin{enumerate}[label=\arabic*.,leftmargin=1.4em]
+  \item Grave as cinco vogais, cada uma sustentada por 1\,s, numa nota
+        confortável. Repita cantando um Lá (220 ou 440\,Hz, conforme a
+        sua voz), com a ajuda de um afinador.
+  \item Faça o espectrograma e marque, a olho, $F_1$ e $F_2$ de cada
+        vogal.
+  \item Rode o código do capítulo com as suas gravações (ajuste $f_s$
+        e a ordem $p$) e compare com as marcações a olho.
+  \item Meça o pitch janela a janela e trace a afinação em cents ao
+        longo do tempo. Quanto a sua nota oscila?
+\end{enumerate}
+\rubrica{Crédito completo: espectrograma comentado, tabela de
+formantes estimados e marcados à mão, curva de afinação em cents com a
+média e o desvio padrão, e uma discussão das janelas em que o método
+falhou. Crédito parcial: formantes sem a curva de afinação.}
+\end{noestudio}
+
+% ---------------------------------------------------------------------
+\section*{Para guardar}
+% ---------------------------------------------------------------------
+\begin{itemize}
+  \item Uma característica resume um trecho do sinal em um número
+        útil para a tarefa; para vogais, $F_1$, $F_2$ e $f_0$.
+  \item Sinais que mudam com o tempo se analisam em janelas curtas com
+        sobreposição; para a voz, 30\,ms e 50\,\%.
+  \item O espectrograma é a DFT de cada janela, lado a lado.
+  \item O pitch é o primeiro pico da autocorrelação na faixa de
+        períodos possíveis; a resolução piora com $f_0^2/f_s$.
+  \item A predição linear ajusta um filtro só de polos; os ângulos dos
+        polos são os formantes.
+  \item Afinação se mede em cents, $1200\log_2(f/f_\text{ref})$.
+\end{itemize}
+
+\begin{exercicios}
+\item Um sinal de 3\,s a 16\,kHz é analisado com janelas de 25\,ms e
+      passo de 10\,ms. Quantas janelas há? Qual a resolução da DFT de
+      cada uma?
+\item Calcule a autocorrelação de $x[n] = \cos(2\pi n/8)$ para
+      $\ell = 0, \dots, 8$, numa janela de 64 amostras. Onde está o
+      primeiro pico depois da origem?
+\item A $f_s = 44{,}1$\,kHz, qual a resolução do pitch por
+      autocorrelação (sem interpolação) em 110\,Hz e em 440\,Hz?
+      Expresse em cents.
+\item Mostre que, na predição de ordem 1, minimizar a energia do
+      erro dá $a_1 = r[1]/r[0]$. O que esse valor significa para um ruído
+      branco?
+\item Um par de polos LPC está em $0{,}95\,\ee^{\pm\jj 0{,}6}$, com
+      $f_s = 8$\,kHz. Qual o formante e a sua largura de banda? Que
+      vogal poderia ser?
+\item Um cantor sustenta uma nota que oscila entre 436 e 446\,Hz.
+      Qual a oscilação em cents? Um afinador com tolerância de
+      $\pm 5$ cents acusaria a nota como afinada?
+\item Rode o código do capítulo com $f_0 = 220$\,Hz e depois com
+      440\,Hz, sem mudar os formantes. Refaça a
+      Tabela~\ref{tab:lpc} e explique o que acontece com $F_1$.
+      \rubrica{Crédito completo exige as duas tabelas, o número de
+      harmônicas abaixo de cada $F_1$ e a explicação do erro pelo
+      modo como as harmônicas amostram a envoltória.}
+\end{exercicios}

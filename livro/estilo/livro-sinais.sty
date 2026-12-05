@@ -1,0 +1,391 @@
+% =====================================================================
+%  livro-sinais.sty -- estilo do livro "Sistemas e Sinais"
+%  Compilar com LuaLaTeX (latexmk -lualatex main.tex)
+%  Ideia visual: livro-texto de calculo, limpo e minimalista,
+%  com margem externa larga para notas, figuras pequenas e codigo.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{livro-sinais}[2026/12/03 Estilo do livro Sistemas e Sinais]
+
+% ---------------------------------------------------------------------
+% Idioma e fontes
+% ---------------------------------------------------------------------
+\RequirePackage[brazil]{babel}
+\RequirePackage{fontspec}
+\RequirePackage{amsmath,amsthm}
+\RequirePackage[math-style=ISO,bold-style=ISO]{unicode-math}
+\setmainfont{Libertinus Serif}
+\setsansfont{Source Sans Pro}[Scale=MatchLowercase]
+\setmonofont{Source Code Pro}[Scale=0.85]
+\setmathfont{Libertinus Math}
+\RequirePackage{microtype}
+\RequirePackage{csquotes}
+
+% ---------------------------------------------------------------------
+% Pagina: margem externa larga (notas de margem, como nos livros de calculo)
+% ---------------------------------------------------------------------
+\RequirePackage[a4paper,
+  inner=22mm, outer=72mm, top=26mm, bottom=30mm,
+  marginparwidth=52mm, marginparsep=7mm,
+  headsep=10mm, footskip=14mm]{geometry}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt}
+\linespread{1.06}
+
+% ---------------------------------------------------------------------
+% Cores: um unico azul de destaque e um cinza quente
+% ---------------------------------------------------------------------
+\RequirePackage{xcolor}
+\definecolor{destaque}{HTML}{1F5A8A}   % azul petroleo
+\definecolor{destaqueclaro}{HTML}{EAF1F7}
+\definecolor{tinta}{HTML}{222222}
+\definecolor{cinza}{HTML}{6B6B6B}
+\definecolor{cinzaclaro}{HTML}{F3F2EF}
+\definecolor{ambar}{HTML}{B5651D}      % para "No estudio"
+\definecolor{ambarclaro}{HTML}{FBF3EA}
+\definecolor{verde}{HTML}{3A7D5C}      % para "Ponte"
+\definecolor{verdeclaro}{HTML}{EDF5F0}
+\color{tinta}
+
+% ---------------------------------------------------------------------
+% Titulos (titlesec): capitulo com numero grande, secoes em sans
+% ---------------------------------------------------------------------
+\RequirePackage{titlesec}
+\titleformat{\chapter}[display]
+  {\sffamily\color{tinta}}
+  {\raggedleft{\fontsize{80}{80}\selectfont\color{destaque}\thechapter}}
+  {-6mm}
+  {\raggedright\fontsize{28}{32}\selectfont\bfseries}
+  [\vspace{3mm}{\color{destaque}\rule{\textwidth}{0.8pt}}]
+\titlespacing*{\chapter}{0pt}{0pt}{12mm}
+
+\titleformat{\section}
+  {\sffamily\Large\bfseries}
+  {\color{destaque}\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{6.5ex plus 1ex minus .2ex}{2.2ex}
+
+\titleformat{\subsection}
+  {\sffamily\large\bfseries\color{destaque}}
+  {}{0pt}{}
+\titlespacing*{\subsection}{0pt}{3.5ex plus 1ex}{1.2ex}
+
+\titleformat{\subsubsection}[runin]
+  {\sffamily\bfseries}{}{0pt}{}[.]
+
+% Parte: pagina limpa com numero romano e titulo
+\titleformat{\part}[display]
+  {\centering\sffamily}
+  {\Large\color{destaque}\MakeUppercase{\partname}\ \thepart}
+  {4mm}
+  {\fontsize{30}{36}\selectfont\bfseries}
+
+% ---------------------------------------------------------------------
+% Cabecalho e rodape: discretos, ocupando tambem a margem
+% ---------------------------------------------------------------------
+\RequirePackage{fancyhdr}
+\RequirePackage{emptypage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyheadoffset[OR,EL]{\dimexpr\marginparwidth+\marginparsep\relax}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\newcommand{\rotulocapitulo}{\if@mainmatter\ifnum\c@chapter>0
+  \textsc{\MakeLowercase{\@chapapp\ \thechapter}}\quad\fi\fi}
+\fancyhead[EL]{\sffamily\small\color{destaque}\thepage\quad\color{cinza}\rotulocapitulo\leftmark}
+\fancyhead[OR]{\sffamily\small\color{cinza}\rightmark\quad\color{destaque}\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\small\color{cinza}\thepage}}
+
+% ---------------------------------------------------------------------
+% Notas de margem
+% ---------------------------------------------------------------------
+\RequirePackage{marginfix}
+\RequirePackage{marginnote}
+\renewcommand*{\raggedleftmarginnote}{\raggedright}
+\renewcommand*{\raggedrightmarginnote}{\raggedright}
+% \nota{texto}: nota curta na margem, em sans pequeno
+\newcommand{\nota}[1]{\marginpar{\sffamily\footnotesize\color{cinza}\raggedright #1}}
+% \notacodigo{arquivo}: aponta o arquivo de codigo correspondente
+\newcommand{\notacodigo}[1]{\marginpar{\sffamily\footnotesize\raggedright
+  {\color{destaque}\bfseries Código}\par\color{cinza}\texttt{\small #1}}}
+% \figuramargem{conteudo}{legenda}
+\newcommand{\figuramargem}[2]{\marginpar{\centering #1\par\vspace{1mm}
+  {\sffamily\footnotesize\color{cinza}\raggedright #2\par}}}
+
+% Notas de rodape em sans pequeno
+\RequirePackage[hang,flushmargin]{footmisc}
+\renewcommand{\footnotelayout}{\sffamily\footnotesize}
+
+% ---------------------------------------------------------------------
+% Legendas, listas, tabelas
+% ---------------------------------------------------------------------
+\RequirePackage{graphicx}
+\RequirePackage[font={sf,small},labelfont={bf,color=destaque},
+  labelsep=quad,singlelinecheck=false]{caption}
+\RequirePackage{array}
+\RequirePackage{float}
+\RequirePackage{needspace}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlist[itemize]{label={\color{destaque}\small\textbullet}}
+
+% ---------------------------------------------------------------------
+% Figuras: TikZ/pgfplots com o mesmo visual
+% ---------------------------------------------------------------------
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween,groupplots}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\pgfplotsset{
+  livro/.style={
+    axis lines=middle,
+    axis line style={-{Stealth[length=2mm]},cinza},
+    tick label style={font=\sffamily\scriptsize,color=cinza},
+    label style={font=\sffamily\small},
+    every axis x label/.style={at={(ticklabel* cs:1.0)},anchor=west},
+    every axis y label/.style={at={(ticklabel* cs:1.0)},anchor=south},
+    clip=false, samples=400, width=\linewidth, height=0.42\linewidth,
+    legend style={draw=none,fill=none,font=\sffamily\scriptsize},
+  },
+  livro margem/.style={livro, width=50mm, height=34mm,
+    tick label style={font=\sffamily\tiny,color=cinza}},
+  sinal/.style={destaque,line width=1.1pt},
+  aprox/.style={ambar,line width=0.9pt},
+  raia/.style={ycomb,destaque,line width=1.4pt,
+    mark=*,mark size=1.2pt,mark options={fill=destaque}},
+}
+
+% ---------------------------------------------------------------------
+% Quadros (tcolorbox) -- sem molduras pesadas
+% ---------------------------------------------------------------------
+\RequirePackage[most]{tcolorbox}
+\tcbset{
+  base/.style={enhanced, breakable, boxrule=0pt, arc=0pt, outer arc=0pt,
+    left=4mm, right=4mm, top=2.5mm, bottom=2.5mm,
+    before skip=4mm, after skip=4mm, fontupper=\normalsize},
+}
+
+% Definicao: filete azul a esquerda, fundo muito claro
+\newtcbtheorem[number within=chapter]{definicao}{Definição}{base,
+  colback=destaqueclaro, borderline west={2pt}{0pt}{destaque},
+  coltitle=destaque, colbacktitle=destaqueclaro, attach title to upper,
+  fonttitle=\sffamily\bfseries, separator sign={\ \textendash},
+  description font=\mdseries, terminator sign={\par\smallskip}}{def}
+
+% Teorema / resultado importante: fundo cinza quente, filete superior
+\newtcbtheorem[use counter from=definicao]{teorema}{Teorema}{base,
+  colback=cinzaclaro, borderline north={1.2pt}{0pt}{destaque},
+  coltitle=destaque, attach title to upper,
+  fonttitle=\sffamily\bfseries, separator sign={\ \textendash},
+  description font=\mdseries, terminator sign={\par\smallskip}}{teo}
+
+% Formula de destaque (uma linha que o aluno deve guardar)
+\newtcolorbox{destaque}{enhanced, frame hidden, boxrule=0pt,
+  colback=destaqueclaro, arc=1.5mm, left=3mm, right=3mm, top=1.5mm,
+  bottom=1.5mm, halign=center, width=0.8\linewidth, center,
+  before skip=4mm, after skip=4mm}
+
+% Exemplo: rotulo em versalete na margem do texto, fecha com quadradinho
+\newcounter{exemplo}[chapter]
+\renewcommand{\theexemplo}{\thechapter.\arabic{exemplo}}
+\newtcolorbox{exemplo}[1][]{base, colback=white, left=0mm, right=0mm,
+  top=1mm, bottom=1mm,
+  borderline north={0.5pt}{0pt}{destaque},
+  borderline south={0.5pt}{0pt}{destaque!40},
+  before upper={\refstepcounter{exemplo}%
+    {\sffamily\bfseries\color{destaque}\textsc{Exemplo} \theexemplo}%
+    \if\relax\detokenize{#1}\relax\else\ {\sffamily\bfseries #1}\fi
+    \par\smallskip},
+  after upper={\hfill{\color{destaque}\rule{1.6mm}{1.6mm}}}}
+\newcommand{\solucao}{\par\smallskip{\sffamily\bfseries\color{cinza}Solução}\quad}
+
+% Quadros da filosofia MMM ------------------------------------------
+% rotulo comum: pequeno, sans, em versalete, com um icone geometrico
+\newcommand{\rotuloquadro}[2]{{\sffamily\bfseries\color{#1}%
+  \small\MakeUppercase{#2}}\par\smallskip}
+
+\newtcolorbox{noestudio}[1][]{base, unbreakable, colback=ambarclaro,
+  borderline west={2pt}{0pt}{ambar},
+  before upper={\rotuloquadro{ambar}{No estúdio\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+
+\newtcolorbox{ponte}[1][]{base, unbreakable, colback=verdeclaro,
+  borderline west={2pt}{0pt}{verde},
+  before upper={\rotuloquadro{verde}{Ponte\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+
+\newtcolorbox{arte}[1][]{base, unbreakable, colback=white,
+  borderline north={0.5pt}{0pt}{cinza}, borderline south={0.5pt}{0pt}{cinza},
+  left=0mm, right=0mm, fontupper=\itshape,
+  before upper={\rotuloquadro{cinza}{\upshape Arte e engenharia\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+
+% Quem pensou nisso: a historia de uma ferramenta, em meia pagina
+\newtcolorbox{historia}[1][]{base, unbreakable, colback=cinzaclaro,
+  borderline north={0.5pt}{0pt}{tinta},
+  before upper={\rotuloquadro{tinta}{Quem pensou nisso\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+
+% Correlacao ou causa? -- o fio condutor que separa semelhanca de causa
+\newtcolorbox{correlacao}[1][]{base, unbreakable, colback=white,
+  borderline west={2pt}{0pt}{destaque}, borderline east={2pt}{0pt}{destaque},
+  before upper={\rotuloquadro{destaque}{Correlação ou causa?\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+
+% ---------------------------------------------------------------------
+% Painel-assinatura: o mesmo sistema em seis vistas, o tempo primeiro.
+% Uso: \painelassinatura{dados=pasta, edo=..., hs=..., hjw=..., hz=...,
+%   ht=..., polos s={(a,b) ...}, zeros s={...}, polos z={...},
+%   zeros z={...}, tmax=, wmax=, hmax=, hmin=, magmax=, smin=, smax=,
+%   r tempo=..., r edo=..., r laplace=..., r polos=..., r fourier=..., r z=...}
+% Arquivos na pasta: ht.dat (t h), mag.dat (w m), hn.dat (t h).
+% ---------------------------------------------------------------------
+\RequirePackage[strict]{changepage}
+\pgfkeys{/painel/.is family, /painel,
+  dados/.store in=\painel@dados, edo/.store in=\painel@edo,
+  hs/.store in=\painel@hs, hjw/.store in=\painel@hjw,
+  hz/.store in=\painel@hz, ht/.store in=\painel@ht,
+  polos s/.store in=\painel@ps, zeros s/.store in=\painel@zs,
+  polos z/.store in=\painel@pz, zeros z/.store in=\painel@zz,
+  tmax/.store in=\painel@tmax, wmax/.store in=\painel@wmax,
+  hmax/.store in=\painel@hmax, hmin/.store in=\painel@hmin,
+  magmax/.store in=\painel@magmax, amostras/.store in=\painel@amostras,
+  smin/.store in=\painel@smin, smax/.store in=\painel@smax,
+  r tempo/.store in=\painel@rt, r edo/.store in=\painel@re,
+  r laplace/.store in=\painel@rl, r polos/.store in=\painel@rp,
+  r fourier/.store in=\painel@rf, r z/.store in=\painel@rz,
+  padrao/.style={edo={}, hs={}, hjw={}, hz={}, ht={},
+    polos s={}, zeros s={}, polos z={}, zeros z={},
+    amostras=1, tmax=10, wmax=3, hmax=1, hmin=-0.5, magmax=1.2, smin=-1.5, smax=1.5,
+    r tempo={}, r edo={}, r laplace={}, r polos={}, r fourier={}, r z={}},
+}
+\pgfplotsset{
+  painel/.style={livro, width=50mm, height=32mm,
+    tick label style={font=\sffamily\tiny,color=cinza},
+    label style={font=\sffamily\scriptsize}},
+  plano/.style={painel, width=38mm, height=34mm, axis equal image,
+    xtick=\empty, ytick=\empty},
+}
+\newcommand{\painel@marcas}[2]{%
+  \ifx#1\@empty\else
+    \addplot[only marks, mark=x, mark size=2.6pt, line width=1pt, destaque] coordinates {#1};\fi
+  \ifx#2\@empty\else
+    \addplot[only marks, mark=o, mark size=2.2pt, line width=0.8pt, ambar] coordinates {#2};\fi}
+% um ladrilho: titulo, conteudo, o que revela
+\newcommand{\painel@tile}[4][cinza]{%
+  \begin{minipage}[t]{0.32\linewidth}
+  {\sffamily\scriptsize\bfseries\color{#1}\MakeUppercase{#2}}\par\vspace{1mm}
+  \parbox[c][36mm][c]{\linewidth}{\centering #3}\par\vspace{1mm}
+  {\sffamily\scriptsize\color{cinza}\raggedright #4\par}
+  \end{minipage}}
+\newcommand{\painelassinatura}[2][]{%
+  \begingroup\hfuzz=\maxdimen\pgfkeys{/painel, padrao, #2}%
+  \begin{adjustwidth*}{0pt}{-\dimexpr\marginparwidth+\marginparsep\relax}%
+  \begin{tcolorbox}[enhanced, boxrule=0pt, arc=0pt, colback=white,
+    borderline north={0.8pt}{0pt}{destaque}, borderline south={0.4pt}{0pt}{cinza},
+    left=0mm, right=0mm, top=2mm, bottom=2mm]
+  \painel@tile[destaque]{Tempo: $h(t)$}{%
+    \begin{tikzpicture}\begin{axis}[painel, xmin=0, xmax=\painel@tmax,
+      ymin=\painel@hmin, ymax=\painel@hmax, xlabel={$t$}, ytick=\empty,
+      xtick=\empty]
+      \ifnum\painel@amostras=1
+      \addplot[cinza!60, ycomb, mark=*, mark size=0.7pt] table[x=t,y=h] {\painel@dados/hn.dat};\fi
+      \addplot[sinal] table[x=t,y=h] {\painel@dados/ht.dat};
+    \end{axis}\end{tikzpicture}\\[-1mm]{\small $\displaystyle\painel@ht$}}{\painel@rt}\hfill
+  \painel@tile{Equação diferencial}{\small $\displaystyle\painel@edo$}{\painel@re}\hfill
+  \painel@tile{Laplace}{\small $\displaystyle\painel@hs$}{\painel@rl}\par\vspace{3mm}
+  \painel@tile{Polos e zeros (plano $s$)}{%
+    \begin{tikzpicture}\begin{axis}[plano, xmin=\painel@smin, xmax=\painel@smax,
+      ymin=\painel@smin, ymax=\painel@smax, xlabel={$\sigma$}, ylabel={$\jj\omega$}]
+      \fill[destaqueclaro] (axis cs:\painel@smin,\painel@smin) rectangle (axis cs:0,\painel@smax);
+      \painel@marcas{\painel@ps}{\painel@zs}
+    \end{axis}\end{tikzpicture}}{\painel@rp}\hfill
+  \painel@tile{Fourier: $|H(\jj\omega)|$}{%
+    \begin{tikzpicture}\begin{axis}[painel, xmin=0, xmax=\painel@wmax,
+      ymin=0, ymax=\painel@magmax, xlabel={$\omega$}, ytick={1}, xtick=\empty]
+      \addplot[sinal] table[x=w,y=m] {\painel@dados/mag.dat};
+    \end{axis}\end{tikzpicture}\\[-1mm]{\small $\displaystyle\painel@hjw$}}{\painel@rf}\hfill
+  \painel@tile{Z (plano $z$)}{%
+    \begin{tikzpicture}\begin{axis}[plano, xmin=-1.3, xmax=1.3, ymin=-1.3, ymax=1.3,
+      xlabel={$\mathrm{Re}$}, ylabel={$\mathrm{Im}$}]
+      \fill[destaqueclaro] (axis cs:0,0) circle[radius=1];
+      \draw[cinza] (axis cs:0,0) circle[radius=1];
+      \painel@marcas{\painel@pz}{\painel@zz}
+    \end{axis}\end{tikzpicture}\\[-1mm]{\small $\displaystyle\painel@hz$}}{\painel@rz}
+  \end{tcolorbox}
+  \end{adjustwidth*}\endgroup}
+
+% Simbolos musicais (clave de sol etc.)
+\newfontfamily\fontemusica{FreeSerif}
+\newcommand{\clavesol}{{\fontemusica\symbol{"1D11E}}}
+
+% Estudo de caso: projetos reais em que a equacao do capitulo aparece
+\newtcolorbox{estudodecaso}[1][]{base, colback=white,
+  borderline north={1.2pt}{0pt}{destaque}, borderline south={0.4pt}{0pt}{destaque},
+  before upper={\rotuloquadro{destaque}{Estudo de caso\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+\newcommand{\caso}[1]{\par\smallskip{\sffamily\small\bfseries\color{destaque}#1}\enspace}
+
+% Foto de missao: usa imagens/missoes/<arquivo> se existir; senao, um
+% quadro reservado com o titulo e o link de onde baixar.
+% \fotomissao{arquivo}{largura}{titulo curto}{url}
+\newcommand{\fotomissao}[4]{%
+  \IfFileExists{imagens/missoes/#1}%
+    {\includegraphics[width=#2]{imagens/missoes/#1}}%
+    {\fbox{\parbox[c][40mm][c]{#2}{\centering\sffamily\small\color{cinza}
+      Imagem reservada: #3\\[2pt]{\scriptsize\url{#4}}}}}}
+
+% Em construcao: o que ainda depende de material do autor
+\newtcolorbox{construcao}[1][]{base, unbreakable, colback=ambarclaro,
+  borderline={0.6pt}{0pt}{ambar,dashed},
+  before upper={\rotuloquadro{ambar}{Em construção\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+
+% "Do papel ao codigo": dois blocos lado a lado (Octave e Python)
+\RequirePackage{listings}
+\lstdefinestyle{livro}{
+  basicstyle=\ttfamily\small, keywordstyle=\color{destaque}\bfseries,
+  commentstyle=\color{cinza}\itshape, stringstyle=\color{ambar},
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  aboveskip=1mm, belowskip=1mm, xleftmargin=0pt, frame=none,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ã}{{\~a}}1 {õ}{{\~o}}1 {ç}{{\c c}}1 {ê}{{\^e}}1 {â}{{\^a}}1
+           {ô}{{\^o}}1 {à}{{\`a}}1 {Δ}{{$\Delta$}}1 {π}{{$\pi$}}1,
+}
+\lstset{style=livro}
+\newtcolorbox{papelcodigo}[1][]{base, colback=cinzaclaro,
+  borderline west={2pt}{0pt}{destaque},
+  before upper={\rotuloquadro{destaque}{Do papel ao código\if\relax\detokenize{#1}\relax\else\ \textendash\ #1\fi}}}
+\newcommand{\rotulolinguagem}[1]{{\sffamily\scriptsize\bfseries\color{cinza}\MakeUppercase{#1}}\par}
+
+% ---------------------------------------------------------------------
+% Abertura de capitulo: epigrafe e lista "neste capitulo"
+% ---------------------------------------------------------------------
+\newcommand{\epigrafe}[2]{%
+  \begin{flushright}\begin{minipage}{0.72\textwidth}\raggedleft
+  \itshape #1\par\smallskip\upshape\sffamily\small\color{cinza}\textendash\ #2
+  \end{minipage}\end{flushright}\vspace{6mm}}
+\newcommand{\nestecapitulo}[1]{\marginpar{\vspace*{-2mm}%
+  {\sffamily\small\bfseries\color{destaque}Neste capítulo}\par\smallskip
+  \sffamily\footnotesize\color{cinza}\raggedright #1}}
+
+% ---------------------------------------------------------------------
+% Exercicios: numeracao em sans azul, duas colunas quando curtos
+% ---------------------------------------------------------------------
+\RequirePackage{multicol}
+\newcounter{exercicio}[chapter]
+\newenvironment{exercicios}{%
+  \section*{Exercícios}\markright{Exercícios}%
+  \begin{list}{\sffamily\bfseries\color{destaque}\arabic{exercicio}.}%
+   {\usecounter{exercicio}\setlength{\leftmargin}{2em}%
+    \setlength{\labelwidth}{1.6em}\setlength{\itemsep}{6pt}}}%
+  {\end{list}}
+\newcommand{\rubrica}[1]{\par\smallskip{\sffamily\footnotesize\color{cinza}%
+  \textbf{Rubrica.} #1}}
+
+% ---------------------------------------------------------------------
+% Notacao
+% ---------------------------------------------------------------------
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\newcommand{\jj}{\mathrm{j}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\sinc}{\operatorname{sinc}}
+
+\RequirePackage[hidelinks]{hyperref}
+\raggedbottom
+\endinput

@@ -1,0 +1,111 @@
+% =====================================================================
+%  Apendice D -- Questoes de prova resolvidas
+%  Base: prova resolvida em aula (nota de 3 de novembro de 2021),
+%  avaliacoes/provas/.
+% =====================================================================
+\chapter{Questões de prova resolvidas}
+\label{ap:provas}
+
+As questões abaixo caíram em provas da disciplina e foram resolvidas
+em aula. A solução segue o raciocínio usado no quadro: primeiro ler o
+que o gráfico ou a equação já dizem, depois calcular.
+
+\section{Do espectro ao pulso}
+
+\begin{exemplo}[Um pulso a partir do seu espectro]
+O módulo da transformada de Fourier de um pulso isolado $p(t)$ é
+modelado por
+\[
+  |P(\omega)| = \left| A\tau\,\frac{\sin(\omega\tau/2)}{\omega\tau/2}\right| .
+\]
+O gráfico de $P(\omega)$ mostra $P(0) = 3$, o primeiro zero em
+$\omega = 2\pi$\,rad/s, e a fase, uma reta, vale $-2$\,rad em
+$\omega = 4\pi$\,rad/s. Esboce $p(t)$.
+\solucao
+\emph{Área.} Em $\omega = 0$ o sinc vale 1 (o limite de $\sin x/x$),
+então $P(0) = A\tau = 3$: a área do pulso.
+
+\emph{Largura.} O primeiro zero acontece quando $\omega\tau/2 = \pi$.
+Com $\omega = 2\pi$, $\tau = 1$\,s, e portanto $A = 3$.
+
+\emph{Posição.} Um pulso centrado em $t_c$ tem transformada
+$A\tau\,\mathrm{sinc}\cdot\ee^{-\jj\omega t_c}$: a fase é a reta
+$\theta(\omega) = -\omega t_c$. Com $\theta(4\pi) = -2$,
+$t_c = 2/(4\pi) = 1/(2\pi) \approx 0{,}16$\,s.
+
+O pulso tem amplitude 3 e largura 1\,s, centrado em $0{,}16$\,s,
+ou seja, de $-0{,}34$ a $0{,}66$\,s. Note que a fase verdadeira ainda
+salta de $\pi$ onde o sinc muda de sinal; o gráfico da questão mostra
+só a parte linear, que é a que carrega o atraso.
+\end{exemplo}
+
+\section{Série de Fourier de uma escada}
+
+\begin{exemplo}[Coeficientes pela transformada de um período]
+Um sinal periódico, de período $T_0 = 4$\,s, vale 1 em $0<t<2$ e 2 em
+$2<t<4$. Calcule os coeficientes $D_n$ da série exponencial.
+\solucao
+Um período é a soma de dois pulsos: largura 2, amplitude 1, centrado
+em $t=1$; e largura 2, amplitude 2, centrado em $t=3$. Pelos pares e
+pela propriedade do deslocamento (Apêndice~\ref{ap:tabelas}),
+\[
+  G(\omega) = 2\,\frac{\sin\omega}{\omega}\,\ee^{-\jj\omega}
+            + 4\,\frac{\sin\omega}{\omega}\,\ee^{-\jj 3\omega}.
+\]
+Os coeficientes são amostras dessa transformada,
+$D_n = G(n\omega_0)/T_0$, com $\omega_0 = 2\pi/4 = \pi/2$:
+\[
+  D_n = \frac{\sin(n\pi/2)}{n\pi/2}\left(\tfrac12\,\ee^{-\jj n\pi/2}
+        + \ee^{-\jj 3n\pi/2}\right).
+\]
+Para $n=0$, $D_0 = (2+4)/4 = 1{,}5$, o valor médio. Para $n$ par,
+$D_n = 0$. Para $n=1$, $D_1 = \tfrac{2}{\pi}(-0{,}5\jj + \jj) =
+\jj/\pi$, e $|D_1| = 0{,}318$.
+
+\emph{Conferência.} O sinal é $1{,}5$ mais uma onda quadrada de
+amplitude $0{,}5$. A fundamental de uma quadrada de amplitude $a$ tem
+amplitude $4a/\pi$, aqui $2/\pi$, que se divide entre $D_1$ e $D_{-1}$:
+$|D_1| = 1/\pi$. Confere.
+\end{exemplo}
+
+\section{Um filtro que rejeita uma faixa}
+
+\begin{exemplo}[Resposta a dois cossenos]
+Um filtro tem resposta ao impulso
+\[
+  h(t) = \delta(t) - \left(100\pi\,\ee^{-100\pi t} - \pi\,\ee^{-\pi t}\right)u(t).
+\]
+Qual a saída para $x(t) = \cos(2\pi t) + \cos(4\pi t)$?
+\solucao
+Com o par $\ee^{-at}u(t) \leftrightarrow 1/(\jj\omega + a)$,
+\[
+  H(\omega) = 1 - \frac{100\pi}{\jj\omega + 100\pi} + \frac{\pi}{\jj\omega + \pi}
+            = 1 - H_1(\omega) + H_2(\omega).
+\]
+Antes de calcular, leia a forma: $H_1$ é um passa-baixas que corta em
+$100\pi$ e $H_2$ um passa-baixas que corta em $\pi$. Em $\omega=0$,
+$H = 1 - 1 + 1 = 1$; para $\omega\to\infty$, $H \to 1$; entre $\pi$ e
+$100\pi$, $H_1\approx1$ e $H_2\approx0$, e $H\approx0$. É um
+\emph{rejeita-faixa}, e as duas frequências da entrada estão na região
+de transição. Calculando,
+\[
+  H(2\pi) = 0{,}430\,\ee^{-\jj 62{,}2^\circ}, \qquad
+  H(4\pi) = 0{,}204\,\ee^{-\jj 72{,}8^\circ},
+\]
+e, como o sistema é linear e invariante, cada cosseno sai multiplicado
+pelo módulo e deslocado pela fase:
+\[
+  y(t) = 0{,}430\cos(2\pi t - 62{,}2^\circ) + 0{,}204\cos(4\pi t - 72{,}8^\circ).
+\]
+\end{exemplo}
+
+\section{Para treinar}
+
+\begin{exercicios}
+\item Refaça o primeiro exemplo para $P(0) = 2$, primeiro zero em
+      $\omega = \pi$ e fase $-1$\,rad em $\omega = 2\pi$.
+\item No segundo exemplo, que fração da potência do sinal está em
+      $D_0$, $D_{\pm1}$ e $D_{\pm3}$? Use Parseval.
+\item No terceiro exemplo, em que frequência $|H(\omega)|$ é mínimo?
+      Quanto vale? (Sugestão: a média geométrica de $\pi$ e $100\pi$.)
+\end{exercicios}
