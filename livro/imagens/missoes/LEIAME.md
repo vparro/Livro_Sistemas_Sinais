@@ -51,9 +51,9 @@ Ao colocar o arquivo aqui com o nome abaixo, o livro troca o quadro reservado pe
 
 | arquivo | cap. | origem e licença |
 |---|---|---|
-| corot_saa.jpg | 2 | mapa de impactos de partículas a bordo do CoRoT (Anomalia do Atlântico Sul); original de baixa resolução, ampliado 4×; crédito a confirmar |
+| corot_saa.jpg | 2 | mapa de impactos de partículas a bordo do CoRoT (Anomalia do Atlântico Sul); original de baixa resolução, ampliado 4×; crédito: Leonardo Peinheiro da Silva |
 | veritas.jpg | 4 | concepção artística da VERITAS, NASA/JPL-Caltech (domínio público) |
-| ccd_plato.jpg | 12 | detector CCD na mesa óptica; crédito a confirmar |
+| ccd_plato.jpg | 12 | detector CCD do PLATO na mesa óptica; crédito a confirmar |
 | gmt_celula.jpg | 17 | espelho do GMT na célula de suporte; GMTO Corporation (uso educacional) |
 
 Os gráficos de PSF (cap. 5), cosinor (cap. 7) e trânsito (cap. 14) foram
